@@ -201,7 +201,7 @@ export default async function RentalPage({ params }: Props) {
               {r.lat != null && (
                 <Section title="Location & commute">
                   <div className="h-[340px] overflow-hidden rounded-xl border border-line">
-                    <MapView rentals={[r]} showCampus activeId={r.id} />
+                    <MapView rentals={[r]} showCampus activeId={r.id} previews={false} />
                   </div>
                   <ul className="mt-4 divide-y divide-line">
                     {CAMPUS_POINTS.map((p) => {

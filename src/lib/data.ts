@@ -4,26 +4,55 @@ import landlord from "@/data/landlord.json";
 import type { Rental } from "./rentals";
 import { syncFromTvd } from "./sync/tvd";
 
-const fallback = snapshot as { syncedAt: string; rentals: Rental[] };
+type Listings = { syncedAt: string; rentals: Rental[] };
+
+const saved = snapshot as Listings;
+
+/** Never show availability older than this — re-check tvdhousing.com before rendering. */
+const MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+async function sync(): Promise<Listings> {
+  const { syncedAt, rentals } = await syncFromTvd({ contact: landlord, previous: saved.rentals });
+  return { syncedAt, rentals };
+}
 
 /**
- * Listings, synced from tvdhousing.com and cached for 15 minutes. Pages revalidate on their
- * own, so units posted or taken down on tvdhousing.com show up here without a deploy.
- * If tvdhousing.com can't be reached, the last saved sync (src/data/rentals.json) is served.
+ * Synced from tvdhousing.com and cached for 15 minutes. A failed refresh throws, so the
+ * cache keeps serving the last successful sync rather than reverting to the deploy-time
+ * copy. Only a build falls back to src/data/rentals.json, so a deploy never fails because
+ * tvdhousing.com blinked.
  */
-export const getRentals = unstable_cache(
-  async (): Promise<{ syncedAt: string; rentals: Rental[] }> => {
+const cachedListings = unstable_cache(
+  async (): Promise<Listings> => {
     try {
-      const { syncedAt, rentals } = await syncFromTvd({ contact: landlord, previous: fallback.rentals });
-      return { syncedAt, rentals };
+      return await sync();
     } catch (err) {
-      console.error("[rueasy] tvdhousing.com sync failed — serving the saved copy:", err);
-      return fallback;
+      if (process.env.NEXT_PHASE === "phase-production-build") {
+        console.error("[rueasy] tvdhousing.com sync failed during build — using the saved copy:", err);
+        return saved;
+      }
+      throw err;
     }
   },
-  ["tvd-rentals-v3"],
+  ["tvd-rentals-v4"],
   { revalidate: 900, tags: ["rentals"] },
 );
+
+/**
+ * The cache refreshes in the background, so after a quiet stretch (no visitors for hours)
+ * it can hand back an old copy once. Rented units shouldn't linger, so anything older than
+ * MAX_AGE_MS is re-checked against tvdhousing.com before it's shown.
+ */
+export async function getRentals(): Promise<Listings> {
+  const cached = await cachedListings();
+  if (Date.now() - Date.parse(cached.syncedAt) < MAX_AGE_MS) return cached;
+  try {
+    return await sync();
+  } catch (err) {
+    console.error("[rueasy] tvdhousing.com unreachable — showing the last successful sync:", err);
+    return cached;
+  }
+}
 
 export async function getRental(id: string) {
   const { rentals } = await getRentals();

@@ -3,9 +3,10 @@
 // data/units.tsv is the list: RUEasy shows exactly those units and nothing else. Each unit
 // posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
 // availability, legal occupancy, pets, photos, video tour, description and deposit —
-// and the site wins where it disagrees with the table. A unit that isn't posted yet shows
-// with the table's details and no photos ("coming soon"). Heat, cooling, laundry, parking
-// and utilities always come from the table. Map coordinates come from the AppFolio portal
+// and the site wins where it disagrees with the table. A unit that has never been listed
+// shows with the table's details and no photos ("coming soon"); a unit whose listing was
+// taken down (rented) disappears. Heat, cooling, laundry, parking and utilities always come
+// from the table. Map coordinates come from the AppFolio portal
 // that feeds tvdhousing.com.
 //
 // Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
@@ -25,8 +26,10 @@ const OLD_EMAIL = /lease@tvdhousing\.com/gi;
 export interface SyncReport {
   /** Units from units.tsv that have a listing on tvdhousing.com. */
   posted: number;
-  /** Units from units.tsv with no listing on tvdhousing.com yet — shown without photos. */
+  /** Units from units.tsv that have never been listed — shown without photos, as coming soon. */
   comingSoon: string[];
+  /** Units that were listed before but are no longer on tvdhousing.com — removed from RUEasy. */
+  takenDown: string[];
   /** New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
   notOnList: string[];
   /** Places tvdhousing.com overrode a different value in units.tsv. */
@@ -299,6 +302,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const report: SyncReport = {
     posted: 0,
     comingSoon: [],
+    takenDown: [],
     notOnList: [],
     overridden: [],
     occupancyMissing: [],
@@ -331,7 +335,8 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const phone = contact.phone.replace(/^\((\d{3})\) /, "$1-");
   const ids = new Set<string>();
 
-  const rentals = rows.map((row): Rental => {
+  const rentals: Rental[] = [];
+  for (const row of rows) {
     const card = cardFor.get(row);
     const detail = card ? (details.get(card.lid) ?? null) : null;
     const isHouse = /^house$/i.test(row.type);
@@ -343,6 +348,13 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     ids.add(id);
 
     const prev = prevById.get(id);
+    // Listed before (pinned in the table, or live at the last saved sync) but gone now: it was
+    // rented or taken down on tvdhousing.com, so it comes off RUEasy too.
+    const wasListed = (Boolean(row.appfolio_id) && row.appfolio_id !== "-") || Boolean(prev?.appfolioId);
+    if (!card && wasListed) {
+      report.takenDown.push(label);
+      continue;
+    }
     // If this listing's detail page failed to load, keep what the last sync got from it.
     const stale = card && !detail && prev?.appfolioId === card.lid ? prev : null;
 
@@ -374,7 +386,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       markers.find((m) => m.street === street);
 
     const description = detail?.description ?? stale?.description ?? null;
-    return {
+    rentals.push({
       id,
       address: row.address,
       unit,
@@ -399,8 +411,8 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       description: description?.replace(OLD_PHONE, phone).replace(OLD_EMAIL, contact.email) ?? null,
       deposit: detail?.deposit ?? stale?.deposit ?? null,
       appfolioId: card?.lid ?? null,
-    };
-  });
+    });
+  }
 
   return { syncedAt: new Date().toISOString(), rentals, report };
 }

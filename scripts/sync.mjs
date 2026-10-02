@@ -22,6 +22,24 @@ const name = (r) => (r.unit ? `${r.address}, ${r.unit}` : r.address);
 
 writeFileSync(file("src/data/rentals.json"), JSON.stringify({ syncedAt, rentals }, null, 2) + "\n");
 
+// Record each unit's current listing id in units.tsv. That's how a later sync tells a unit
+// that was rented and taken down (remove it) from one that hasn't been listed yet (coming soon).
+const [header, ...lines] = readFileSync(file("data/units.tsv"), "utf8").trimEnd().split("\n");
+const cols = header.split("\t");
+const at = (name) => cols.indexOf(name);
+const pinned = [];
+const updated = lines.map((line) => {
+  const v = line.split("\t");
+  const house = /^house$/i.test(v[at("type")].trim());
+  const r = rentals.find((x) => x.address === v[at("address")].trim() && (house ? x.unit === null : x.unit === v[at("type")].trim()));
+  if (r?.appfolioId && v[at("appfolio_id")] !== "-" && v[at("appfolio_id")] !== r.appfolioId) {
+    v[at("appfolio_id")] = r.appfolioId;
+    pinned.push(name(r));
+  }
+  return v.join("\t");
+});
+if (pinned.length) writeFileSync(file("data/units.tsv"), [header, ...updated].join("\n") + "\n");
+
 console.log(
   `${rentals.length} units from data/units.tsv · ${report.posted} with a tvdhousing.com listing · ${report.comingSoon.length} coming soon`,
 );
@@ -29,7 +47,9 @@ const section = (title, items) => items.length && console.log(`\n${title} (${ite
 section("Added since last sync", added.map(name));
 section("Removed since last sync", removed.map(name));
 section("Rent changed", repriced.map((r) => `${name(r)}: $${before.get(r.id).rent} → $${r.rent}`));
-section("No tvdhousing.com listing yet (shown without photos, as coming soon)", report.comingSoon);
+section("Never listed yet (shown without photos, as coming soon)", report.comingSoon);
+section("Taken down on tvdhousing.com (removed from RUEasy)", report.takenDown);
+section("New listing ids recorded in data/units.tsv", pinned);
 section("On tvdhousing.com but not in data/units.tsv (left off RUEasy)", report.notOnList);
 section("tvdhousing.com overrode your table", report.overridden);
 section("Legal occupancy not stated (priced per bedroom)", report.occupancyMissing);

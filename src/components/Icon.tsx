@@ -1,4 +1,4 @@
-const PATHS = {
+export const ICON_PATHS = {
   heart: "M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.5 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.5 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z",
   bed: "M3 18v-6.5A1.5 1.5 0 0 1 4.5 10h15a1.5 1.5 0 0 1 1.5 1.5V18M3 15h18M3 18v2m18-2v2M5.5 10V7.5A1.5 1.5 0 0 1 7 6h10a1.5 1.5 0 0 1 1.5 1.5V10m-9 0V8.5h5V10",
   bath: "M4 12h16v2.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 14.5V12Zm2 7-1 2m13-2 1 2M6 12V5.5A2.5 2.5 0 0 1 8.5 3c1 0 1.8.6 2.2 1.4M9.5 6h3",
@@ -36,9 +36,15 @@ const PATHS = {
     "M4 7.5h3l1.5-2.5h7L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1ZM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
   school: "M2 9.5 12 4.5l10 5-10 5-10-5Zm4 2v5c1.8 1.6 3.8 2.5 6 2.5s4.2-.9 6-2.5v-5M22 9.5v6",
   search: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm5.3-2.2L21 21",
+  building: "M4.5 21V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V21m0-12h4a1 1 0 0 1 1 1v11M3 21h18M8 7.5h3M8 11h3M8 14.5h3M8 18h3",
 } as const;
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof ICON_PATHS;
+
+/** The same icon as an SVG string, for HTML that React doesn't render (map pins and cards). */
+export function iconSvg(name: IconName, size = 14, strokeWidth = 1.75) {
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${ICON_PATHS[name]}"/></svg>`;
+}
 
 export default function Icon({
   name,
@@ -62,7 +68,7 @@ export default function Icon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={PATHS[name]} />
+      <path d={ICON_PATHS[name]} />
     </svg>
   );
 }
