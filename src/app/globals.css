@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-ink: #16181d;
+  --color-body: #3b3f47;
+  --color-muted: #6b7079;
+  --color-line: #e3e5e9;
+  --color-wash: #f5f6f8;
+  --color-scarlet: #cc0033;
+  --color-scarlet-dark: #a8002a;
+  --color-scarlet-tint: #fdedf0;
+}
+
+html {
+  color: var(--color-ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: #fff;
+}
+
+/* Leaflet price pins */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #eef0f2;
+}
+
+/* Muted basemap so the pins carry the color */
+.rue-map .leaflet-tile-pane {
+  filter: grayscale(0.85) brightness(1.04) contrast(0.92);
+}
+
+.rue-pin {
+  background: none !important;
+  border: none !important;
+}
+
+.rue-pin > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow:
+    0 0 0 1px rgb(22 24 29 / 0.14),
+    0 2px 6px rgb(22 24 29 / 0.18);
+  transition:
+    background 0.12s,
+    color 0.12s,
+    transform 0.12s;
+  cursor: pointer;
+}
+
+.rue-pin > div small {
+  font-weight: 500;
+  opacity: 0.7;
+  font-size: 10px;
+}
+
+.rue-pin.is-active > div {
+  background: var(--color-scarlet);
+  color: #fff;
+  transform: translate(-50%, -100%) scale(1.08);
+  z-index: 1000;
+}
+
+.rue-pin.is-campus > div {
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rue-map.is-far .rue-pin:not(.is-active):not(.is-campus) > div {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  font-size: 0;
+  background: var(--color-scarlet);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 1px 4px rgb(22 24 29 / 0.4);
+  transform: translate(-50%, -50%);
+}
+
+.rue-map.is-far .rue-pin:not(.is-active):not(.is-campus) > div small {
+  display: none;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgb(22 24 29 / 0.22);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 260px !important;
+}
+
+.leaflet-popup-close-button {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  z-index: 2;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

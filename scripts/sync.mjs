@@ -1,0 +1,37 @@
+// Pulls listings from tvdhousing.com now, prints what changed, and saves
+// src/data/rentals.json — the copy the site falls back to if tvdhousing.com is unreachable.
+// The live site syncs on its own every 15 minutes; this is for checking and for that fallback.
+//
+// Run: npm run sync
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { syncFromTvd } from "../src/lib/sync/tvd.ts";
+
+const file = (p) => new URL(`../${p}`, import.meta.url);
+const contact = JSON.parse(readFileSync(file("src/data/landlord.json"), "utf8"));
+const snapshot = JSON.parse(readFileSync(file("src/data/rentals.json"), "utf8"));
+
+const { syncedAt, rentals, report } = await syncFromTvd({ contact, previous: snapshot.rentals });
+
+const before = new Map(snapshot.rentals.map((r) => [r.id, r]));
+const after = new Set(rentals.map((r) => r.id));
+const added = rentals.filter((r) => !before.has(r.id));
+const removed = snapshot.rentals.filter((r) => !after.has(r.id));
+const repriced = rentals.filter((r) => before.has(r.id) && before.get(r.id).rent !== r.rent);
+const name = (r) => (r.unit ? `${r.address}, ${r.unit}` : r.address);
+
+writeFileSync(file("src/data/rentals.json"), JSON.stringify({ syncedAt, rentals }, null, 2) + "\n");
+
+console.log(
+  `${rentals.length} units from data/units.tsv · ${report.posted} with a tvdhousing.com listing · ${report.comingSoon.length} coming soon`,
+);
+const section = (title, items) => items.length && console.log(`\n${title} (${items.length})\n${items.map((i) => `  • ${i}`).join("\n")}`);
+section("Added since last sync", added.map(name));
+section("Removed since last sync", removed.map(name));
+section("Rent changed", repriced.map((r) => `${name(r)}: $${before.get(r.id).rent} → $${r.rent}`));
+section("No tvdhousing.com listing yet (shown without photos, as coming soon)", report.comingSoon);
+section("On tvdhousing.com but not in data/units.tsv (left off RUEasy)", report.notOnList);
+section("tvdhousing.com overrode your table", report.overridden);
+section("Legal occupancy not stated (priced per bedroom)", report.occupancyMissing);
+section("Guessed matches — pin with appfolio_id", report.ambiguous);
+section("Detail pages that failed (kept last sync's photos/description)", report.detailFailures);

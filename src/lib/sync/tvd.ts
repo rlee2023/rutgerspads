@@ -1,0 +1,406 @@
+// Syncs RUEasy's listings from tvdhousing.com.
+//
+// data/units.tsv is the list: RUEasy shows exactly those units and nothing else. Each unit
+// posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
+// availability, legal occupancy, pets, photos, video tour, description and deposit —
+// and the site wins where it disagrees with the table. A unit that isn't posted yet shows
+// with the table's details and no photos ("coming soon"). Heat, cooling, laundry, parking
+// and utilities always come from the table. Map coordinates come from the AppFolio portal
+// that feeds tvdhousing.com.
+//
+// Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Amenities, Pets, Rental } from "../rentals";
+
+const SITE = "https://tvdhousing.com/central-jersey-homes-for-rent/";
+const PORTAL = "https://tverdov.appfolio.com/listings";
+const IN_SCOPE = /new\s+brunswick/i;
+// tvdhousing.com's server rejects bot-looking agents (e.g. "compatible"); keep this one plain.
+const HEADERS = { "User-Agent": "Mozilla/5.0 (RUEasy)" };
+const OLD_PHONE = /\(?732\)?[ .-]?344[ .-]?0701/g;
+const OLD_EMAIL = /lease@tvdhousing\.com/gi;
+
+export interface SyncReport {
+  /** Units from units.tsv that have a listing on tvdhousing.com. */
+  posted: number;
+  /** Units from units.tsv with no listing on tvdhousing.com yet — shown without photos. */
+  comingSoon: string[];
+  /** New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
+  notOnList: string[];
+  /** Places tvdhousing.com overrode a different value in units.tsv. */
+  overridden: string[];
+  /** Units whose listing doesn't state legal occupancy (per-person is priced per bedroom). */
+  occupancyMissing: string[];
+  /** Matches that needed a guess (identical listings with no unit number). */
+  ambiguous: string[];
+  /** Detail pages that failed to load (photos/description kept from the last sync). */
+  detailFailures: string[];
+}
+
+export interface SyncResult {
+  syncedAt: string;
+  rentals: Rental[];
+  report: SyncReport;
+}
+
+export interface SyncOptions {
+  contact: { phone: string; email: string };
+  /** Last good sync — used when a unit's detail page or coordinates can't be loaded. */
+  previous?: Rental[];
+}
+
+interface Card {
+  lid: string;
+  street: string;
+  unit: string | null;
+  zip: string;
+  rent: number;
+  beds: number;
+  baths: number;
+  available: string | null;
+}
+
+interface Detail {
+  headline: string;
+  legalFor: number | null;
+  pets: Pets | null;
+  photos: string[];
+  videoId: string | null;
+  description: string | null;
+  deposit: number | null;
+}
+
+type Row = Record<string, string>;
+
+// ── parsing helpers ──────────────────────────────────────────────────────────
+
+const decode = (s: string) =>
+  s
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#0*39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .trim();
+
+const money = (s: string | undefined) => (s ? Number(s.replace(/[^\d.]/g, "")) || null : null);
+
+const normStreet = (s: string) =>
+  s.toLowerCase().replace(/\bstreet\b/g, "st").replace(/\bavenue\b/g, "ave").replace(/\s+/g, " ").trim();
+
+const tidyStreet = (s: string) =>
+  s.trim().replace(/\s+/g, " ").replace(/\bStreet\b/i, "St").replace(/\bAvenue\b/i, "Ave");
+
+const unitToken = (s: string | null | undefined) => s?.match(/(?:apt|unit|#)\s*([a-z0-9]+)/i)?.[1]?.toLowerCase() ?? null;
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+function parseDate(s: string | undefined) {
+  if (!s) return null;
+  if (/now/i.test(s)) return "now";
+  const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (!m) return null;
+  const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+  return `${year}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+}
+
+function petsFromPolicy(policy: string[]): Pets | null {
+  if (!policy.length) return null;
+  const has = (re: RegExp) => policy.some((p) => re.test(p));
+  return {
+    cats: has(/^cats allowed/i),
+    dogs: has(/^small dogs allowed/i) ? "small" : has(/^dogs allowed/i) ? "any" : "none",
+  };
+}
+
+function petsFromTable(raw: string): Pets | null {
+  const s = raw.toLowerCase().trim();
+  if (!s) return null;
+  if (/no pets/.test(s)) return { cats: false, dogs: "none" };
+  return { cats: /cat/.test(s), dogs: /small dog/.test(s) ? "small" : /dog/.test(s) ? "any" : "none" };
+}
+
+const petsText = (p: Pets | null) =>
+  !p
+    ? "none listed"
+    : !p.cats && p.dogs === "none"
+      ? "no pets"
+      : [p.cats && "cats", p.dogs !== "none" && `${p.dogs === "small" ? "small " : ""}dogs`].filter(Boolean).join(" + ");
+
+async function fetchText(url: string) {
+  const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) throw new Error(`${res.status} from ${url}`);
+  return res.text();
+}
+
+/** Runs `fn` over `items` with at most `limit` in flight — polite to tvdhousing.com. */
+async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>) {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]);
+      }
+    }),
+  );
+  return out;
+}
+
+// ── tvdhousing.com ───────────────────────────────────────────────────────────
+
+/** "200 Hamilton St, Apt 3, New Brunswick, NJ 08901" | "16 Hartwell St - Unit 1, New Brunswick, NJ 08901" */
+function parseAddress(raw: string) {
+  const parts = raw.split(",").map((p) => p.trim());
+  const [street, dashUnit] = parts[0].split(/\s+-\s+/);
+  const commaUnit = /^(apt|unit|#)/i.test(parts[1] ?? "") ? parts[1] : null;
+  return {
+    street: tidyStreet(street),
+    unit: (dashUnit ?? commaUnit)?.trim() || null,
+    zip: raw.match(/\b(\d{5})\b/)?.[1] ?? "08901",
+  };
+}
+
+async function loadCards() {
+  const html = await fetchText(SITE);
+  const chunks = html.split('<div class="list-img">');
+  const cards: Card[] = [];
+  for (let i = 1; i < chunks.length; i++) {
+    // Each card's ?lid= link sits just before its list-img div, at the end of the previous chunk.
+    const lid = [...chunks[i - 1].matchAll(/\?lid=([a-f0-9-]{36})/g)].pop()?.[1];
+    const pick = (re: RegExp) => decode(chunks[i].match(re)?.[1] ?? "");
+    const address = pick(/class="address">([^<]+)</);
+    if (!lid || !IN_SCOPE.test(address)) continue;
+    const bedsText = pick(/class="beds">([^<]+)</);
+    cards.push({
+      lid,
+      ...parseAddress(address),
+      rent: money(pick(/class="rent-price">([^<]+)</)) ?? 0,
+      beds: /studio/i.test(bedsText) ? 0 : Number(bedsText.match(/[\d.]+/)?.[0] ?? 0),
+      baths: Number(pick(/class="baths">([^<]+)</).match(/[\d.]+/)?.[0] ?? 0),
+      available: parseDate(pick(/class="lstng-avail">([^<]+)</)),
+    });
+  }
+  // An empty grid almost certainly means the page layout changed — never publish that.
+  if (!cards.length) throw new Error("No New Brunswick listings found on tvdhousing.com");
+  return cards;
+}
+
+async function loadDetail(lid: string): Promise<Detail> {
+  const html = await fetchText(`${SITE}?lid=${lid}`);
+  // The gallery lists photos and the video tour in display order.
+  const gallery = [...html.matchAll(/data-href="([^"]+)" data-id="apfl_gal_img_\d+"/g)].map((m) => decode(m[1]));
+  const headline = decode(html.match(/<p class="desctitle">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  const description = decode(html.match(/<p class="desc">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  const terms = [...(html.match(/<h4>Rental Terms<\/h4><ul>([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(
+    (m) => decode(m[1]),
+  );
+  const legalFor = `${headline} ${description}`.match(/legal(?:ly)? for (\d+)/i)?.[1];
+  return {
+    headline,
+    legalFor: legalFor ? Number(legalFor) : null,
+    pets: petsFromPolicy([...html.matchAll(/js-pet-policy-item">([\s\S]*?)<\/li>/g)].map((m) => decode(m[1]))),
+    photos: [...new Set(gallery.filter((u) => u.includes("images.cdn.appfolio.com/")))],
+    videoId: gallery.map((u) => u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/)?.[1]).find(Boolean) ?? null,
+    description: description || null,
+    deposit: money(terms.find((t) => /deposit/i.test(t))),
+  };
+}
+
+/** AppFolio's map markers carry the coordinates tvdhousing.com doesn't publish. */
+async function loadMarkers() {
+  const html = await fetchText(PORTAL);
+  const json = html.match(/markers:\s*(\[[\s\S]*?\}\])/)?.[1];
+  const markers: { latitude: number; longitude: number; address: string; detail_page_url: string }[] = json
+    ? JSON.parse(json)
+    : [];
+  return markers.map((m) => ({
+    lid: m.detail_page_url.split("/").pop()!,
+    street: normStreet(parseAddress(decode(m.address)).street),
+    lat: m.latitude,
+    lng: m.longitude,
+  }));
+}
+
+// ── units.tsv ────────────────────────────────────────────────────────────────
+
+export function loadTable(): Row[] {
+  const [header, ...lines] = readFileSync(join(process.cwd(), "data", "units.tsv"), "utf8").trimEnd().split("\n");
+  const cols = header.split("\t").map((c) => c.trim());
+  return lines.filter((l) => l.trim()).map((l) => Object.fromEntries(l.split("\t").map((v, i) => [cols[i], v.trim()])));
+}
+
+const rowLabel = (r: Row) => (/^house$/i.test(r.type) ? r.address : `${r.address} ${r.type}`);
+const yesNo = (s: string) => (/^yes$/i.test(s) ? true : /^no$/i.test(s) ? false : null);
+
+function amenitiesFrom(row: Row): Amenities {
+  const spots = row.driveway.match(/(\d+)\s*car/i)?.[1];
+  const hasDriveway = Boolean(row.driveway) && !/^no/i.test(row.driveway);
+  return {
+    heat: row.heat ? row.heat.replace(/\bradiators\b/i, "Radiator") : null,
+    cooling: row.cooling || null,
+    laundry: yesNo(row.laundry),
+    hasDriveway,
+    drivewaySpots: hasDriveway && spots ? Number(spots) : null,
+    streetParking: row.street_parking && !/^no$/i.test(row.street_parking) ? row.street_parking : null,
+    utilitiesIncluded: yesNo(row.utilities_included) === true,
+  };
+}
+
+/**
+ * Pairs each card with its table row. A row's `appfolio_id` pins it to a listing; rows
+ * without one (or whose pinned listing was taken down) are matched by street, then unit
+ * number, beds and rent — so a re-posted listing finds its row again on its own.
+ */
+function matchRows(cards: Card[], rows: Row[], ambiguous: string[]) {
+  const live = new Set(cards.map((c) => c.lid));
+  const matched = new Map<string, Row>();
+  const used = new Set<Row>();
+  for (const c of cards) {
+    const row = rows.find((r) => r.appfolio_id === c.lid);
+    if (row) {
+      matched.set(c.lid, row);
+      used.add(row);
+    }
+  }
+  for (const c of cards) {
+    if (matched.has(c.lid)) continue;
+    const token = unitToken(c.unit);
+    const scored = rows
+      .filter((r) => !used.has(r) && r.appfolio_id !== "-" && (!r.appfolio_id || !live.has(r.appfolio_id)))
+      .filter((r) => normStreet(r.address) === normStreet(c.street) && Number(r.beds) === c.beds)
+      .filter((r) => !(token && unitToken(r.type) && unitToken(r.type) !== token))
+      .map((r) => ({ r, score: (token && unitToken(r.type) === token ? 2 : 0) + (Number(r.rent) === c.rent ? 1 : 0) }))
+      .sort((a, b) => b.score - a.score);
+    if (!scored.length) continue;
+    if (scored[1] && scored[1].score === scored[0].score)
+      ambiguous.push(`${c.street}: ${scored.length} identical rows — guessed ${rowLabel(scored[0].r)}; pin it with appfolio_id ${c.lid}`);
+    matched.set(c.lid, scored[0].r);
+    used.add(scored[0].r);
+  }
+  return { matched, used };
+}
+
+// ── sync ─────────────────────────────────────────────────────────────────────
+
+export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Promise<SyncResult> {
+  const report: SyncReport = {
+    posted: 0,
+    comingSoon: [],
+    notOnList: [],
+    overridden: [],
+    occupancyMissing: [],
+    ambiguous: [],
+    detailFailures: [],
+  };
+  const rows = loadTable();
+  const [cards, markers] = await Promise.all([loadCards(), loadMarkers().catch(() => [])]);
+  const { matched } = matchRows(cards, rows, report.ambiguous);
+
+  const cardFor = new Map<Row, Card>();
+  for (const card of cards) {
+    const row = matched.get(card.lid);
+    if (row) cardFor.set(row, card);
+    else report.notOnList.push(`${card.street}${card.unit ? `, ${card.unit}` : ""} — $${card.rent.toLocaleString("en-US")}`);
+  }
+  report.posted = cardFor.size;
+
+  // Only fetch detail pages for units on the list.
+  const listed = [...cardFor.values()];
+  const loaded = await pool(listed, 4, (c) =>
+    loadDetail(c.lid).catch((err: Error) => {
+      report.detailFailures.push(`${c.street}${c.unit ? `, ${c.unit}` : ""}: ${err.message}`);
+      return null;
+    }),
+  );
+  const details = new Map(listed.map((c, i) => [c.lid, loaded[i]]));
+
+  const prevById = new Map(previous.map((p) => [p.id, p]));
+  const phone = contact.phone.replace(/^\((\d{3})\) /, "$1-");
+  const ids = new Set<string>();
+
+  const rentals = rows.map((row): Rental => {
+    const card = cardFor.get(row);
+    const detail = card ? (details.get(card.lid) ?? null) : null;
+    const isHouse = /^house$/i.test(row.type);
+    const unit = isHouse ? null : row.type;
+    const label = unit ? `${row.address}, ${unit}` : row.address;
+
+    let id = slugify(label);
+    if (ids.has(id)) id = `${id}-${ids.size}`;
+    ids.add(id);
+
+    const prev = prevById.get(id);
+    // If this listing's detail page failed to load, keep what the last sync got from it.
+    const stale = card && !detail && prev?.appfolioId === card.lid ? prev : null;
+
+    const beds = card?.beds ?? Number(row.beds);
+    const rent = card?.rent ?? Number(row.rent);
+    const tableLegal = Number(row.legal_occ) || null;
+    const siteLegal = detail?.legalFor ?? (stale?.occupancyListed ? stale.legalOccupancy : null);
+    const legalOccupancy = siteLegal ?? tableLegal ?? Math.max(1, beds);
+
+    if (!card) report.comingSoon.push(label);
+    if (siteLegal == null && tableLegal == null) report.occupancyMissing.push(label);
+    if (card) {
+      const diff = (what: string, site: string | number, table: string | number) =>
+        String(site) !== String(table) && report.overridden.push(`${label} — ${what}: site ${site}, table ${table}`);
+      diff("rent", card.rent, Number(row.rent));
+      diff("beds", card.beds, Number(row.beds));
+      diff("baths", card.baths, Number(row.baths));
+      if (siteLegal != null && tableLegal != null) diff("legal occupancy", siteLegal, tableLegal);
+      const tablePets = petsFromTable(row.pets);
+      if (detail?.pets && tablePets && petsText(detail.pets) !== petsText(tablePets))
+        report.overridden.push(`${label} — pets: site ${petsText(detail.pets)}, table "${row.pets}"`);
+    }
+
+    // Unlisted units borrow their building's location from any listing at the same address.
+    const street = normStreet(row.address);
+    const marker =
+      (card && markers.find((m) => m.lid === card.lid)) ??
+      markers.find((m) => m.lid === cards.find((c) => normStreet(c.street) === street)?.lid) ??
+      markers.find((m) => m.street === street);
+
+    const description = detail?.description ?? stale?.description ?? null;
+    return {
+      id,
+      address: row.address,
+      unit,
+      propertyType: isHouse ? "house" : "apartment",
+      town: "New Brunswick",
+      state: "NJ",
+      zip: card?.zip ?? "08901",
+      beds,
+      baths: card?.baths ?? Number(row.baths),
+      legalOccupancy,
+      occupancyListed: siteLegal != null || tableLegal != null,
+      rent,
+      perPerson: Math.round(rent / legalOccupancy),
+      amenities: amenitiesFrom(row),
+      pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets),
+      available: card?.available ?? null,
+      lat: marker?.lat ?? prev?.lat ?? null,
+      lng: marker?.lng ?? prev?.lng ?? null,
+      photos: detail?.photos ?? stale?.photos ?? [],
+      videoId: detail?.videoId ?? stale?.videoId ?? null,
+      // RUEasy routes inquiries to its own contact, not the office line in the AppFolio copy.
+      description: description?.replace(OLD_PHONE, phone).replace(OLD_EMAIL, contact.email) ?? null,
+      deposit: detail?.deposit ?? stale?.deposit ?? null,
+      appfolioId: card?.lid ?? null,
+    };
+  });
+
+  return { syncedAt: new Date().toISOString(), rentals, report };
+}

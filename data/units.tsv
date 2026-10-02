@@ -1,0 +1,35 @@
+address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street_parking	utilities_included	pets	owner	appfolio_id
+119 Central Ave	Apt 1	New Brunswick	4	3	5	5625	Forced Heat	Central Air	Yes	1 car	1 spot	No	Cats & Small Dog	DMF	004339df-c08e-4bd8-83b6-4c8b6621ec53
+119 Central Ave	Apt 2	New Brunswick	4	3	5	5625	Forced Heat	Central Air	Yes	1 car	1 spot	No	Cats & Small Dog	DMF	8909e967-6329-4895-9961-bd717fbc83ea
+39 Bartlett St	House	New Brunswick	4	2	5	6097	Forced Heat	Central Air	Yes	Yes	3 passes	No	No Pets	DMF	feb4b929-4309-4bab-8a69-ddc1b6b34a1b
+84 Guilden St	Unit 2	New Brunswick	3	1	3	3546	Baseboard Heat	Window AC	Yes	Yes	3 passes	No	Cats	DMF	ec76fa1c-25e8-436e-b0fb-995a0e3da374
+212 Hamilton St	Apt 2	New Brunswick	4	1	6	3538	Forced Heat	Window AC	No	No	3 passes	No	Cats	DMF	ed5de5c0-3abc-426b-b73c-4890346423f2
+65 Guilden St	Apt 2	New Brunswick	3	1	3	3708	Forced Heat	Central Air	Yes	2 cars	3 passes	No	No Pets	DMF	61eb34ae-a76d-4c68-9cee-51ced01d76bf
+65 Guilden St	Apt 1	New Brunswick	3	1	3	3446	Steam Radiator	Window AC	Yes	3 cars	3 passes	No	No Pets	DMF	9d990aa7-63e0-49d3-81a0-dae9304418fd
+28 Dix St	House	New Brunswick	5	2	7	4601	Steam Radiator	Window AC	Yes	4 cars	3 passes	No	Cat & Dog	DMF	ad824640-a2c8-4bf8-93eb-d3303a8f4d9b
+222 Hamilton St	Apt 2	New Brunswick	4	1	4	3078	Forced Heat	Central Air	Yes	2 cars	3 passes	No	No Pets	DMF	c52fd033-b322-4332-b1dd-df61e54c871c
+74 Wyckoff St	Apt 2	New Brunswick	1	1	2	1742	Forced Heat	Central Air	Yes	1 car	1 pass	No	Cats	DMF	36d89f88-0ae2-48e9-9810-4b23d50ae553
+74 Wyckoff St	Apt 4	New Brunswick	1	1	2	1742	Forced Heat	Central Air	Yes	1 car	1 pass	No	Cats	DMF	97d806e5-0dcc-4e2d-9872-7f23d01f21db
+16 Hartwell St	Apt 2	New Brunswick	4	2	6	5345	Steam Radiator	Window AC	Yes	Yes	Yes	No	No Pets	SD	afc22509-d459-42cb-972a-ac7695b7386b
+39 Stone St	Apt 1	New Brunswick	4	1	5	4247	Steam Radiator	Window AC	Yes	No	3 passes	No	No Pets	SD	8db75c08-dba2-4baf-a88c-23db901812bc
+84 Central Ave	Apt 2	New Brunswick	4	1	5	3801	Steam Radiators	Window AC	Yes	Yes	3 passes	No	Cats	SD	8685680c-0dfe-4c5b-bf80-72df2a4b9237
+286 Easton Ave	House	New Brunswick	5	2.5	10	5990	Steam Radiator	Window AC	Yes	Yes	Yes	No	Cat & Dog	SD	23952ff9-8fa4-4e2d-8834-dafc63f7161f
+66 Huntington St	House	New Brunswick	2	2	4	3156	Steam Radiator	Window AC	Yes	No	3 passes	No	Cat & Dog	SD	7ec3493d-ce2d-48c4-b97f-2873caad9762
+65 Plum St	Apt 1	New Brunswick	3	1	3	3507	Forced Heat	Central Air	Yes	No	3 passes	No	No Pets	DMF	394d7648-d90e-4594-a7c2-df1170c3dfdf
+84 Guilden St	Unit 1	New Brunswick	3	1	3	3546	Baseboard Heat	Window AC	Yes	Yes	3 passes	No	Cats	DMF	9cbd9290-af96-4045-a650-1af4ad6cf188
+82 Central Ave	Apt 2	New Brunswick	4	1.5	6	3698	Steam Radiators	Window AC	Yes	Yes	3 passes	No	Cats	SD	bbe49ae5-5cfa-4b0f-97d7-6507b16a372d
+11 Guilden St	Apt 1	New Brunswick	2	1	3	2374	Forced Heat	Central Air	Yes	No	3 passes	No	Cats	SD	5048db59-605e-4c12-8aa9-c18d926fb725
+118 Easton Ave	Apt 1	New Brunswick	4	2	6	4369	Steam Radiator	Window AC	No	NO- TBB ONLY	3 passes	No	Cats	DMF	9a468522-a12b-4bf7-8eaa-8ada7ed3ec21
+58 Guilden St	House	New Brunswick	4	2	5	5929	Steam Radiator	Window AC	Yes	No	3 passes	No	No Pets	DMF	2e425b14-46cf-40e8-bed2-9e90415008f3
+200 Hamilton St	Apt 2	New Brunswick	4	2	6	4244	Forced Heat	Central Air	No	No	3 passes	No	No Pets	DMF	bf570863-6765-4330-9775-831b6f9e0f07
+16 Hartwell St	Apt 1	New Brunswick	2	1	4	3007	Steam Radiator	Window AC	Yes	Yes	Yes	No	No Pets	SD	bd8f4956-cf6e-4b2e-be89-57021830eb39
+168 Hamilton St	Apt 2	New Brunswick	2	1	2	1939	Baseboard Heat	Window AC	No	No	2 passes	No	Cats	DMF	
+129 Louis St	Apt 1	New Brunswick	3	1	4	3073	Steam Radiator	Window AC	Yes	2 cars	3 passes	No	Cats	DMF	dcab90fa-1e54-4c26-acf5-f4b8eedf8f64
+138 Hamilton St	Apt 2	New Brunswick	4	2	5	4975	Baseboard Heat	Window AC	Yes	No	3 passes	No	Cats	DMF	5aa63b9d-3025-451c-ad05-4ed9a3b7d08d
+200 Hamilton St	Apt 1	New Brunswick	4	2	6	4106	Forced Heat	Central Air	No	No	3 passes	No	No Pets	DMF	d8cd8551-7055-43b4-b282-098e7f1e9810
+200 Hamilton St	Apt 3	New Brunswick	4	2	6	4539	Forced Heat	Central Air	No	No	3 passes	No	No Pets	DMF	a332f122-4734-4fba-9d89-dfb79c076f38
+54 Division St	First Floor	New Brunswick	2	1	4	2783	Steam Radiator	Window AC		Yes	Yes	No		SD	ebcc7b32-63dc-48ca-8935-eff8eed1d39b
+56 Easton Ave	Apt 2	New Brunswick	2	1	2	2648	Forced Heat	Central Air	No	No	2 passes	No	No Pets	DMF	a87838bf-3bac-495a-90f3-8c5fc4757d7f
+48 Guilden St	House	New Brunswick	4	2	7	5758	Forced Heat	Central Air	Yes	2 cars	6 passes	No	No Pets	DMF	280d26a4-75ac-4660-bb9e-0ce3716df9f7
+168 Hamilton St	Apt 1	New Brunswick	2	1	2	1939	Baseboard Heat	Window AC	No	No	2 passes	No	Cats	DMF	7ad3d91b-6126-4a87-b914-7b247df83da0
+27 Comstock St	House	New Brunswick	3	2	6	3581	Baseboard Heat	Window AC	Yes	3 cars	3 passes	No	No Pets	DMF	215e80e0-8699-42fb-98a0-0909ad7b42f3

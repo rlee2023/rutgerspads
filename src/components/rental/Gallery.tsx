@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Icon from "@/components/Icon";
+import { NoPhoto, Photo } from "@/components/Photo";
+import { mediumPhoto } from "@/lib/rentals";
+
+type View = { kind: "photo"; index: number } | { kind: "video" } | null;
+
+export default function Gallery({ photos, videoId, alt }: { photos: string[]; videoId: string | null; alt: string }) {
+  const [view, setView] = useState<View>(null);
+  const count = photos.length;
+
+  const step = useCallback(
+    (d: number) => setView((v) => (v?.kind === "photo" ? { kind: "photo", index: (v.index + d + count) % count } : v)),
+    [count],
+  );
+
+  useEffect(() => {
+    if (!view) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setView(null);
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [view, step]);
+
+  // Warm the neighbors so arrowing through full-size photos feels instant.
+  const current = view?.kind === "photo" ? view.index : null;
+  useEffect(() => {
+    if (current == null || count < 2) return;
+    for (const i of [current + 1, current - 1]) new Image().src = photos[(i + count) % count];
+  }, [current, count, photos]);
+
+  if (!count) {
+    return (
+      <div className="aspect-[16/7] overflow-hidden rounded-xl">
+        <NoPhoto />
+      </div>
+    );
+  }
+
+  const open = (index: number) => setView({ kind: "photo", index });
+  const side = photos.slice(1, 5);
+
+  return (
+    <>
+      <div className="relative">
+        <div
+          className={`grid h-[300px] gap-2 overflow-hidden rounded-xl sm:h-[440px] ${
+            side.length ? "sm:grid-cols-[3fr_2fr]" : ""
+          }`}
+        >
+          <button type="button" onClick={() => open(0)} className="overflow-hidden bg-wash">
+            <Photo src={photos[0]} alt={`${alt} — photo 1`} eager className="transition duration-300 hover:scale-[1.02]" />
+          </button>
+          {side.length > 0 && (
+            <div className={`hidden gap-2 sm:grid ${side.length > 1 ? "grid-cols-2" : ""} ${side.length > 2 ? "grid-rows-2" : ""}`}>
+              {side.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => open(i + 1)}
+                  className={`overflow-hidden bg-wash ${side.length === 3 && i === 0 ? "row-span-2" : ""}`}
+                >
+                  <Photo src={mediumPhoto(src)} alt={`${alt} — photo ${i + 2}`} className="transition duration-300 hover:scale-[1.03]" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="absolute bottom-4 right-4 flex gap-2">
+          {videoId && (
+            <button
+              type="button"
+              onClick={() => setView({ kind: "video" })}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+            >
+              <Icon name="play" className="size-4" filled /> Video tour
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => open(0)}
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+          >
+            <Icon name="grid" className="size-4" /> {count === 1 ? "View photo" : `All ${count} photos`}
+          </button>
+        </div>
+      </div>
+
+      {view && (
+        <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[2000] flex flex-col bg-[#0d0e10]">
+          <div className="flex items-center justify-between px-4 py-3 text-white sm:px-6">
+            <div className="flex gap-1 rounded-lg bg-white/10 p-1 text-sm font-semibold">
+              <button
+                type="button"
+                onClick={() => open(view.kind === "photo" ? view.index : 0)}
+                className={`rounded-md px-3 py-1.5 ${view.kind === "photo" ? "bg-white text-ink" : "text-white/80"}`}
+              >
+                Photos ({count})
+              </button>
+              {videoId && (
+                <button
+                  type="button"
+                  onClick={() => setView({ kind: "video" })}
+                  className={`rounded-md px-3 py-1.5 ${view.kind === "video" ? "bg-white text-ink" : "text-white/80"}`}
+                >
+                  Video tour
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setView(null)}
+              aria-label="Close"
+              className="grid size-10 place-items-center rounded-full hover:bg-white/10"
+            >
+              <Icon name="close" className="size-6" strokeWidth={2} />
+            </button>
+          </div>
+
+          {view.kind === "photo" ? (
+            <>
+              <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  key={photos[view.index]}
+                  src={photos[view.index]}
+                  alt={`${alt} — photo ${view.index + 1}`}
+                  className="max-h-full max-w-full rounded-md object-contain"
+                />
+                {count > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => step(-1)}
+                      aria-label="Previous photo"
+                      className="absolute left-3 grid size-12 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-6"
+                    >
+                      <Icon name="chevronLeft" className="size-6" strokeWidth={2} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => step(1)}
+                      aria-label="Next photo"
+                      className="absolute right-3 grid size-12 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-6"
+                    >
+                      <Icon name="chevronRight" className="size-6" strokeWidth={2} />
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="px-4 pb-4 pt-3 sm:px-6">
+                <p className="mb-2 text-center text-sm text-white/70 tabular-nums">
+                  {view.index + 1} of {count}
+                </p>
+                <div className="no-scrollbar mx-auto flex max-w-5xl gap-2 overflow-x-auto">
+                  {photos.map((src, i) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => open(i)}
+                      className={`h-14 w-20 shrink-0 overflow-hidden rounded-md transition ${
+                        i === view.index ? "ring-2 ring-white" : "opacity-50 hover:opacity-100"
+                      }`}
+                    >
+                      <Photo src={mediumPhoto(src)} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="flex min-h-0 flex-1 items-center justify-center p-4 sm:p-10">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+                title={`${alt} video tour`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="aspect-video w-full max-w-5xl rounded-lg"
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
