@@ -11,6 +11,7 @@
   --color-scarlet: #cc0033;
   --color-scarlet-dark: #a8002a;
   --color-scarlet-tint: #fdedf0;
+  --color-gold: #e2c27d;
 }
 
 html {
@@ -30,9 +31,68 @@ body {
   background: #eef0f2;
 }
 
-/* Muted basemap so the pins carry the color */
-.rue-map .leaflet-tile-pane {
+/* Raster fallback only (no WebGL): mute it so the bubbles carry the color. */
+.rue-map.is-raster .leaflet-tile-pane {
   filter: grayscale(0.85) brightness(1.04) contrast(0.92);
+}
+
+/* Rutgers bus stops and stations: an icon disc with its name, anchored on the disc's center. */
+.rue-place {
+  background: none !important;
+  border: none !important;
+}
+
+.rue-place > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transform: translate(-12px, -50%);
+  white-space: nowrap;
+  padding: 2px 8px 2px 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(22 24 29 / 0.25);
+}
+
+.rue-place > div > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-scarlet);
+  color: #fff;
+}
+
+.rue-place.is-train > div > span,
+.rue-place.is-campus > div > span {
+  background: var(--color-ink);
+}
+
+/* Minutes on a dashed walking line */
+.rue-walk {
+  background: none !important;
+  border: none !important;
+}
+
+.rue-walk > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(22 24 29 / 0.3);
 }
 
 .rue-pin {
@@ -109,14 +169,6 @@ body {
 
 .rue-pin.is-active > div::after {
   box-shadow: none;
-}
-
-.rue-pin.is-campus > div {
-  background: #eef1f5;
-  color: var(--color-body);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: default;
 }
 
 /* Hover preview card (a Leaflet tooltip — it never takes pointer events, so it can't flicker). */

@@ -4,7 +4,7 @@ import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
 import { Photo } from "@/components/Photo";
 import { applyFilters, DEFAULT_FILTERS, GROUP_OPTIONS, PRICE_STEPS, type Filters } from "@/lib/filters";
-import { LANDLORD, bedsLabel, usd, type Rental } from "@/lib/rentals";
+import { LANDLORD, bedsLabel, usd, usualAvailable, type Rental } from "@/lib/rentals";
 import { getRentals } from "@/lib/data";
 
 // Re-render from the synced listings every 5 minutes.
@@ -16,7 +16,7 @@ const pick = (rentals: Rental[], patch: Partial<Filters>, n = 4) =>
     { ...DEFAULT_FILTERS, ...patch },
   ).slice(0, n);
 
-function Row({ title, href, items }: { title: string; href: string; items: Rental[] }) {
+function Row({ title, href, items, usual }: { title: string; href: string; items: Rental[]; usual: string | null }) {
   return (
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-4">
@@ -27,7 +27,7 @@ function Row({ title, href, items }: { title: string; href: string; items: Renta
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((r) => (
-          <RentalCard key={r.id} rental={r} />
+          <RentalCard key={r.id} rental={r} usualAvailable={usual} />
         ))}
       </div>
     </section>
@@ -48,35 +48,40 @@ export default async function Home() {
   const moveInLabel = moveIn
     ? new Date(`${moveIn}T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })
     : null;
-  const availableNow = rentals.some((r) => r.available === "now");
-  const timing =
-    availableNow && moveInLabel
-      ? `, available now or for ${moveInLabel} move-in`
-      : moveInLabel
-        ? ` for ${moveInLabel} move-in`
-        : availableNow
-          ? ", available now"
-          : "";
-  const bedCounts = [0, 1, 2, 3, 4, 5]
-    .map((b) => ({ beds: b, count: rentals.filter((r) => (b === 5 ? r.beds >= 5 : r.beds === b)).length }))
-    .filter((b) => b.count > 0);
+  const usual = usualAvailable(rentals);
+  const count = (patch: Partial<Filters>) => applyFilters(rentals, { ...DEFAULT_FILTERS, ...patch }).length;
+  // One-tap starting points: sizes, then the things students ask about first.
+  const quick = [
+    ...[0, 1, 2, 3, 4, 5].map((b) => ({
+      label: b === 5 ? "5+ beds" : bedsLabel(b),
+      href: `/rentals?beds=${b}`,
+      count: count({ beds: [b] }),
+    })),
+    { label: "Near a bus stop", href: "/rentals?bus=1&sort=walk_asc", count: count({ bus: true }), divider: true },
+    { label: "Under $800/person", href: "/rentals?max=800&sort=pp_asc", count: count({ max: 800 }) },
+    { label: "Whole houses", href: "/rentals?house=1", count: count({ house: true }) },
+    { label: "Luxury", href: "/rentals?luxury=1", count: count({ luxury: true }) },
+  ].filter((q) => q.count > 0);
 
   return (
     <div>
       <section className="relative isolate overflow-hidden">
         {hero?.photos[0] && (
           <div className="absolute inset-0 -z-10">
-            <Photo src={hero.photos[0]} alt="" eager />
+            <Photo src={hero.photos[0]} alt="" eager className="object-[center_40%]" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
           </div>
         )}
-        <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20">
           <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
             Rentals near Rutgers, made easy.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/85">
-            {rentals.length} New Brunswick apartments and houses{timing}. Real photos, rent per person, and walk times
-            to campus.
+            Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move-in` : ""}.
+          </p>
+          <p className="mt-2 max-w-xl text-lg text-white/85">
+            Up to date photos, video tours, rent per person, and the walk estimate to the Rutgers buses. Rutgers Housing
+            made Easy.
           </p>
 
           <Form
@@ -129,39 +134,39 @@ export default async function Home() {
               </span>
               <span className="text-sm">
                 <span className="font-semibold">Singles only</span>
-                <span className="text-muted"> — everyone gets their own bedroom, priced per bedroom</span>
+                <span className="text-muted"> (everyone gets their own bedroom, priced per bedroom)</span>
               </span>
             </label>
           </Form>
         </div>
       </section>
 
-      <div className="border-b border-line bg-wash">
+      <nav aria-label="Quick searches" className="border-b border-line">
         <div className="no-scrollbar mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-4 sm:px-6">
-          <span className="mr-2 shrink-0 text-sm font-semibold">Browse by size</span>
-          {bedCounts.map(({ beds, count }) => (
-            <Link
-              key={beds}
-              href={`/rentals?beds=${beds}`}
-              className="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-ink"
-            >
-              {beds === 5 ? "5+ beds" : bedsLabel(beds)} <span className="font-normal text-muted">{count}</span>
-            </Link>
+          {quick.map((q) => (
+            <span key={q.label} className="flex shrink-0 items-center gap-2">
+              {"divider" in q && <span aria-hidden className="mx-1 h-6 w-px bg-line" />}
+              <Link
+                href={q.href}
+                className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold transition-colors hover:border-ink hover:bg-wash"
+              >
+                {q.label === "Near a bus stop" && <Icon name="bus" className="-mt-0.5 mr-1.5 inline size-4 text-scarlet" />}
+                {q.label} <span className="font-normal text-muted">{q.count}</span>
+              </Link>
+            </span>
           ))}
-          <Link
-            href="/rentals?house=1"
-            className="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-ink"
-          >
-            Whole houses{" "}
-            <span className="font-normal text-muted">{rentals.filter((r) => r.propertyType === "house").length}</span>
-          </Link>
         </div>
-      </div>
+      </nav>
 
       <div className="mx-auto max-w-[1200px] space-y-14 px-4 py-12 sm:px-6">
-        <Row title={`Best value — from ${usd(minPP)}/person`} href="/rentals?sort=pp_asc" items={pick(rentals, { sort: "pp_asc" })} />
-        <Row title="Closest to College Ave" href="/rentals?sort=walk_asc" items={pick(rentals, { sort: "walk_asc" })} />
-        <Row title="Whole houses" href="/rentals?house=1" items={pick(rentals, { house: true, sort: "beds_desc" })} />
+        <Row
+          title={`Best value per person, from ${usd(minPP)}`}
+          href="/rentals?sort=pp_asc"
+          items={pick(rentals, { sort: "pp_asc" })}
+          usual={usual}
+        />
+        <Row title="Closest to a bus stop" href="/rentals?sort=walk_asc" items={pick(rentals, { sort: "walk_asc" })} usual={usual} />
+        <Row title="Whole houses" href="/rentals?house=1" items={pick(rentals, { house: true, sort: "beds_desc" })} usual={usual} />
 
         <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-ink px-6 py-8 text-white sm:flex-row sm:items-center sm:px-10">
           <div>

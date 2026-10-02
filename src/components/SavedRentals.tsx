@@ -4,7 +4,7 @@ import Link from "next/link";
 import Icon from "./Icon";
 import RentalCard from "./RentalCard";
 import { useSaved } from "@/lib/saved";
-import { plural, type Rental } from "@/lib/rentals";
+import { plural, usualAvailable, type Rental } from "@/lib/rentals";
 
 export default function SavedRentals({ rentals }: { rentals: Rental[] }) {
   const { ids, ready } = useSaved();
@@ -39,7 +39,7 @@ export default function SavedRentals({ rentals }: { rentals: Rental[] }) {
       </p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {saved.map((r) => (
-          <RentalCard key={r.id} rental={r} />
+          <RentalCard key={r.id} rental={r} usualAvailable={usualAvailable(rentals)} />
         ))}
       </div>
     </>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { LAST_SEARCH_KEY } from "@/components/rental/BackToResults";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
@@ -16,7 +17,7 @@ import {
   type Filters,
   type SortKey,
 } from "@/lib/filters";
-import { plural, type Rental } from "@/lib/rentals";
+import { plural, usualAvailable, type Rental } from "@/lib/rentals";
 
 // Formatted in New Jersey time so the server and browser render the same text.
 const syncTime = (iso: string) =>
@@ -28,12 +29,25 @@ const syncTime = (iso: string) =>
     minute: "2-digit",
   });
 
+const moveIn = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
 export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[]; syncedAt: string }) {
   // The URL is the source of truth, so searches are shareable and header links just work.
   const params = useSearchParams();
   const filters = useMemo(() => parseFilters(Object.fromEntries(params.entries())), [params]);
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
   const basis = basisOf(filters);
+  const usual = useMemo(() => usualAvailable(rentals), [rentals]);
+
+  // Remember this search so a listing's "Back to results" returns here, filters intact.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(LAST_SEARCH_KEY, `${window.location.pathname}${window.location.search}`);
+    } catch {
+      // Storage blocked — "Back to results" falls back to /rentals.
+    }
+  }, [params]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mobileMap, setMobileMap] = useState(false);
 
@@ -60,8 +74,9 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
               </h1>
               <p className="mt-0.5 text-xs text-muted">
                 {filters.singles
-                  ? "Singles only — per-person rent is split one person per bedroom."
+                  ? "Singles only: rent split one person per bedroom."
                   : "Per-person rent assumes the unit is filled to its legal occupancy."}
+                {usual && ` Move-in ${moveIn(usual)} unless noted.`}
               </p>
             </div>
             <label className="flex items-center gap-2 text-sm">
@@ -83,7 +98,14 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
           {results.length ? (
             <div className="grid gap-5 sm:grid-cols-2">
               {results.map((r) => (
-                <RentalCard key={r.id} rental={r} basis={basis} active={activeId === r.id} onHover={setActiveId} />
+                <RentalCard
+                  key={r.id}
+                  rental={r}
+                  basis={basis}
+                  usualAvailable={usual}
+                  active={activeId === r.id}
+                  onHover={setActiveId}
+                />
               ))}
             </div>
           ) : (

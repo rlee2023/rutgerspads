@@ -4,16 +4,20 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "@maplibre/maplibre-gl-leaflet";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { Map as LibreMap } from "maplibre-gl";
 import { iconSvg } from "@/components/Icon";
 import {
-  CAMPUS_POINTS,
+  BUS_STOPS,
   bedsLabel,
   fullAddress,
   kindLabel,
   mediumPhoto,
   plural,
   usd,
-  walkToCollegeAve,
+  walkableBusStop,
+  type Place,
   type Rental,
 } from "@/lib/rentals";
 import { headcount, perPerson, type SplitBasis } from "@/lib/singles";
@@ -24,18 +28,90 @@ export interface LeafletMapProps {
   onHover?: (id: string | null) => void;
   priceMode?: "pp" | "total";
   basis?: SplitBasis;
-  showCampus?: boolean;
+  /** Places to connect to a single listing with walking lines (the listing page). */
+  places?: { place: Place; walk: { minutes: number } }[];
   zoom?: number;
   /** Hover cards and click-through on pins. Off where the map shows a single listing. */
   previews?: boolean;
 }
 
-// OSM's standard tiles are fine for light traffic; set NEXT_PUBLIC_MAP_TILE_URL to a keyed provider for production.
-const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
-  process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION ?? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+// Vector basemap from OpenFreeMap: free, keyless, commercial use allowed. Swap with NEXT_PUBLIC_MAP_STYLE_URL.
+const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/positron";
+const VECTOR_ATTRIBUTION =
+  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+// Fallback for devices without WebGL.
+const RASTER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const RASTER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+function webglSupported() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/** A touch of color so New Brunswick reads at a glance: blue river, green parks, Rutgers' campus tinted. */
+function tintBasemap(lib: LibreMap) {
+  if (lib.getLayer("water")) lib.setPaintProperty("water", "fill-color", "#cddfee");
+  if (lib.getLayer("park")) lib.setPaintProperty("park", "fill-color", "#deedd8");
+  if (lib.getLayer("rue-campus")) return;
+  const firstLabel = lib.getStyle().layers.find((l) => l.type === "symbol")?.id;
+  lib.addLayer(
+    {
+      id: "rue-campus",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "landuse",
+      filter: ["in", ["get", "class"], ["literal", ["university", "college"]]],
+      paint: { "fill-color": "#f4e1e5", "fill-opacity": 0.5 },
+    },
+    firstLabel,
+  );
+}
+
+function addBasemap(map: L.Map) {
+  if (!webglSupported()) {
+    map.getContainer().classList.add("is-raster");
+    L.tileLayer(RASTER_URL, { attribution: RASTER_ATTRIBUTION, maxZoom: 19 }).addTo(map);
+    return;
+  }
+  const gl = L.maplibreGL({ style: STYLE_URL, attributionControl: false }).addTo(map);
+  map.attributionControl.addAttribution(VECTOR_ATTRIBUTION);
+  const lib = gl.getMaplibreMap();
+  lib.on("load", () => tintBasemap(lib));
+}
+
+function placeIcon(place: Place) {
+  const icon = place.kind === "bus" ? "bus" : place.kind === "train" ? "train" : "school";
+  return L.divIcon({
+    className: `rue-place is-${place.kind}`,
+    html: `<div title="${esc(place.kind === "bus" ? `Rutgers bus stop: ${place.name}` : place.name)}"><span>${iconSvg(icon, 13, 2)}</span>${esc(place.label)}</div>`,
+    iconSize: [0, 0],
+  });
+}
+
+/** Dashed walking line from a listing to a stop, with the minutes at its midpoint. */
+function drawWalk(layer: L.LayerGroup, from: L.LatLng, to: L.LatLng, minutes: number) {
+  L.polyline([from, to], {
+    color: "#16181d",
+    weight: 2.5,
+    opacity: 0.7,
+    dashArray: "1 7",
+    lineCap: "round",
+    interactive: false,
+  }).addTo(layer);
+  L.marker(L.latLng((from.lat + to.lat) / 2, (from.lng + to.lng) / 2), {
+    icon: L.divIcon({ className: "rue-walk", html: `<div>${iconSvg("walk", 12, 2)}${minutes} min</div>`, iconSize: [0, 0] }),
+    interactive: false,
+    zIndexOffset: 900,
+  }).addTo(layer);
+}
 
 const NB_CENTER: L.LatLngTuple = [40.4995, -74.4525];
+// Shared empty default: a fresh [] each render would rebuild every marker on every hover.
+const NO_PLACES: NonNullable<LeafletMapProps["places"]> = [];
 /** Bubbles sit above their address: ~26px tall plus a 7px tail. */
 const BUBBLE_TOP = -36;
 const CARD = { width: 372, height: 150 };
@@ -92,6 +168,7 @@ const range = (values: number[], fmt: (n: number) => string) => {
 const fact = (icon: Parameters<typeof iconSvg>[0], text: string) =>
   `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">${iconSvg(icon, 14)}${text}</span>`;
 const shortBeds = (n: number) => (n === 0 ? "Studio" : `${n} bd`);
+const luxuryTag = `<span style="color:#9a7a2f;font-weight:700">Luxury</span> · `;
 const divider = `<span style="width:1px;height:14px;background:#e3e5e9"></span>`;
 
 /** StreetEasy-style preview: photo on the left, the essentials on the right. */
@@ -104,18 +181,19 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
     : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7079;font-size:11px;font-weight:500;text-align:center">${iconSvg("camera", 22, 1.5)}Photos<br/>coming soon</div>`;
   const pp = units.map((x) => perPerson(x, basis));
   const ppNote = basis === "singles" ? "/person · own room" : "/person";
-  const walk = walkToCollegeAve(u);
+  const bus = walkableBusStop(u);
+  const busLine = bus ? `${iconSvg("bus", 12, 2)}${bus.minutes} min walk to ${esc(bus.stop.name)} bus stop` : "";
 
   const body = multi
-    ? `<div style="font-size:12px;color:#6b7079">${units.length} units in this building</div>
+    ? `<div style="font-size:12px;color:#6b7079">${units.every((x) => x.luxury) ? luxuryTag : ""}${units.length} units in this building</div>
        <div style="font-size:15px;font-weight:700;color:#16181d;margin-top:2px;${ellipsis}">${esc(u.address)}</div>
        <div style="margin-top:6px;font-size:17px;font-weight:700;color:#16181d">${range(units.map((x) => x.rent), usd)}<span style="font-size:13px;font-weight:500;color:#6b7079"> /mo</span></div>
        <div style="font-size:13px;font-weight:600;color:#cc0033">from ${usd(Math.min(...pp))}${ppNote}</div>
        <div style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#3b3f47">
          ${fact("bed", `${range(units.map((x) => x.beds), String)} bd`)}${divider}${fact("building", plural(units.length, "unit"))}
        </div>
-       <div style="margin-top:7px;font-size:11px;color:#6b7079">Click to see all units</div>`
-    : `<div style="font-size:12px;color:#6b7079">${kindLabel(u)} in ${esc(u.town)}</div>
+       <div style="margin-top:7px;font-size:11px;color:#6b7079;display:flex;align-items:center;gap:4px">${busLine || "Click to see all units"}</div>`
+    : `<div style="font-size:12px;color:#6b7079">${u.luxury ? luxuryTag : ""}${kindLabel(u)} in ${esc(u.town)}</div>
        <div style="font-size:15px;font-weight:700;color:#16181d;margin-top:2px;${ellipsis}">${esc(fullAddress(u))}</div>
        <div style="margin-top:6px;font-size:17px;font-weight:700;color:#16181d">${usd(u.rent)}<span style="font-size:13px;font-weight:500;color:#6b7079"> /mo</span></div>
        <div style="font-size:13px;font-weight:600;color:#cc0033">${usd(pp[0])}${ppNote}</div>
@@ -128,8 +206,8 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
                : ""
          }
        </div>
-       <div style="margin-top:7px;font-size:11px;color:#6b7079">${
-         u.appfolioId ? (walk != null ? `${walk} min walk to College Ave` : "") : "Listing coming soon"
+       <div style="margin-top:7px;font-size:11px;color:#6b7079;display:flex;align-items:center;gap:4px">${
+         u.appfolioId ? busLine : "Listing coming soon"
        }</div>`;
 
   return `<div class="rue-card"><div style="flex:none;width:124px;background:#f5f6f8">${photo}</div><div style="min-width:0;flex:1;padding:12px 14px 12px">${body}</div></div>`;
@@ -155,13 +233,23 @@ function popupHtml(units: Rental[], basis: SplitBasis) {
   return `<div style="padding:10px 12px;font-size:13px;font-weight:700;color:#16181d">${units.length} units at ${esc(units[0].address)}</div><div style="max-height:280px;overflow:auto">${rows}</div>`;
 }
 
-/** Keep the preview card on-screen: above the bubble, or below / beside it near the map's edges. */
-function placeCard(map: L.Map, marker: L.Marker, tooltip: L.Tooltip) {
+/**
+ * Keep the preview card on-screen, and off the walking line: it opens on the side away
+ * from the bus stop when there's room, otherwise above (or below near the top edge).
+ */
+function placeCard(map: L.Map, marker: L.Marker, tooltip: L.Tooltip, avoid?: L.LatLng) {
   const p = map.latLngToContainerPoint(marker.getLatLng());
   const size = map.getSize();
-  let direction: L.Direction = "top";
-  let offset = L.point(0, BUBBLE_TOP - 4);
-  if (p.y < CARD.height - BUBBLE_TOP + 16) [direction, offset] = ["bottom", L.point(0, 8)];
+  const roomAbove = p.y + BUBBLE_TOP - CARD.height - 16 > 0;
+  const roomBelow = p.y + CARD.height + 24 < size.y;
+  let below = !roomAbove;
+  if (avoid) {
+    const stopIsAbove = map.latLngToContainerPoint(avoid).y < p.y;
+    if (stopIsAbove && roomBelow) below = true;
+    else if (!stopIsAbove && roomAbove) below = false;
+  }
+  let direction: L.Direction = below ? "bottom" : "top";
+  let offset = below ? L.point(0, 8) : L.point(0, BUBBLE_TOP - 4);
   if (p.x < CARD.width / 2 + 12) [direction, offset] = ["right", L.point(48, -20)];
   else if (p.x > size.x - CARD.width / 2 - 12) [direction, offset] = ["left", L.point(-48, -20)];
   tooltip.options.direction = direction;
@@ -175,7 +263,7 @@ export default function LeafletMap({
   onHover,
   priceMode = "pp",
   basis = "shared",
-  showCampus = false,
+  places = NO_PLACES,
   zoom,
   previews = true,
 }: LeafletMapProps) {
@@ -183,6 +271,7 @@ export default function LeafletMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const routeRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<{ marker: L.Marker; ids: string[] }[]>([]);
   const viewRef = useRef<{ pts: L.LatLng[]; zoom?: number; all?: boolean }>({ pts: [] });
   const hoverRef = useRef(onHover);
@@ -196,9 +285,18 @@ export default function LeafletMap({
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current, { center: NB_CENTER, zoom: 15, zoomControl: false, scrollWheelZoom: true });
+    // Quarter-step zooms let the cluster fill the frame instead of snapping a whole level out.
+    const map = L.map(containerRef.current, {
+      center: NB_CENTER,
+      zoom: 15,
+      zoomControl: false,
+      scrollWheelZoom: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+    });
     L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map);
+    addBasemap(map);
+    routeRef.current = L.layerGroup().addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
 
     // Route popup links through the Next router instead of a full page load.
@@ -263,7 +361,10 @@ export default function LeafletMap({
           marker.on("tooltipopen", (e) => {
             // The full unit list replaces the preview while it's open.
             if (marker.isPopupOpen()) marker.closeTooltip();
-            else placeCard(map, marker, e.tooltip);
+            else {
+              const bus = single ? walkableBusStop(units[0]) : null;
+              placeCard(map, marker, e.tooltip, bus ? L.latLng(bus.stop.lat, bus.stop.lng) : undefined);
+            }
           });
           marker.on("popupopen", () => marker.closeTooltip());
         }
@@ -274,28 +375,35 @@ export default function LeafletMap({
       markersRef.current.push({ marker, ids: units.map((u) => u.id) });
     }
 
-    if (showCampus) {
-      for (const p of CAMPUS_POINTS) {
-        L.marker([p.lat, p.lng], {
-          icon: L.divIcon({
-            className: "rue-pin is-campus",
-            html: `<div>${iconSvg(p.id === "train" ? "train" : "school", 13, 2)}<span>${esc(p.short)}</span></div>`,
-            iconSize: [0, 0],
-          }),
-          interactive: false,
-        }).addTo(layer);
-      }
-    }
+    // The College Ave bus stops are always on the map; a listing page adds its station and walking lines.
+    const shown = new Map<string, Place>(BUS_STOPS.map((s) => [s.id, s]));
+    for (const { place } of places) shown.set(place.id, place);
+    for (const place of shown.values())
+      L.marker([place.lat, place.lng], { icon: placeIcon(place), interactive: false, zIndexOffset: -500 }).addTo(layer);
+
+    const route = routeRef.current!;
+    route.clearLayers();
+    const home = groups[0] && L.latLng(groups[0][0].lat!, groups[0][0].lng!);
+    if (home) for (const { place, walk } of places) drawWalk(route, home, L.latLng(place.lat, place.lng), walk.minutes);
 
     const pts = groups.map((g) => L.latLng(g[0].lat!, g[0].lng!));
-    // On a listing page, frame the unit together with College Ave and the train station.
-    if (showCampus) pts.push(...CAMPUS_POINTS.slice(0, 2).map((p) => L.latLng(p.lat, p.lng)));
-    viewRef.current = { pts, zoom, all: showCampus };
+    // On a listing page, frame the unit together with the places it connects to.
+    if (places.length) pts.push(...places.map(({ place }) => L.latLng(place.lat, place.lng)));
+    viewRef.current = { pts, zoom, all: places.length > 0 };
     fitView(map, viewRef.current);
-  }, [groups, priceMode, basis, showCampus, zoom, previews]);
+  }, [groups, priceMode, basis, places, zoom, previews]);
 
-  // Highlight the active listing's bubble; hovering a card in the list also opens its preview.
+  // Highlight the active listing's bubble; hovering a card in the list also opens its preview,
+  // and a dashed line shows the walk to its nearest bus stop (when that's a realistic walk).
   useEffect(() => {
+    const route = routeRef.current;
+    if (route && !places.length) {
+      route.clearLayers();
+      const active = activeId ? groups.flat().find((r) => r.id === activeId) : null;
+      const bus = active && walkableBusStop(active);
+      if (active && bus)
+        drawWalk(route, L.latLng(active.lat!, active.lng!), L.latLng(bus.stop.lat, bus.stop.lng), bus.minutes);
+    }
     for (const { marker, ids } of markersRef.current) {
       const on = activeId != null && ids.includes(activeId);
       marker.getElement()?.classList.toggle("is-active", on);
@@ -304,7 +412,7 @@ export default function LeafletMap({
       if (on && !marker.isPopupOpen()) marker.openTooltip();
       else if (!on) marker.closeTooltip();
     }
-  }, [activeId, groups, previews]);
+  }, [activeId, groups, previews, places]);
 
   return <div ref={containerRef} className="rue-map h-full w-full" />;
 }

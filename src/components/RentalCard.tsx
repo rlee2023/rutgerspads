@@ -1,98 +1,136 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "./Icon";
 import SaveButton from "./SaveButton";
+import LuxuryBadge from "./LuxuryBadge";
 import { NoPhoto, Photo } from "./Photo";
 import {
   availableLabel,
   bathsLabel,
   bedsLabel,
   fullAddress,
-  plural,
-  kindLabel,
   mediumPhoto,
+  plural,
   usd,
-  walkToCollegeAve,
+  walkableBusStop,
   type Rental,
 } from "@/lib/rentals";
 import { perPerson, singlesHeadcount, type SplitBasis } from "@/lib/singles";
 
+/** Cards preview the first photos; the listing page has the full gallery. */
+const MAX_CARD_PHOTOS = 12;
+
 export default function RentalCard({
   rental: r,
   basis = "shared",
+  usualAvailable = null,
   active = false,
   onHover,
 }: {
   rental: Rental;
   basis?: SplitBasis;
+  /** The move-in date most units share — cards only call out dates that differ. */
+  usualAvailable?: string | null;
   active?: boolean;
   onHover?: (id: string | null) => void;
 }) {
+  const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const count = r.photos.length;
-  const walk = walkToCollegeAve(r);
-  const step = (d: number) => setIndex((i) => (i + d + count) % count);
+  const [seen, setSeen] = useState(0);
+  const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
+  const href = `/rental/${r.id}`;
+  const bus = walkableBusStop(r);
+  const availability = !r.appfolioId
+    ? "Listing coming soon"
+    : r.available && r.available !== usualAvailable
+      ? availableLabel(r)
+      : null;
+
+  // Photos swipe natively on touch screens; on desktop the arrows scroll the same strip.
+  const go = (d: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const next = (index + d + photos.length) % photos.length;
+    el.scrollTo({ left: next * el.clientWidth, behavior: Math.abs(next - index) > 1 ? "auto" : "smooth" });
+  };
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
+    setIndex(i);
+    setSeen((s) => Math.max(s, i));
+  };
 
   return (
     <article
       onMouseEnter={() => onHover?.(r.id)}
       onMouseLeave={() => onHover?.(null)}
-      className={`group relative overflow-hidden rounded-xl bg-white transition ${
-        active ? "ring-2 ring-scarlet" : "ring-1 ring-line hover:shadow-[0_6px_24px_rgb(22_24_29/0.12)]"
+      className={`group relative overflow-hidden rounded-xl bg-white transition-shadow ${
+        active ? "ring-2 ring-ink" : "ring-1 ring-line hover:shadow-[0_6px_24px_rgb(22_24_29/0.12)]"
       }`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-wash">
-        {count ? <Photo src={mediumPhoto(r.photos[index])} alt={`${fullAddress(r)} photo ${index + 1}`} /> : <NoPhoto />}
+      {/* Sits above the card-wide link so swipes reach the photo strip. */}
+      <div className="relative z-10 aspect-[4/3] overflow-hidden bg-wash">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full">
+          {photos.length ? (
+            <div
+              ref={scroller}
+              onScroll={onScroll}
+              className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+            >
+              {photos.map((src, i) => (
+                <div key={src} className="h-full w-full shrink-0 snap-center">
+                  {i <= seen + 1 && <Photo src={mediumPhoto(src)} alt={`${fullAddress(r)} photo ${i + 1}`} />}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <NoPhoto />
+          )}
+        </Link>
 
-        {count > 1 && (
+        {photos.length > 1 && (
           <>
             <button
               type="button"
               aria-label="Previous photo"
-              onClick={() => step(-1)}
-              className="absolute left-2 top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 shadow transition group-hover:opacity-100 focus-visible:opacity-100"
+              onClick={() => go(-1)}
+              className="absolute left-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 shadow transition group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Icon name="chevronLeft" className="size-4" strokeWidth={2.25} />
             </button>
             <button
               type="button"
               aria-label="Next photo"
-              onClick={() => step(1)}
-              className="absolute right-2 top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 shadow transition group-hover:opacity-100 focus-visible:opacity-100"
+              onClick={() => go(1)}
+              className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 shadow transition group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Icon name="chevronRight" className="size-4" strokeWidth={2.25} />
             </button>
-            <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
-              {index + 1} / {count}
+            <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
+              {index + 1} / {photos.length}
             </span>
           </>
         )}
 
-        <div className="absolute left-2.5 top-2.5 flex gap-1.5">
-          {r.propertyType === "house" && (
-            <span className="rounded-md bg-white px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-ink shadow-sm">
-              Whole house
-            </span>
-          )}
-          {r.videoId && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-ink/80 px-2 py-1 text-[11px] font-semibold text-white">
-              <Icon name="play" className="size-3" filled /> Video
-            </span>
-          )}
-        </div>
+        {(r.luxury || r.propertyType === "house") && (
+          <div className="pointer-events-none absolute left-2.5 top-2.5 flex gap-1.5">
+            {r.luxury && <LuxuryBadge />}
+            {r.propertyType === "house" && (
+              <span className="rounded-md bg-white px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-ink shadow-sm">
+                Whole house
+              </span>
+            )}
+          </div>
+        )}
         <div className="absolute right-2.5 top-2.5">
           <SaveButton id={r.id} />
         </div>
       </div>
 
       <div className="space-y-1 p-3.5">
-        <p className="text-xs text-muted">
-          {kindLabel(r)} in {r.town}
-        </p>
         <h3 className="truncate text-[15px] font-semibold leading-snug">
-          <Link href={`/rental/${r.id}`} className="after:absolute after:inset-0 hover:underline">
+          <Link href={href} className="after:absolute after:inset-0 hover:underline">
             {fullAddress(r)}
           </Link>
         </h3>
@@ -106,14 +144,19 @@ export default function RentalCard({
             ? ` · ${plural(singlesHeadcount(r), "single")}`
             : r.occupancyListed && ` · Fits ${r.legalOccupancy}`}
         </p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-muted">
-          {walk != null && (
-            <span className="inline-flex items-center gap-1">
-              <Icon name="walk" className="size-3.5" /> {walk} min to College Ave
-            </span>
-          )}
-          {r.appfolioId ? availableLabel(r) && <span>{availableLabel(r)}</span> : <span>Listing coming soon</span>}
-        </div>
+        {(bus || availability) && (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
+            {bus && (
+              <span className="inline-flex min-w-0 items-center gap-1.5" title={`${bus.minutes} min walk to the ${bus.stop.name} bus stop`}>
+                <Icon name="bus" className="size-3.5 shrink-0 text-ink" />
+                <span className="truncate">
+                  {bus.minutes} min walk to {bus.stop.label}
+                </span>
+              </span>
+            )}
+            {availability && <span className="font-medium text-ink">{availability}</span>}
+          </div>
+        )}
       </div>
     </article>
   );

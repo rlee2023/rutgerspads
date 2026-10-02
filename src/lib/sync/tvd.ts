@@ -391,6 +391,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       address: row.address,
       unit,
       propertyType: isHouse ? "house" : "apartment",
+      luxury: yesNo(row.luxury ?? "") === true,
       town: "New Brunswick",
       state: "NJ",
       zip: card?.zip ?? "08901",

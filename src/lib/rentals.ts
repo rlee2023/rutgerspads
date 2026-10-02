@@ -21,6 +21,8 @@ export interface Rental {
   address: string;
   unit: string | null;
   propertyType: "apartment" | "house";
+  /** Marked in units.tsv's `luxury` column. */
+  luxury: boolean;
   town: string;
   state: string;
   zip: string;
@@ -109,11 +111,38 @@ export const mediumPhoto = (url: string) => url.replace(/\/large\.([a-z]*)$/, "/
 
 // ── commute ──────────────────────────────────────────────────────────────────
 
-export const CAMPUS_POINTS = [
-  { id: "cave", name: "College Ave Student Center", short: "College Ave", lat: 40.50263, lng: -74.45251 },
-  { id: "train", name: "New Brunswick Station (NJ Transit)", short: "NB Station", lat: 40.49684, lng: -74.44619 },
-  { id: "douglass", name: "Douglass Student Center", short: "Douglass", lat: 40.4847, lng: -74.43667 },
-] as const;
+export interface Place {
+  id: string;
+  name: string;
+  /** Short label for map markers. */
+  label: string;
+  kind: "bus" | "train" | "campus";
+  lat: number;
+  lng: number;
+}
+
+/** Rutgers bus stops on College Ave (positions from OpenStreetMap). */
+export const BUS_STOPS: Place[] = [
+  { id: "yard", name: "The Yard", label: "The Yard", kind: "bus", lat: 40.499556, lng: -74.448343 },
+  {
+    id: "casc",
+    name: "College Ave Student Center",
+    label: "Student Center",
+    kind: "bus",
+    lat: 40.503286,
+    lng: -74.452097,
+  },
+];
+
+export const OTHER_PLACES: Place[] = [
+  { id: "train", name: "New Brunswick Station (NJ Transit)", label: "NB Station", kind: "train", lat: 40.49684, lng: -74.44619 },
+  { id: "douglass", name: "Douglass Student Center", label: "Douglass", kind: "campus", lat: 40.4847, lng: -74.43667 },
+];
+
+/** Bus-stop distances only show where the stop is a realistic walk. */
+export const BUS_WALK_MAX = 15;
+/** "Near a bus stop" filter and highlight. */
+export const BUS_NEAR_MAX = 6;
 
 function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
   const R = 6371000;
@@ -125,12 +154,44 @@ function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
 }
 
 /** Estimated walk: straight-line distance × 1.3 street-grid factor at 80 m/min. */
-export function walkTo(r: Rental, point: (typeof CAMPUS_POINTS)[number]) {
+export function walkTo(r: Pick<Rental, "lat" | "lng">, place: Pick<Place, "lat" | "lng">) {
   if (r.lat == null || r.lng == null) return null;
-  const m = meters(r.lat, r.lng, point.lat, point.lng) * 1.3;
+  const m = meters(r.lat, r.lng, place.lat, place.lng) * 1.3;
   return { minutes: Math.max(1, Math.round(m / 80)), miles: m / 1609.34 };
 }
 
-export function walkToCollegeAve(r: Rental) {
-  return walkTo(r, CAMPUS_POINTS[0])?.minutes ?? null;
+/** The closer of the two College Ave bus stops. */
+export function nearestBusStop(r: Pick<Rental, "lat" | "lng">) {
+  let best: { stop: Place; minutes: number; miles: number } | null = null;
+  for (const stop of BUS_STOPS) {
+    const w = walkTo(r, stop);
+    if (w && (!best || w.minutes < best.minutes)) best = { stop, ...w };
+  }
+  return best;
+}
+
+/** The nearest bus stop, but only when it's a realistic walk (≤ BUS_WALK_MAX minutes). */
+export function walkableBusStop(r: Pick<Rental, "lat" | "lng">) {
+  const near = nearestBusStop(r);
+  return near && near.minutes <= BUS_WALK_MAX ? near : null;
+}
+
+/**
+ * What's worth listing under "Getting to campus": every bus stop and station within a
+ * 20-minute walk, closest first — or just the closest place when nothing is that near.
+ */
+export function commutePlaces(r: Rental) {
+  const all = [...BUS_STOPS, ...OTHER_PLACES]
+    .map((place) => ({ place, walk: walkTo(r, place) }))
+    .filter((x): x is { place: Place; walk: { minutes: number; miles: number } } => x.walk != null)
+    .sort((a, b) => a.walk.minutes - b.walk.minutes);
+  const near = all.filter((x) => x.walk.minutes <= 20);
+  return near.length ? near : all.slice(0, 1);
+}
+
+/** The move-in date most units share; cards only call out dates that differ from it. */
+export function usualAvailable(rentals: Rental[]) {
+  const counts = new Map<string, number>();
+  for (const r of rentals) if (r.available && r.available !== "now") counts.set(r.available, (counts.get(r.available) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }

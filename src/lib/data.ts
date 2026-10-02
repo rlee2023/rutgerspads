@@ -34,7 +34,7 @@ const cachedListings = unstable_cache(
       throw err;
     }
   },
-  ["tvd-rentals-v4"],
+  ["tvd-rentals-v5"],
   { revalidate: 900, tags: ["rentals"] },
 );
 

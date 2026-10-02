@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Icon, { type IconName } from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
@@ -8,24 +7,27 @@ import Gallery from "@/components/rental/Gallery";
 import Description from "@/components/rental/Description";
 import ContactCard, { tourHref } from "@/components/rental/ContactCard";
 import PerPersonSplit from "@/components/rental/PerPersonSplit";
+import LuxuryBadge from "@/components/LuxuryBadge";
+import BackToResults from "@/components/rental/BackToResults";
 import { isAllSingles, singlesHeadcount, singlesPerPerson } from "@/lib/singles";
 import { getRental, getRentals } from "@/lib/data";
 import {
-  CAMPUS_POINTS,
   LANDLORD,
   availableLabel,
   bathsLabel,
   bedsLabel,
   buildingUnits,
+  commutePlaces,
   fullAddress,
   kindLabel,
   drivewayLabel,
   petsLabel,
+  plural,
   similarRentals,
   streetParkingLabel,
   usd,
-  walkTo,
-  walkToCollegeAve,
+  usualAvailable,
+  walkableBusStop,
 } from "@/lib/rentals";
 
 type Props = { params: Promise<{ id: string }> };
@@ -73,10 +75,26 @@ export default async function RentalPage({ params }: Props) {
   const { rental: r, rentals } = await getRental((await params).id);
   if (!r) notFound();
 
-  const walk = walkToCollegeAve(r);
+  const bus = walkableBusStop(r);
   const siblings = buildingUnits(rentals, r);
   const similar = similarRentals(rentals, r);
+  const usual = usualAvailable(rentals);
   const a = r.amenities;
+  const commute = commutePlaces(r).map(({ place, walk }) => ({ place, walk }));
+
+  // The few things worth knowing before scrolling — at most four.
+  const highlights = (
+    [
+      a?.cooling && /central/i.test(a.cooling) && { icon: "snow", text: "Central air" },
+      a?.hasDriveway && {
+        icon: "car",
+        text: a.drivewaySpots ? `Driveway for ${plural(a.drivewaySpots, "car")}` : "Driveway parking",
+      },
+      a?.laundry && { icon: "washer", text: "Laundry" },
+      r.pets && (r.pets.cats || r.pets.dogs !== "none") && { icon: "paw", text: petsLabel(r.pets) },
+      r.videoId && { icon: "play", text: "Video tour" },
+    ].filter(Boolean) as { icon: IconName; text: string }[]
+  ).slice(0, 4);
 
   // Units not in units.tsv yet only have what tvdhousing.com publishes.
   const amenities: { icon: IconName; label: string; value: string }[] = [
@@ -116,23 +134,16 @@ export default async function RentalPage({ params }: Props) {
   return (
     <div className="pb-28 lg:pb-16">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <nav className="flex items-center gap-1.5 py-4 text-sm text-muted">
-          <Link href="/rentals" className="hover:text-ink hover:underline">
-            Rentals
-          </Link>
-          <Icon name="chevronRight" className="size-3.5" />
-          <Link href="/rentals" className="hover:text-ink hover:underline">
-            {r.town}
-          </Link>
-          <Icon name="chevronRight" className="size-3.5" />
-          <span className="truncate text-ink">{fullAddress(r)}</span>
+        <nav className="py-4 text-sm">
+          <BackToResults />
         </nav>
 
         <Gallery photos={r.photos} videoId={r.videoId} alt={fullAddress(r)} />
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
-            <p className="text-sm text-muted">
+            <p className="flex items-center gap-2 text-sm text-muted">
+              {r.luxury && <LuxuryBadge />}
               {kindLabel(r)} in {r.town}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{fullAddress(r)}</h1>
@@ -152,8 +163,22 @@ export default async function RentalPage({ params }: Props) {
               <Fact icon="bed" value={bedsLabel(r.beds)} label="Bedrooms" />
               <Fact icon="bath" value={bathsLabel(r.baths)} label="Bathrooms" />
               <Fact icon="users" value={r.occupancyListed ? `Fits ${r.legalOccupancy}` : "Not listed"} label="Legal occupancy" />
-              {walk != null && <Fact icon="walk" value={`${walk} min`} label="To College Ave" />}
+              {bus && <Fact icon="bus" value={`${bus.minutes} min walk`} label={`to ${bus.stop.label} bus stop`} />}
             </div>
+
+            {highlights.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {highlights.map((h) => (
+                  <li
+                    key={h.text}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-body"
+                  >
+                    <Icon name={h.icon} className="size-4 text-ink" />
+                    {h.text}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="mt-8">
               <Section title="About this rental">
@@ -199,23 +224,31 @@ export default async function RentalPage({ params }: Props) {
               </Section>
 
               {r.lat != null && (
-                <Section title="Location & commute">
-                  <div className="h-[340px] overflow-hidden rounded-xl border border-line">
-                    <MapView rentals={[r]} showCampus activeId={r.id} previews={false} />
+                <Section title="Getting to campus">
+                  <div className="h-[360px] overflow-hidden rounded-xl border border-line">
+                    <MapView rentals={[r]} places={commute} activeId={r.id} previews={false} />
                   </div>
                   <ul className="mt-4 divide-y divide-line">
-                    {CAMPUS_POINTS.map((p) => {
-                      const w = walkTo(r, p)!;
-                      return (
-                        <li key={p.id} className="flex items-center gap-3 py-3">
-                          <Icon name={p.id === "train" ? "train" : "school"} className="size-5 text-muted" />
-                          <span className="flex-1 font-medium">{p.name}</span>
-                          <span className="text-sm text-body tabular-nums">
-                            ~{w.minutes} min walk · {w.miles.toFixed(1)} mi
+                    {commute.map(({ place, walk }) => (
+                      <li key={place.id} className="flex items-center gap-3 py-3">
+                        <span
+                          className={`grid size-8 shrink-0 place-items-center rounded-full text-white ${
+                            place.kind === "bus" ? "bg-scarlet" : "bg-ink"
+                          }`}
+                        >
+                          <Icon name={place.kind === "bus" ? "bus" : place.kind === "train" ? "train" : "school"} className="size-4" />
+                        </span>
+                        <span className="flex-1 leading-tight">
+                          <span className="block font-medium">{place.name}</span>
+                          <span className="text-xs text-muted">
+                            {place.kind === "bus" ? "Rutgers bus stop" : place.kind === "train" ? "NJ Transit train" : "Rutgers campus"}
                           </span>
-                        </li>
-                      );
-                    })}
+                        </span>
+                        <span className="text-sm text-body tabular-nums">
+                          ~{walk.minutes} min walk · {walk.miles.toFixed(1)} mi
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                   <p className="text-xs text-muted">Walk times are estimates based on distance.</p>
                 </Section>
@@ -225,7 +258,7 @@ export default async function RentalPage({ params }: Props) {
                 <Section title={`Also available at ${r.address}`}>
                   <div className="grid gap-5 sm:grid-cols-2">
                     {siblings.map((s) => (
-                      <RentalCard key={s.id} rental={s} />
+                      <RentalCard key={s.id} rental={s} usualAvailable={usual} />
                     ))}
                   </div>
                 </Section>
@@ -245,7 +278,7 @@ export default async function RentalPage({ params }: Props) {
             <h2 className="mb-4 text-lg font-bold tracking-tight">Similar rentals nearby</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {similar.map((s) => (
-                <RentalCard key={s.id} rental={s} />
+                <RentalCard key={s.id} rental={s} usualAvailable={usual} />
               ))}
             </div>
           </section>
