@@ -21,7 +21,10 @@ export async function GET(request: Request) {
   revalidateTag("rentals", { expire: 0 });
   revalidatePath("/", "layout");
   // Render the search page now, which runs the sync, so the next visitor gets fresh listings
-  // straight away instead of waiting on tvdhousing.com themselves.
-  after(() => fetch(new URL("/rentals", request.url)).catch(() => undefined));
+  // straight away instead of waiting on tvdhousing.com themselves. Cron calls arrive on the
+  // deployment's own URL, which sits behind Vercel's login, so go through the public domain.
+  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const origin = site ? `https://${site}` : new URL(request.url).origin;
+  after(() => fetch(new URL("/rentals", origin)).catch(() => undefined));
   return Response.json({ refreshed: true, previousSync: syncedAt });
 }
