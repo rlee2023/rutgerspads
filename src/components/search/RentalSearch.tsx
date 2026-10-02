@@ -62,12 +62,13 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
   return (
     <div>
       <div className="sticky top-16 z-[1050] border-b border-line bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+        <div className="px-4 sm:px-6">
           <FilterBar filters={filters} onChange={setFilters} steps={steps} />
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+      {/* Map-forward like StreetEasy: it takes the larger share and runs to the screen edge. */}
+      <div className="grid lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
         <section className={`px-4 pb-24 pt-5 sm:px-6 ${mobileMap ? "hidden lg:block" : ""}`}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -98,7 +99,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
           </div>
 
           {results.length ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {results.map((r) => (
                 <RentalCard
                   key={r.id}

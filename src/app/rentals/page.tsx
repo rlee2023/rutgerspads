@@ -11,16 +11,16 @@ function SearchSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading rentals">
       <div className="border-b border-line">
-        <div className="mx-auto flex max-w-[1440px] gap-2 overflow-hidden px-4 py-3 sm:px-6">
+        <div className="flex gap-2 overflow-hidden px-4 py-3 sm:px-6">
           {[150, 90, 136, 124, 84].map((w) => (
             <div key={w} className="h-10 shrink-0 animate-pulse rounded-full bg-wash" style={{ width: w }} />
           ))}
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+      <div className="grid lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
         <div className="px-4 pt-5 sm:px-6">
           <div className="mb-5 h-6 w-60 animate-pulse rounded bg-wash" />
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="overflow-hidden rounded-xl ring-1 ring-line">
                 <div className="aspect-[4/3] animate-pulse bg-wash" />

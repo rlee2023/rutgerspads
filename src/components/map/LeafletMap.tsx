@@ -139,8 +139,12 @@ function corePoints(pts: L.LatLng[]) {
 function fitView(map: L.Map, { pts, zoom, all }: { pts: L.LatLng[]; zoom?: number; all?: boolean }) {
   const size = map.getSize();
   if (!pts.length || !size.x || !size.y) return;
-  if (zoom && pts.length === 1) map.setView(pts[0], zoom);
-  else map.fitBounds(L.latLngBounds(all ? pts : corePoints(pts)).pad(0.1), { maxZoom: 17 });
+  if (zoom && pts.length === 1) return map.setView(pts[0], zoom);
+  const bounds = L.latLngBounds(all ? pts : corePoints(pts));
+  // On the search map the bus stops are what people orient by, so its opening view includes
+  // them. (A listing page frames only the places it connects to.)
+  if (!all) for (const s of BUS_STOPS) bounds.extend([s.lat, s.lng]);
+  map.fitBounds(bounds.pad(0.1), { maxZoom: 17 });
 }
 
 function groupByBuilding(rentals: Rental[]) {
