@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import { DEFAULT_FILTERS, applyFilters, priceSteps, serializeFilters } from "@/lib/filters";
-import { BUS_NEAR_MAX, nearestBusStop, plural, usd, type Rental } from "@/lib/rentals";
+import { plural, usd, type Rental } from "@/lib/rentals";
 
 const GROUPS = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -39,7 +39,7 @@ function Segment({
   );
 }
 
-/** The home search: who's moving in, rooms, budget — with a live count of what fits. */
+/** The home search: who's moving in, rooms, budget — the button counts what fits. */
 export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
   const [group, setGroup] = useState(4);
   const [singles, setSingles] = useState(false);
@@ -50,13 +50,12 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
     [group, singles, max],
   );
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
-  const nearBus = results.filter((r) => (nearestBusStop(r)?.minutes ?? Infinity) <= BUS_NEAR_MAX).length;
   const qs = serializeFilters(filters);
   const budgets = useMemo(() => priceSteps(rentals, "pp"), [rentals]);
 
   return (
-    <div className="mx-auto mt-8 max-w-3xl text-left">
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_30px_rgb(22_24_29/0.08)] sm:flex-row sm:items-stretch">
+    <div className="mx-auto mt-8 w-full max-w-3xl text-left">
+      <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgb(0_0_0/0.35)] sm:flex-row sm:items-stretch">
         <div className="flex flex-col divide-y divide-line sm:flex-1 sm:flex-row sm:divide-x sm:divide-y-0">
           <Segment label="Who's moving in" value={String(group)} onChange={(v) => setGroup(Number(v))}>
             {GROUPS.map((g) => (
@@ -89,15 +88,9 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
         </div>
       </div>
 
-      <p className="mt-3 flex items-center justify-center gap-1.5 px-1 text-sm text-muted" aria-live="polite">
-        {results.length ? (
-          <>
-            <Icon name="bus" className="size-4 text-ink" />
-            {nearBus === results.length ? "All" : nearBus} within {BUS_NEAR_MAX} min of a Rutgers bus stop
-          </>
-        ) : (
-          "Nothing fits yet. Try sharing rooms or a higher budget."
-        )}
+      {/* Stays mounted so screen readers hear it appear. */}
+      <p className="mt-3 px-1 text-center text-sm text-white/75" aria-live="polite">
+        {results.length ? "" : "Nothing fits yet. Try sharing rooms or a higher budget."}
       </p>
     </div>
   );

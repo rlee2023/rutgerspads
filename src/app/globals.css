@@ -12,6 +12,8 @@
   --color-scarlet-dark: #a8002a;
   --color-scarlet-tint: #fdedf0;
   --color-gold: #e2c27d;
+  /* Rutgers scarlet taken nearly to black: the dark surface for the hero and footer. */
+  --color-knight: #2a0a12;
 }
 
 html {

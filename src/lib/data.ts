@@ -11,13 +11,20 @@ type Listings = { syncedAt: string; rentals: Rental[] };
 
 const saved = snapshot as Listings;
 
-/** Changes whenever units.tsv does, so a deployed table edit is never hidden behind an older cached sync. */
+/**
+ * Changes whenever units.tsv, direct.json or locations.json does, so a deployed edit is never hidden
+ * behind an older cached sync.
+ */
 function tableVersion() {
-  try {
-    return createHash("sha1").update(readFileSync(join(process.cwd(), "data", "units.tsv"))).digest("hex").slice(0, 10);
-  } catch {
-    return "unknown";
+  const hash = createHash("sha1");
+  for (const file of ["units.tsv", "direct.json", "locations.json"]) {
+    try {
+      hash.update(readFileSync(join(process.cwd(), "data", file)));
+    } catch {
+      hash.update(`missing:${file}`);
+    }
   }
+  return hash.digest("hex").slice(0, 10);
 }
 
 /** Never show availability older than this — re-check tvdhousing.com before rendering. */
@@ -46,7 +53,7 @@ const cachedListings = unstable_cache(
       throw err;
     }
   },
-  ["tvd-rentals-v6", tableVersion()],
+  ["tvd-rentals-v7", tableVersion()],
   { revalidate: 900, tags: ["rentals"] },
 );
 

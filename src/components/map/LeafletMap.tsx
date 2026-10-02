@@ -12,6 +12,7 @@ import {
   BUS_STOPS,
   bedsLabel,
   fullAddress,
+  isListed,
   kindLabel,
   mediumPhoto,
   plural,
@@ -21,6 +22,40 @@ import {
   type Rental,
 } from "@/lib/rentals";
 import { headcount, perPerson, type SplitBasis } from "@/lib/singles";
+
+/*
+ * @maplibre/maplibre-gl-leaflet (0.1.4, the latest) redraws after every zoom animation and resize
+ * one animation frame late, then reads `this._map` without checking the layer is still on a map.
+ * If the map is torn down inside that frame (leaving /rentals mid-zoom, or React's dev double
+ * mount), it throws "Cannot read properties of null (reading 'getZoom')". Its own `_update`
+ * already bails once detached; give the deferred paths the same guard. Patched on the prototype
+ * before any layer exists, so the listeners the bridge registers in onAdd pick these up.
+ */
+type BridgeLayer = {
+  _map: L.Map | null;
+  _glMap: (LibreMap & { _actualCanvas: HTMLElement }) | null;
+  _resizeContainer(): void;
+  _zoomEnd(): void;
+};
+const bridge = (L as unknown as { MaplibreGL: { prototype: Record<string, unknown> } }).MaplibreGL.prototype;
+bridge._transitionEnd = function (this: BridgeLayer) {
+  L.Util.requestAnimFrame(function (this: BridgeLayer) {
+    const map = this._map;
+    const gl = this._glMap;
+    if (!map || !gl) return;
+    const zoom = map.getZoom();
+    const center = map.getCenter();
+    const offset = map.latLngToContainerPoint(map.getBounds().getNorthWest());
+    this._resizeContainer();
+    L.DomUtil.setTransform(gl._actualCanvas, offset, 1);
+    gl.once("moveend", () => this._zoomEnd());
+    gl.jumpTo({ center, zoom: zoom - 1 });
+  }, this);
+};
+const bridgeZoomEnd = bridge._zoomEnd as (this: BridgeLayer) => void;
+bridge._zoomEnd = function (this: BridgeLayer) {
+  if (this._map && this._glMap) bridgeZoomEnd.call(this);
+};
 
 export interface LeafletMapProps {
   rentals: Rental[];
@@ -211,7 +246,7 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
          }
        </div>
        <div style="margin-top:7px;font-size:11px;color:#6b7079;display:flex;align-items:center;gap:4px">${
-         u.appfolioId ? busLine : "Listing coming soon"
+         isListed(u) ? busLine : "Listing coming soon"
        }</div>`;
 
   return `<div class="rue-card"><div style="flex:none;width:124px;background:#f5f6f8">${photo}</div><div style="min-width:0;flex:1;padding:12px 14px 12px">${body}</div></div>`;
@@ -328,6 +363,9 @@ export default function LeafletMap({
     ro.observe(containerRef.current);
     return () => {
       ro.disconnect();
+      // Leaflet 1.9.4 finishes a zoom animation on a bare 250 ms timer that remove() doesn't cancel,
+      // so leaving mid-zoom would run it against the removed map. Marking the zoom done makes it bail.
+      (map as unknown as { _animatingZoom: boolean })._animatingZoom = false;
       map.remove();
       mapRef.current = null;
     };

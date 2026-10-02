@@ -33,3 +33,11 @@ address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street
 48 Guilden St	House	New Brunswick	4	2	7	5758	Forced Heat	Central Air	Yes	2 cars	6 passes	No	No Pets		DMF	280d26a4-75ac-4660-bb9e-0ce3716df9f7
 168 Hamilton St	Apt 1	New Brunswick	2	1	2	1939	Baseboard Heat	Window AC	No	No	2 passes	No	Cats		DMF	7ad3d91b-6126-4a87-b914-7b247df83da0
 27 Comstock St	House	New Brunswick	3	2	6	3581	Baseboard Heat	Window AC	Yes	3 cars	3 passes	No	No Pets		DMF	215e80e0-8699-42fb-98a0-0909ad7b42f3
+20 Hale St	Apt 1	New Brunswick	3	1	5	2932	Steam Radiator	Window AC	Yes	4 cars	3 passes	No				
+222 Hamilton St	Apt 1	New Brunswick	3	1	3	2557	Forced Heat	Central Air	Yes	2 cars	3 passes	No				
+23 Dix St	Apt 1	New Brunswick	4	2.5	5	3962	Baseboard Heat	Window AC	Yes	Yes	Yes	No				
+245 Hamilton St	Apt 2	New Brunswick	5	1	5	5401	Forced Heat	Central Air	Yes	Rows 4 & 5	3 passes	No				
+47 Ray St	Unit A	New Brunswick	5	2	5	6500			Yes	Yes		No		Yes		
+47 Ray St	Unit B	New Brunswick	5	2	5	6500			Yes	Yes		No		Yes		
+47 Ray St	Unit C	New Brunswick	5	2	5	6500			Yes	Yes		No		Yes		
+47 Ray St	Unit D	New Brunswick	5	2	5	6500			Yes	Yes		No		Yes		

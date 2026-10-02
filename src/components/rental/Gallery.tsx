@@ -3,11 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { NoPhoto, Photo } from "@/components/Photo";
-import { mediumPhoto } from "@/lib/rentals";
+import { mediumPhoto, type Tour } from "@/lib/rentals";
 
-type View = { kind: "photo"; index: number } | { kind: "video" } | null;
+type View = { kind: "photo"; index: number } | { kind: "video" } | { kind: "tour"; index: number } | null;
 
-export default function Gallery({ photos, videoId, alt }: { photos: string[]; videoId: string | null; alt: string }) {
+export default function Gallery({
+  photos,
+  videoId,
+  tours = [],
+  alt,
+}: {
+  photos: string[];
+  videoId: string | null;
+  tours?: Tour[];
+  alt: string;
+}) {
   const [view, setView] = useState<View>(null);
   const count = photos.length;
 
@@ -39,7 +49,7 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
     for (const i of [current + 1, current - 1]) new Image().src = photos[(i + count) % count];
   }, [current, count, photos]);
 
-  if (!count) {
+  if (!count && !tours.length) {
     return (
       <div className="aspect-[16/7] overflow-hidden rounded-xl">
         <NoPhoto />
@@ -53,6 +63,11 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
   return (
     <>
       <div className="relative">
+        {!count ? (
+          <div className="aspect-[16/7] overflow-hidden rounded-xl">
+            <NoPhoto />
+          </div>
+        ) : (
         <div
           className={`grid h-[300px] gap-2 overflow-hidden rounded-xl sm:h-[440px] ${
             side.length ? "sm:grid-cols-[3fr_2fr]" : ""
@@ -76,7 +91,17 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
             </div>
           )}
         </div>
+        )}
         <div className="absolute bottom-4 right-4 flex gap-2">
+          {tours.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setView({ kind: "tour", index: 0 })}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+            >
+              <Icon name="orbit" className="size-4" /> 360° tour
+            </button>
+          )}
           {videoId && (
             <button
               type="button"
@@ -86,13 +111,15 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
               <Icon name="play" className="size-4" filled /> Video tour
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => open(0)}
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
-          >
-            <Icon name="grid" className="size-4" /> {count === 1 ? "View photo" : `All ${count} photos`}
-          </button>
+          {count > 0 && (
+            <button
+              type="button"
+              onClick={() => open(0)}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+            >
+              <Icon name="grid" className="size-4" /> {count === 1 ? "View photo" : `All ${count} photos`}
+            </button>
+          )}
         </div>
       </div>
 
@@ -100,13 +127,25 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
         <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[2000] flex flex-col bg-[#0d0e10]">
           <div className="flex items-center justify-between px-4 py-3 text-white sm:px-6">
             <div className="flex gap-1 rounded-lg bg-white/10 p-1 text-sm font-semibold">
-              <button
-                type="button"
-                onClick={() => open(view.kind === "photo" ? view.index : 0)}
-                className={`rounded-md px-3 py-1.5 ${view.kind === "photo" ? "bg-white text-ink" : "text-white/80"}`}
-              >
-                Photos ({count})
-              </button>
+              {count > 0 && (
+                <button
+                  type="button"
+                  onClick={() => open(view.kind === "photo" ? view.index : 0)}
+                  className={`rounded-md px-3 py-1.5 ${view.kind === "photo" ? "bg-white text-ink" : "text-white/80"}`}
+                >
+                  Photos ({count})
+                </button>
+              )}
+              {tours.map((t, i) => (
+                <button
+                  key={t.url}
+                  type="button"
+                  onClick={() => setView({ kind: "tour", index: i })}
+                  className={`rounded-md px-3 py-1.5 ${view.kind === "tour" && view.index === i ? "bg-white text-ink" : "text-white/80"}`}
+                >
+                  {t.label}
+                </button>
+              ))}
               {videoId && (
                 <button
                   type="button"
@@ -178,6 +217,17 @@ export default function Gallery({ photos, videoId, alt }: { photos: string[]; vi
                 </div>
               </div>
             </>
+          ) : view.kind === "tour" ? (
+            <div className="flex min-h-0 flex-1 p-2 sm:p-6">
+              <iframe
+                key={tours[view.index].url}
+                src={tours[view.index].url}
+                title={`${alt} — ${tours[view.index].label}`}
+                allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                allowFullScreen
+                className="h-full w-full rounded-lg bg-black"
+              />
+            </div>
           ) : (
             <div className="flex min-h-0 flex-1 items-center justify-center p-4 sm:p-10">
               <iframe

@@ -1,6 +1,9 @@
+import Link from "next/link";
 import Icon from "@/components/Icon";
+import Stars from "@/components/Stars";
 import SaveButton from "@/components/SaveButton";
 import { LANDLORD, availableLabel, fullAddress, usd, type Rental } from "@/lib/rentals";
+import { REVIEW_AVERAGE, REVIEW_COUNT } from "@/lib/reviews";
 import { isAllSingles, singlesPerPerson } from "@/lib/singles";
 
 export function tourHref(r: Rental) {
@@ -47,6 +50,15 @@ export default function ContactCard({ rental: r }: { rental: Rental }) {
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-xs text-muted">Listed by</p>
         <p className="font-semibold">{LANDLORD.name}</p>
+        {REVIEW_COUNT > 0 && (
+          <Link href="/#reviews" className="mt-1 inline-flex items-center gap-1.5 text-sm text-body hover:text-ink">
+            <Stars rating={Math.round(REVIEW_AVERAGE)} className="size-3.5" />
+            <b className="font-semibold text-ink">{REVIEW_AVERAGE.toFixed(1)}</b>
+            <span className="underline underline-offset-2">
+              {REVIEW_COUNT} reviews mention {LANDLORD.agent}
+            </span>
+          </Link>
+        )}
         <div className="mt-2 flex flex-col gap-1.5 text-sm">
           <a href={LANDLORD.phoneHref} className="inline-flex items-center gap-2 text-body hover:text-ink">
             <Icon name="phone" className="size-4" /> {LANDLORD.phone}

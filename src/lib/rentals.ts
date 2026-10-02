@@ -42,10 +42,22 @@ export interface Rental {
   lng: number | null;
   photos: string[];
   videoId: string | null;
+  /** 360° walkthroughs (Kuula), opened from the gallery. */
+  tours: Tour[];
   description: string | null;
   deposit: number | null;
   appfolioId: string | null;
+  /** Listed on RUEasy directly from data/direct.json, not synced from tvdhousing.com. */
+  direct: boolean;
 }
+
+export interface Tour {
+  label: string;
+  url: string;
+}
+
+/** Has a real listing (on tvdhousing.com or entered directly), as opposed to "coming soon". */
+export const isListed = (r: Rental) => Boolean(r.appfolioId) || r.direct;
 
 // Contact details live in landlord.json so the listings import uses the same ones.
 export const LANDLORD = {

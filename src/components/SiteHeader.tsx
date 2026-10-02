@@ -6,7 +6,7 @@ import { LANDLORD } from "@/lib/rentals";
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-[1100] border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-[1100] border-b border-line bg-white/95 shadow-[inset_0_3px_0_var(--color-scarlet)] backdrop-blur">
       <div className="flex h-16 items-center gap-8 px-4 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-6">

@@ -1,0 +1,47 @@
+{
+  "47 Ray St": {
+    "available": "2027-06-15",
+    "zip": "08901",
+    "photos": [
+      "/images/listings/47-ray-st/rendering.jpg",
+      "/images/listings/47-ray-st/floor-plan-1.jpg",
+      "/images/listings/47-ray-st/floor-plan-2.jpg",
+      "/images/listings/47-ray-st/floor-plan-3.jpg"
+    ],
+    "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nNote: It has yet to be determined if these apartments will be offered furnished or unfurnished.\n\nFor more information call or text {phone} or email {email}.",
+    "units": {
+      "Unit A": {
+        "tours": [
+          {
+            "label": "360° tour of Unit A",
+            "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
+          }
+        ]
+      },
+      "Unit B": {
+        "tours": [
+          {
+            "label": "360° tour of Unit A (Unit B's mirror image)",
+            "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
+          }
+        ]
+      },
+      "Unit C": {
+        "tours": [
+          {
+            "label": "360° tour of Unit C",
+            "url": "https://kuula.co/share/collection/7Tzns?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
+          }
+        ]
+      },
+      "Unit D": {
+        "tours": [
+          {
+            "label": "360° tour of Unit C (Unit D's mirror image)",
+            "url": "https://kuula.co/share/collection/7Tzns?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
+          }
+        ]
+      }
+    }
+  }
+}

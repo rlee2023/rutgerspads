@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync.mjs"
+    "sync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync.mjs",
+    "fetch:reviews": "node scripts/fetch-reviews.mjs"
   },
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",

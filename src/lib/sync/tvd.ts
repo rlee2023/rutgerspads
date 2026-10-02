@@ -9,11 +9,16 @@
 // from the table. Map coordinates come from the AppFolio portal
 // that feeds tvdhousing.com.
 //
+// A unit that isn't on tvdhousing.com can still be listed directly: data/direct.json gives it a
+// description, photos, move-in date, location and 360° tours, keyed by the row's address (and
+// unit). If tvdhousing.com later posts it, that listing takes over and only the tours carry on.
+// Buildings with no AppFolio map pin take their position from data/locations.json.
+//
 // Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Amenities, Pets, Rental } from "../rentals";
+import type { Amenities, Pets, Rental, Tour } from "../rentals";
 
 const SITE = "https://tvdhousing.com/central-jersey-homes-for-rent/";
 const PORTAL = "https://tverdov.appfolio.com/listings";
@@ -28,6 +33,8 @@ export interface SyncReport {
   posted: number;
   /** Units from units.tsv that have never been listed — shown without photos, as coming soon. */
   comingSoon: string[];
+  /** Units listed directly from data/direct.json because tvdhousing.com doesn't have them. */
+  direct: string[];
   /** Units that were listed before but are no longer on tvdhousing.com — removed from RUEasy. */
   takenDown: string[];
   /** New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
@@ -245,6 +252,38 @@ export function loadTable(): Row[] {
   return lines.filter((l) => l.trim()).map((l) => Object.fromEntries(l.split("\t").map((v, i) => [cols[i], v.trim()])));
 }
 
+/** What data/direct.json can say about a building; `units` overrides it per unit. */
+interface DirectListing {
+  available?: string;
+  zip?: string;
+  photos?: string[];
+  videoId?: string;
+  tours?: Tour[];
+  /** `{phone}` and `{email}` become RUEasy's contact details. */
+  description?: string;
+  units?: Record<string, Omit<DirectListing, "units">>;
+}
+
+function readData<T>(file: string, fallback: T): T {
+  try {
+    return JSON.parse(readFileSync(join(process.cwd(), "data", file), "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+export const loadDirect = () => readData<Record<string, DirectListing>>("direct.json", {});
+
+/** [lat, lng] by address, for buildings tvdhousing.com hasn't posted (so there's no AppFolio pin). */
+export const loadLocations = () => readData<Record<string, [number, number]>>("locations.json", {});
+
+function directFor(direct: Record<string, DirectListing>, row: Row): Omit<DirectListing, "units"> | null {
+  const building = direct[row.address];
+  if (!building) return null;
+  const { units, ...shared } = building;
+  return { ...shared, ...(/^house$/i.test(row.type) ? {} : units?.[row.type]) };
+}
+
 const rowLabel = (r: Row) => (/^house$/i.test(r.type) ? r.address : `${r.address} ${r.type}`);
 const yesNo = (s: string) => (/^yes$/i.test(s) ? true : /^no$/i.test(s) ? false : null);
 
@@ -302,6 +341,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const report: SyncReport = {
     posted: 0,
     comingSoon: [],
+    direct: [],
     takenDown: [],
     notOnList: [],
     overridden: [],
@@ -310,6 +350,8 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     detailFailures: [],
   };
   const rows = loadTable();
+  const directs = loadDirect();
+  const locations = loadLocations();
   const [cards, markers] = await Promise.all([loadCards(), loadMarkers().catch(() => [])]);
   const { matched } = matchRows(cards, rows, report.ambiguous);
 
@@ -364,7 +406,8 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     const siteLegal = detail?.legalFor ?? (stale?.occupancyListed ? stale.legalOccupancy : null);
     const legalOccupancy = siteLegal ?? tableLegal ?? Math.max(1, beds);
 
-    if (!card) report.comingSoon.push(label);
+    const direct = directFor(directs, row);
+    if (!card) (direct ? report.direct : report.comingSoon).push(label);
     if (siteLegal == null && tableLegal == null) report.occupancyMissing.push(label);
     if (card) {
       const diff = (what: string, site: string | number, table: string | number) =>
@@ -385,7 +428,11 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       markers.find((m) => m.lid === cards.find((c) => normStreet(c.street) === street)?.lid) ??
       markers.find((m) => m.street === street);
 
-    const description = detail?.description ?? stale?.description ?? null;
+    const synced = detail?.description ?? stale?.description ?? null;
+    // RUEasy routes inquiries to its own contact, not the office line in the AppFolio copy.
+    const description = synced
+      ? synced.replace(OLD_PHONE, phone).replace(OLD_EMAIL, contact.email)
+      : (direct?.description?.replaceAll("{phone}", phone).replaceAll("{email}", contact.email) ?? null);
     rentals.push({
       id,
       address: row.address,
@@ -394,7 +441,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       luxury: yesNo(row.luxury ?? "") === true,
       town: "New Brunswick",
       state: "NJ",
-      zip: card?.zip ?? "08901",
+      zip: card?.zip ?? direct?.zip ?? "08901",
       beds,
       baths: card?.baths ?? Number(row.baths),
       legalOccupancy,
@@ -403,15 +450,16 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       perPerson: Math.round(rent / legalOccupancy),
       amenities: amenitiesFrom(row),
       pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets),
-      available: card?.available ?? null,
-      lat: marker?.lat ?? prev?.lat ?? null,
-      lng: marker?.lng ?? prev?.lng ?? null,
-      photos: detail?.photos ?? stale?.photos ?? [],
-      videoId: detail?.videoId ?? stale?.videoId ?? null,
-      // RUEasy routes inquiries to its own contact, not the office line in the AppFolio copy.
-      description: description?.replace(OLD_PHONE, phone).replace(OLD_EMAIL, contact.email) ?? null,
+      available: card?.available ?? direct?.available ?? null,
+      lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,
+      lng: marker?.lng ?? locations[row.address]?.[1] ?? prev?.lng ?? null,
+      photos: detail?.photos ?? stale?.photos ?? (card ? [] : (direct?.photos ?? [])),
+      videoId: detail?.videoId ?? stale?.videoId ?? (card ? null : (direct?.videoId ?? null)),
+      tours: direct?.tours ?? [],
+      description,
       deposit: detail?.deposit ?? stale?.deposit ?? null,
       appfolioId: card?.lid ?? null,
+      direct: !card && Boolean(direct),
     });
   }
 

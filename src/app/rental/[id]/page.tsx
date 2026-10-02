@@ -19,6 +19,7 @@ import {
   buildingUnits,
   commutePlaces,
   fullAddress,
+  isListed,
   kindLabel,
   drivewayLabel,
   petsLabel,
@@ -93,6 +94,7 @@ export default async function RentalPage({ params }: Props) {
       a?.laundry && { icon: "washer", text: "Laundry" },
       r.pets && (r.pets.cats || r.pets.dogs !== "none") && { icon: "paw", text: petsLabel(r.pets) },
       r.videoId && { icon: "play", text: "Video tour" },
+      r.tours.length > 0 && { icon: "orbit", text: "360° tour" },
     ].filter(Boolean) as { icon: IconName; text: string }[]
   ).slice(0, 4);
 
@@ -127,7 +129,7 @@ export default async function RentalPage({ params }: Props) {
     ...(r.deposit ? ([["Security deposit", usd(r.deposit)]] as [string, string][]) : []),
     [
       "Availability",
-      r.appfolioId ? (availableLabel(r, "long")?.replace(/^Available /, "") ?? "Contact for date") : "Coming soon",
+      isListed(r) ? (availableLabel(r, "long")?.replace(/^Available /, "") ?? "Contact for date") : "Coming soon",
     ],
   ];
 
@@ -138,7 +140,7 @@ export default async function RentalPage({ params }: Props) {
           <BackToResults />
         </nav>
 
-        <Gallery photos={r.photos} videoId={r.videoId} alt={fullAddress(r)} />
+        <Gallery photos={r.photos} videoId={r.videoId} tours={r.tours} alt={fullAddress(r)} />
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>

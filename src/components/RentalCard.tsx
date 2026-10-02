@@ -11,6 +11,7 @@ import {
   bathsLabel,
   bedsLabel,
   fullAddress,
+  isListed,
   mediumPhoto,
   plural,
   usd,
@@ -42,7 +43,7 @@ export default function RentalCard({
   const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
   const href = `/rental/${r.id}`;
   const bus = walkableBusStop(r);
-  const availability = !r.appfolioId
+  const availability = !isListed(r)
     ? "Listing coming soon"
     : r.available && r.available !== usualAvailable
       ? availableLabel(r)
