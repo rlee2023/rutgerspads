@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-10-02T02:30:56.628Z",
+  "syncedAt": "2026-10-02T03:14:00.919Z",
   "rentals": [
     {
       "id": "119-central-ave-apt-1",
@@ -1015,7 +1015,7 @@
       "address": "58 Guilden St",
       "unit": null,
       "propertyType": "house",
-      "luxury": false,
+      "luxury": true,
       "town": "New Brunswick",
       "state": "NJ",
       "zip": "08901",

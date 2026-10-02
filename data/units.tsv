@@ -20,7 +20,7 @@ address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street
 82 Central Ave	Apt 2	New Brunswick	4	1.5	6	3698	Steam Radiators	Window AC	Yes	Yes	3 passes	No	Cats		SD	bbe49ae5-5cfa-4b0f-97d7-6507b16a372d
 11 Guilden St	Apt 1	New Brunswick	2	1	3	2374	Forced Heat	Central Air	Yes	No	3 passes	No	Cats		SD	5048db59-605e-4c12-8aa9-c18d926fb725
 118 Easton Ave	Apt 1	New Brunswick	4	2	6	4369	Steam Radiator	Window AC	No	NO- TBB ONLY	3 passes	No	Cats		DMF	9a468522-a12b-4bf7-8eaa-8ada7ed3ec21
-58 Guilden St	House	New Brunswick	4	2	5	5929	Steam Radiator	Window AC	Yes	No	3 passes	No	No Pets		DMF	2e425b14-46cf-40e8-bed2-9e90415008f3
+58 Guilden St	House	New Brunswick	4	2	5	5929	Steam Radiator	Window AC	Yes	No	3 passes	No	No Pets	Yes	DMF	2e425b14-46cf-40e8-bed2-9e90415008f3
 200 Hamilton St	Apt 2	New Brunswick	4	2	6	4244	Forced Heat	Central Air	No	No	3 passes	No	No Pets		DMF	bf570863-6765-4330-9775-831b6f9e0f07
 16 Hartwell St	Apt 1	New Brunswick	2	1	4	3007	Steam Radiator	Window AC	Yes	Yes	Yes	No	No Pets		SD	bd8f4956-cf6e-4b2e-be89-57021830eb39
 168 Hamilton St	Apt 2	New Brunswick	2	1	2	1939	Baseboard Heat	Window AC	No	No	2 passes	No	Cats		DMF	

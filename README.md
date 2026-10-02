@@ -34,8 +34,8 @@ npm run sync         # pull from tvdhousing.com now and see what changed
 
 - Per-person rent = monthly rent ÷ legal occupancy.
 - "Singles only" (`?singles=1`) splits rent one person per bedroom instead: rent ÷ bedrooms, capped at legal occupancy. Group size then counts bedrooms. The math is in `src/lib/singles.ts`.
-- Walk times are straight-line distance × 1.3 at 80 m/min, so they're estimates. Stop positions and the 15/6-minute thresholds live in `src/lib/rentals.ts`.
+- Walk times are straight-line distance × 1.3 at 80 m/min, so they're estimates. Stop positions and the 15/12-minute thresholds live in `src/lib/rentals.ts`.
 - Contact details shown on the site (and swapped into synced descriptions in place of the office line) live in `src/data/landlord.json`.
 - **The map** is a vector basemap from [OpenFreeMap](https://openfreemap.org): free, no API key, commercial use allowed. It uses the Positron style, with blue water, green parks, and the Rutgers campus tinted. Set `NEXT_PUBLIC_MAP_STYLE_URL` to use another MapLibre style. Devices without WebGL fall back to OpenStreetMap raster tiles.
-- **Rutgers bus stops:** the Yard and College Ave Student Center are pinned on every map (positions from OpenStreetMap). Walk times to the nearest stop show only where the walk is realistic (15 min or less). The "Near a bus stop" filter means 6 min or less. Hovering a listing draws its walking line to the stop.
+- **Rutgers bus stops:** the Yard and College Ave Student Center are pinned on every map (positions from OpenStreetMap). Walk times to the nearest stop show only where the walk is realistic (15 min or less). The "Near a bus stop" filter means 12 min or less. Hovering a listing draws its walking line to the stop.
 - Saved rentals live in the visitor's browser (localStorage), not in an account.

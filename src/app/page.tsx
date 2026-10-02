@@ -1,11 +1,10 @@
 import Link from "next/link";
-import Form from "next/form";
 import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
-import { Photo } from "@/components/Photo";
-import { applyFilters, DEFAULT_FILTERS, GROUP_OPTIONS, PRICE_STEPS, type Filters } from "@/lib/filters";
+import HeroFinder from "@/components/home/HeroFinder";
+import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/filters";
 import { LANDLORD, bedsLabel, usd, usualAvailable, type Rental } from "@/lib/rentals";
-import { getRentals } from "@/lib/data";
+import { forCards, getRentals } from "@/lib/data";
 
 // Re-render from the synced listings every 5 minutes.
 export const revalidate = 300;
@@ -34,12 +33,8 @@ function Row({ title, href, items, usual }: { title: string; href: string; items
   );
 }
 
-const selectClass =
-  "h-12 w-full rounded-lg border border-line bg-white px-3 text-[15px] font-medium text-ink focus:border-ink focus:outline-none";
-
 export default async function Home() {
   const { rentals } = await getRentals();
-  const hero = rentals.find((r) => r.id === "119-central-ave-apt-1") ?? rentals.find((r) => r.photos.length);
   const minPP = Math.min(...rentals.map((r) => r.perPerson));
   const moveIn = rentals
     .map((r) => r.available)
@@ -65,84 +60,21 @@ export default async function Home() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden">
-        {hero?.photos[0] && (
-          <div className="absolute inset-0 -z-10">
-            <Photo src={hero.photos[0]} alt="" eager className="object-[center_40%]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
-          </div>
-        )}
-        <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20">
-          <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            Rentals near Rutgers, made easy.
+      <section>
+        <div className="mx-auto max-w-[1200px] px-4 pb-8 pt-12 text-center sm:px-6 sm:pt-20">
+          <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[56px]">
+            Rutgers housing, made easy.
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-white/85">
-            Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move-in` : ""}.
+          <p className="mx-auto mt-4 max-w-[44rem] text-balance text-lg leading-relaxed text-body">
+            Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move\u2011in` : ""}. Up to date
+            photos, video tours, rent per person, and the walk estimate to the Rutgers buses.
           </p>
-          <p className="mt-2 max-w-xl text-lg text-white/85">
-            Up to date photos, video tours, rent per person, and the walk estimate to the Rutgers buses. Rutgers Housing
-            made Easy.
-          </p>
-
-          <Form
-            action="/rentals"
-            className="mt-8 grid max-w-3xl gap-3 rounded-2xl bg-white p-3 shadow-2xl sm:grid-cols-[1fr_1fr_1fr_auto]"
-          >
-            <label className="space-y-1">
-              <span className="px-1 text-xs font-semibold text-muted">Bedrooms</span>
-              <select name="beds" className={selectClass} defaultValue="">
-                <option value="">Any</option>
-                {[0, 1, 2, 3, 4, 5].map((b) => (
-                  <option key={b} value={b}>
-                    {b === 5 ? "5+ beds" : bedsLabel(b)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="px-1 text-xs font-semibold text-muted">Group size</span>
-              <select name="group" className={selectClass} defaultValue="">
-                <option value="">Any</option>
-                {GROUP_OPTIONS.map((g) => (
-                  <option key={g} value={g}>
-                    {g === 8 ? "8+" : g} people
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="px-1 text-xs font-semibold text-muted">Max per person</span>
-              <select name="max" className={selectClass} defaultValue="">
-                <option value="">No max</option>
-                {PRICE_STEPS.pp.map((p) => (
-                  <option key={p} value={p}>
-                    {usd(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="submit"
-              className="inline-flex h-12 items-center justify-center gap-2 self-end rounded-lg bg-scarlet px-6 font-semibold text-white transition hover:bg-scarlet-dark"
-            >
-              <Icon name="search" className="size-5" strokeWidth={2} /> Search
-            </button>
-            <label className="group col-span-full flex cursor-pointer items-center gap-3 border-t border-line px-1 pb-1 pt-3">
-              <input type="checkbox" name="singles" value="1" className="peer sr-only" />
-              <span className="relative h-5 w-9 shrink-0 rounded-full bg-line transition-colors group-has-[:checked]:bg-scarlet peer-focus-visible:ring-2 peer-focus-visible:ring-scarlet/40">
-                <span className="absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-[left] group-has-[:checked]:left-[18px]" />
-              </span>
-              <span className="text-sm">
-                <span className="font-semibold">Singles only</span>
-                <span className="text-muted"> (everyone gets their own bedroom, priced per bedroom)</span>
-              </span>
-            </label>
-          </Form>
+          <HeroFinder rentals={forCards(rentals)} />
         </div>
       </section>
 
       <nav aria-label="Quick searches" className="border-b border-line">
-        <div className="no-scrollbar mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-4 sm:px-6">
+        <div className="no-scrollbar mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-4 sm:px-6 xl:justify-center">
           {quick.map((q) => (
             <span key={q.label} className="flex shrink-0 items-center gap-2">
               {"divider" in q && <span aria-hidden className="mx-1 h-6 w-px bg-line" />}

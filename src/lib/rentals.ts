@@ -142,7 +142,7 @@ export const OTHER_PLACES: Place[] = [
 /** Bus-stop distances only show where the stop is a realistic walk. */
 export const BUS_WALK_MAX = 15;
 /** "Near a bus stop" filter and highlight. */
-export const BUS_NEAR_MAX = 6;
+export const BUS_NEAR_MAX = 12;
 
 function meters(aLat: number, aLng: number, bLat: number, bLng: number) {
   const R = 6371000;

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { unstable_cache } from "next/cache";
 import snapshot from "@/data/rentals.json";
 import landlord from "@/data/landlord.json";
@@ -7,6 +10,15 @@ import { syncFromTvd } from "./sync/tvd";
 type Listings = { syncedAt: string; rentals: Rental[] };
 
 const saved = snapshot as Listings;
+
+/** Changes whenever units.tsv does, so a deployed table edit is never hidden behind an older cached sync. */
+function tableVersion() {
+  try {
+    return createHash("sha1").update(readFileSync(join(process.cwd(), "data", "units.tsv"))).digest("hex").slice(0, 10);
+  } catch {
+    return "unknown";
+  }
+}
 
 /** Never show availability older than this — re-check tvdhousing.com before rendering. */
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -34,7 +46,7 @@ const cachedListings = unstable_cache(
       throw err;
     }
   },
-  ["tvd-rentals-v5"],
+  ["tvd-rentals-v6", tableVersion()],
   { revalidate: 900, tags: ["rentals"] },
 );
 

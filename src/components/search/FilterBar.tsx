@@ -8,9 +8,9 @@ import {
   BED_OPTIONS,
   DEFAULT_FILTERS,
   GROUP_OPTIONS,
-  PRICE_STEPS,
   activeFilterCount,
   type Filters,
+  type PriceMode,
 } from "@/lib/filters";
 import { usd } from "@/lib/rentals";
 
@@ -73,9 +73,12 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
 export default function FilterBar({
   filters: f,
   onChange,
+  steps,
 }: {
   filters: Filters;
   onChange: (next: Filters) => void;
+  /** Price options per mode, reaching the priciest listing. */
+  steps: Record<PriceMode, number[]>;
 }) {
   const [open, setOpen] = useState<Panel | null>(null);
   const [panelLeft, setPanelLeft] = useState(0);
@@ -170,7 +173,7 @@ export default function FilterBar({
                       className="h-10 w-full rounded-lg border border-line bg-white px-2 text-sm font-medium text-ink"
                     >
                       <option value="">No {k}</option>
-                      {PRICE_STEPS[f.mode].map((v) => (
+                      {steps[f.mode].map((v) => (
                         <option key={v} value={v}>
                           {usd(v)}
                         </option>

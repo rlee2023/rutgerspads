@@ -12,6 +12,7 @@ import {
   SORT_OPTIONS,
   applyFilters,
   basisOf,
+  priceSteps,
   parseFilters,
   serializeFilters,
   type Filters,
@@ -39,6 +40,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
   const basis = basisOf(filters);
   const usual = useMemo(() => usualAvailable(rentals), [rentals]);
+  const steps = useMemo(() => ({ pp: priceSteps(rentals, "pp"), total: priceSteps(rentals, "total") }), [rentals]);
 
   // Remember this search so a listing's "Back to results" returns here, filters intact.
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
     <div>
       <div className="sticky top-16 z-[1050] border-b border-line bg-white">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
-          <FilterBar filters={filters} onChange={setFilters} />
+          <FilterBar filters={filters} onChange={setFilters} steps={steps} />
         </div>
       </div>
 

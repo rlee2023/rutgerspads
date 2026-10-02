@@ -55,10 +55,19 @@ export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "beds_desc", label: "Most bedrooms" },
 ];
 
-export const PRICE_STEPS: Record<PriceMode, number[]> = {
-  pp: [500, 600, 700, 800, 900, 1000, 1100, 1200, 1300],
-  total: [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000],
-};
+const STEP = { pp: { from: 500, by: 100 }, total: { from: 1500, by: 500 } } as const;
+
+/**
+ * Price options for the filters, up to the priciest listing so every unit is reachable.
+ * Per-person covers both ways of splitting rent (shared and singles).
+ */
+export function priceSteps(rentals: Rental[], mode: PriceMode) {
+  const { from, by } = STEP[mode];
+  const prices =
+    mode === "pp" ? rentals.flatMap((r) => [perPerson(r, "shared"), perPerson(r, "singles")]) : rentals.map((r) => r.rent);
+  const top = Math.ceil(Math.max(from, ...prices) / by) * by;
+  return Array.from({ length: (top - from) / by + 1 }, (_, i) => from + i * by);
+}
 
 /** 0 = studio, 5 = 5+. */
 export const BED_OPTIONS = [0, 1, 2, 3, 4, 5];
