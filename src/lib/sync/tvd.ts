@@ -14,6 +14,8 @@
 // unit). If tvdhousing.com later posts it, that listing takes over and only the tours carry on.
 // Buildings with no AppFolio map pin take their position from data/locations.json.
 //
+// data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com.
+//
 // Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
 
 import { readFileSync } from "node:fs";
@@ -277,6 +279,9 @@ export const loadDirect = () => readData<Record<string, DirectListing>>("direct.
 /** [lat, lng] by address, for buildings tvdhousing.com hasn't posted (so there's no AppFolio pin). */
 export const loadLocations = () => readData<Record<string, [number, number]>>("locations.json", {});
 
+/** Site-wide settings. `moveIn` (ISO date) replaces every unit's move-in date when set. */
+export const loadSettings = () => readData<{ moveIn?: string }>("settings.json", {});
+
 function directFor(direct: Record<string, DirectListing>, row: Row): Omit<DirectListing, "units"> | null {
   const building = direct[row.address];
   if (!building) return null;
@@ -352,6 +357,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const rows = loadTable();
   const directs = loadDirect();
   const locations = loadLocations();
+  const { moveIn } = loadSettings();
   const [cards, markers] = await Promise.all([loadCards(), loadMarkers().catch(() => [])]);
   const { matched } = matchRows(cards, rows, report.ambiguous);
 
@@ -450,7 +456,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       perPerson: Math.round(rent / legalOccupancy),
       amenities: amenitiesFrom(row),
       pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets),
-      available: card?.available ?? direct?.available ?? null,
+      available: moveIn ?? card?.available ?? direct?.available ?? null,
       lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,
       lng: marker?.lng ?? locations[row.address]?.[1] ?? prev?.lng ?? null,
       photos: detail?.photos ?? stale?.photos ?? (card ? [] : (direct?.photos ?? [])),

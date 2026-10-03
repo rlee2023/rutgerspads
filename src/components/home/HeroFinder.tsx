@@ -54,9 +54,9 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
   const budgets = useMemo(() => priceSteps(rentals, "pp"), [rentals]);
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-3xl text-left">
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgb(0_0_0/0.35)] sm:flex-row sm:items-stretch">
-        <div className="flex flex-col divide-y divide-line sm:flex-1 sm:flex-row sm:divide-x sm:divide-y-0">
+    <div className="mt-8 w-full max-w-2xl text-left">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgb(22_24_29/0.08)] ring-1 ring-line">
+        <div className="flex flex-col divide-y divide-line sm:flex-row sm:divide-x sm:divide-y-0">
           <Segment label="Who's moving in" value={String(group)} onChange={(v) => setGroup(Number(v))}>
             {GROUPS.map((g) => (
               <option key={g} value={g}>
@@ -77,10 +77,10 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
             ))}
           </Segment>
         </div>
-        <div className="border-t border-line p-2 sm:border-t-0">
+        <div className="border-t border-line p-2">
           <Link
             href={results.length && qs ? `/rentals?${qs}` : "/rentals"}
-            className="flex h-full min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-scarlet px-6 font-semibold text-white transition-colors hover:bg-scarlet-dark"
+            className="flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-scarlet px-6 font-semibold text-white transition-colors hover:bg-scarlet-dark"
           >
             <Icon name="search" className="size-[18px]" strokeWidth={2} />
             {results.length ? `See ${plural(results.length, "place")}` : "Browse all rentals"}
@@ -89,7 +89,7 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
       </div>
 
       {/* Stays mounted so screen readers hear it appear. */}
-      <p className="mt-3 px-1 text-center text-sm text-white/75" aria-live="polite">
+      <p className="mt-2 px-1 text-sm text-muted" aria-live="polite">
         {results.length ? "" : "Nothing fits yet. Try sharing rooms or a higher budget."}
       </p>
     </div>

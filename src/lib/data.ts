@@ -12,12 +12,12 @@ type Listings = { syncedAt: string; rentals: Rental[] };
 const saved = snapshot as Listings;
 
 /**
- * Changes whenever units.tsv, direct.json or locations.json does, so a deployed edit is never hidden
+ * Changes whenever any file in data/ that the sync reads does, so a deployed edit is never hidden
  * behind an older cached sync.
  */
 function tableVersion() {
   const hash = createHash("sha1");
-  for (const file of ["units.tsv", "direct.json", "locations.json"]) {
+  for (const file of ["units.tsv", "direct.json", "locations.json", "settings.json"]) {
     try {
       hash.update(readFileSync(join(process.cwd(), "data", file)));
     } catch {

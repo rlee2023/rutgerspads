@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
+import HeroFilm from "@/components/home/HeroFilm";
 import HeroFinder from "@/components/home/HeroFinder";
 import NewBrunswick from "@/components/home/NewBrunswick";
 import QuickSearches from "@/components/home/QuickSearches";
@@ -15,14 +15,7 @@ import { REVIEW_AVERAGE, REVIEW_COUNT } from "@/lib/reviews";
 // Re-render from the synced listings every 5 minutes.
 export const revalidate = 300;
 
-/** The hero photo: one of our own listings, shot at dusk. Self-hosted so it stays sharp and fast. */
-const HERO = {
-  src: "/images/hero/286-easton-dusk.jpg",
-  alt: "286 Easton Ave at dusk",
-  rentalId: "286-easton-ave",
-};
-
-/** What every listing here comes with, set as a row under the headline. */
+/** What every listing here comes with, listed under the headline. */
 const HERO_POINTS: { icon: IconName; label: string }[] = [
   { icon: "camera", label: "Up to date photos" },
   { icon: "play", label: "Video tours" },
@@ -65,60 +58,43 @@ export default async function Home() {
     ? new Date(`${moveIn}T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })
     : null;
   const usual = usualAvailable(rentals);
-  // Credit the photo to its listing while that listing is live.
-  const pictured = rentals.find((r) => r.id === HERO.rentalId);
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden text-white">
-        <Image src={HERO.src} alt={HERO.alt} fill priority sizes="100vw" className="-z-10 object-cover object-[50%_22%]" />
-        {/* The sky and house stay clear up top; it darkens toward the search so the text reads. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.15)_0%,rgb(0_0_0/0)_24%,rgb(0_0_0/0.3)_55%,rgb(0_0_0/0.78)_100%)]"
-        />
-        {/* A soft pool of shade right behind the words, so they sit in the photo instead of on it. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_48%_34%_at_50%_57%,rgb(0_0_0/0.38),transparent_72%)]"
-        />
-        <div className="mx-auto flex min-h-[600px] max-w-[1200px] flex-col justify-end px-4 pb-12 pt-32 text-center sm:min-h-[680px] sm:px-6 sm:pb-14">
-          <h1 className="text-balance text-[42px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-shadow:0_2px_28px_rgb(0_0_0/0.3)] sm:text-[60px] lg:text-[68px]">
-            Rutgers housing, made easy.
-          </h1>
-          <p className="mx-auto mt-3 w-full max-w-3xl text-balance text-lg font-medium text-white/90 [text-shadow:0_1px_14px_rgb(0_0_0/0.4)] sm:text-xl">
-            Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move\u2011in` : ""}.
-          </p>
-          <ul className="mx-auto mt-4 flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm font-medium text-white/85 [text-shadow:0_1px_10px_rgb(0_0_0/0.45)]">
-            {HERO_POINTS.map((p) => (
-              <li key={p.label} className="inline-flex items-center gap-1.5">
-                <Icon name={p.icon} className="size-4 text-white/70" strokeWidth={2} />
-                {p.label}
-              </li>
-            ))}
-          </ul>
-          <HeroFinder rentals={forCards(rentals)} />
-          {REVIEW_COUNT > 0 && (
-            <a
-              href="#reviews"
-              className="group mx-auto mt-2 inline-flex items-center gap-2.5 rounded-full bg-white/12 py-1.5 pl-3 pr-2.5 text-sm text-white ring-1 ring-white/25 backdrop-blur-md transition-colors hover:bg-white/20"
-            >
-              <Stars rating={Math.round(REVIEW_AVERAGE)} className="size-3.5" />
-              <b className="font-semibold">{REVIEW_AVERAGE.toFixed(1)}</b>
-              <span aria-hidden className="h-3.5 w-px bg-white/30" />
-              <span className="text-white/85 group-hover:text-white">{REVIEW_COUNT} Google reviews</span>
-              <Icon name="chevronRight" className="size-3.5 text-white/60" />
-            </a>
-          )}
+      {/* Words on a calm surface, the city beside them: nothing has to be read over the film. */}
+      <section className="bg-wash">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 sm:px-6 lg:min-h-[min(760px,calc(100svh-4rem))] lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] lg:gap-12 lg:py-10">
+          <div className="flex flex-col justify-center lg:py-4 lg:pl-4 xl:pl-8">
+            <h1 className="font-display text-[44px] font-medium leading-none tracking-[-0.03em] text-ink sm:text-[64px] xl:text-[76px]">
+              Rutgers housing,<br className="hidden sm:inline" /> made easy.
+            </h1>
+            <p className="mt-5 max-w-xl text-balance text-lg text-body sm:text-xl">
+              Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move\u2011in` : ""}.
+            </p>
+            <ul className="mt-5 grid max-w-xl gap-x-8 gap-y-2.5 text-[15px] text-body sm:grid-cols-[max-content_1fr]">
+              {HERO_POINTS.map((p) => (
+                <li key={p.label} className="flex items-center gap-2.5">
+                  <Icon name={p.icon} className="size-[18px] shrink-0 text-muted" strokeWidth={1.8} />
+                  {p.label}
+                </li>
+              ))}
+            </ul>
+            <HeroFinder rentals={forCards(rentals)} />
+            {REVIEW_COUNT > 0 && (
+              <a
+                href="#reviews"
+                className="group mt-4 inline-flex w-fit items-center gap-2.5 rounded-full bg-white py-1.5 pl-3 pr-2.5 text-sm ring-1 ring-line transition hover:ring-ink"
+              >
+                <Stars rating={Math.round(REVIEW_AVERAGE)} className="size-3.5" />
+                <b className="font-semibold">{REVIEW_AVERAGE.toFixed(1)}</b>
+                <span aria-hidden className="h-3.5 w-px bg-line" />
+                <span className="text-body group-hover:text-ink">{REVIEW_COUNT} Google reviews</span>
+                <Icon name="chevronRight" className="size-3.5 text-muted" />
+              </a>
+            )}
+          </div>
+          <HeroFilm className="aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto" />
         </div>
-        {pictured && (
-          <Link
-            href={`/rental/${pictured.id}`}
-            className="absolute bottom-3 right-4 hidden items-center gap-1 text-xs font-medium text-white/75 hover:text-white sm:inline-flex"
-          >
-            Pictured: {pictured.address} <Icon name="chevronRight" className="size-3.5" />
-          </Link>
-        )}
       </section>
 
       <QuickSearches rentals={rentals} />

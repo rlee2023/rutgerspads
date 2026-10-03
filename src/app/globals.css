@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-instrument), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #16181d;
   --color-body: #3b3f47;
@@ -12,8 +13,6 @@
   --color-scarlet-dark: #a8002a;
   --color-scarlet-tint: #fdedf0;
   --color-gold: #e2c27d;
-  /* Rutgers scarlet taken nearly to black: the dark surface for the hero and footer. */
-  --color-knight: #2a0a12;
 }
 
 html {

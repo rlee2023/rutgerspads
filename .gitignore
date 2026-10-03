@@ -42,3 +42,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Hero film build products (see scripts/hero-video/README.md)
+/scripts/hero-video/srvideo
+/scripts/hero-video/out/
+/scripts/hero-video/*.mp4
