@@ -57,7 +57,7 @@ export default function HeroFilm({ className = "" }: { className?: string }) {
   };
 
   return (
-    <figure className={`relative m-0 overflow-hidden rounded-3xl bg-ink ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl bg-ink ${className}`}>
       {/* The still is the first frame of the loop, so the film takes over without a jump. */}
       <Image src={POSTER} alt="" fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
       {!reduced && (
@@ -76,9 +76,6 @@ export default function HeroFilm({ className = "" }: { className?: string }) {
           <source src="/video/nb-golden-hour-720.mp4" type="video/mp4" />
         </video>
       )}
-      <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/45 to-transparent px-5 pb-4 pt-16 text-[13px] font-medium text-white">
-        Downtown New Brunswick at golden hour
-      </figcaption>
       {!reduced && (
         <button
           type="button"
@@ -89,6 +86,6 @@ export default function HeroFilm({ className = "" }: { className?: string }) {
           <Icon name={paused ? "play" : "pause"} className="size-4" filled={paused} strokeWidth={2.25} />
         </button>
       )}
-    </figure>
+    </div>
   );
 }
