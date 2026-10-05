@@ -1,6 +1,6 @@
 // Google reviews of Tverdov Housing that mention Roy, the same set Roy's personal site shows.
 //
-// `src/data/reviews.json` is written by `npm run fetch:reviews` (scripts/fetch-reviews.mjs) and
+// `src/data/reviews.json` is copied from the personal site by `npm run fetch:reviews` and
 // committed, so the site never calls the reviews API at request time. These are real people's
 // words used as an endorsement: they ship verbatim and are never paraphrased or tidied. Every one
 // counts toward the rating and total; the few Roy chose not to display (HIDDEN_AUTHORS) are only
