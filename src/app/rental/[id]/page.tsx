@@ -86,6 +86,7 @@ export default async function RentalPage({ params }: Props) {
   // The few things worth knowing before scrolling — at most four.
   const highlights = (
     [
+      r.furnished && { icon: "sofa", text: "Furnished" },
       a?.cooling && /central/i.test(a.cooling) && { icon: "snow", text: "Central air" },
       a?.hasDriveway && {
         icon: "car",
@@ -111,6 +112,7 @@ export default async function RentalPage({ params }: Props) {
         ] as const)
       : []),
     { icon: "paw", label: "Pets", value: r.pets ? petsLabel(r.pets) : "Ask" },
+    ...(r.furnished ? ([{ icon: "sofa", label: "Furniture", value: "Included" }] as const) : []),
   ];
 
   const perPersonTerms: [string, string][] = !r.occupancyListed

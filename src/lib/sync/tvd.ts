@@ -14,7 +14,8 @@
 // unit). If tvdhousing.com later posts it, that listing takes over and only the tours carry on.
 // Buildings with no AppFolio map pin take their position from data/locations.json.
 //
-// data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com.
+// data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com;
+// a building in data/direct.json with its own `available` date keeps that instead.
 //
 // Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
 
@@ -257,6 +258,8 @@ export function loadTable(): Row[] {
 /** What data/direct.json can say about a building; `units` overrides it per unit. */
 interface DirectListing {
   available?: string;
+  /** Furniture is included. */
+  furnished?: boolean;
   zip?: string;
   photos?: string[];
   videoId?: string;
@@ -456,7 +459,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       perPerson: Math.round(rent / legalOccupancy),
       amenities: amenitiesFrom(row),
       pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets),
-      available: moveIn ?? card?.available ?? direct?.available ?? null,
+      available: direct?.available ?? moveIn ?? card?.available ?? null,
       lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,
       lng: marker?.lng ?? locations[row.address]?.[1] ?? prev?.lng ?? null,
       photos: detail?.photos ?? stale?.photos ?? (card ? [] : (direct?.photos ?? [])),
@@ -466,6 +469,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       deposit: detail?.deposit ?? stale?.deposit ?? null,
       appfolioId: card?.lid ?? null,
       direct: !card && Boolean(direct),
+      furnished: direct?.furnished ?? false,
     });
   }
 
