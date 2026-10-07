@@ -6,8 +6,6 @@ import Stars from "@/components/Stars";
 import { REVIEWS, REVIEW_AVERAGE, REVIEW_COUNT, REVIEWS_SOURCE_URL, type Review } from "@/lib/reviews";
 import { LANDLORD } from "@/lib/rentals";
 
-/** Two rows on wide screens before "Read all". */
-const FIRST = 6;
 
 const WIDE = "(min-width: 1024px)";
 const MEDIUM = "(min-width: 640px)";
@@ -25,9 +23,21 @@ function useColumns() {
   );
 }
 
+/** Soft initial tints, picked by name, so a wall of reviewers doesn't read as one gray block. */
+const TINTS = [
+  "bg-[#fde8ec] text-[#a8002a]",
+  "bg-[#fdf0d9] text-[#8a5a00]",
+  "bg-[#e2eefa] text-[#1f5b93]",
+  "bg-[#e2f3e8] text-[#1f6b3e]",
+  "bg-[#ece6fa] text-[#563c99]",
+  "bg-[#e9ecf0] text-[#3b3f47]",
+];
+const tint = (name: string) => TINTS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % TINTS.length];
+
+/** Who, then what they said: the order people already read reviews in on Google and Airbnb. */
 function ReviewCard({ review: r }: { review: Review }) {
   const [open, setOpen] = useState(false);
-  // Offer "Read more" only when the six-line clamp actually hides something.
+  // Offer "Read more" only when the line clamp actually hides something.
   const text = useRef<HTMLQuoteElement>(null);
   const [clamped, setClamped] = useState(false);
   useEffect(() => {
@@ -39,43 +49,52 @@ function ReviewCard({ review: r }: { review: Review }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <figure className="m-0 flex flex-col rounded-2xl bg-white p-5 ring-1 ring-line">
-      <Stars rating={r.rating} />
+    <figure className="m-0 flex flex-col">
+      <figcaption className="flex items-center gap-3">
+        <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold ${tint(r.author)}`}>
+          {r.author.charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold">{r.author}</span>
+          <span className="flex items-center gap-1.5 text-xs text-muted">
+            <Stars rating={r.rating} className="size-3" /> {r.date}
+          </span>
+        </span>
+      </figcaption>
       {/* Verbatim, line breaks and all. */}
-      <blockquote ref={text} className={`mt-3 whitespace-pre-line text-[15px] leading-relaxed text-ink ${open ? "" : "line-clamp-6"}`}>
+      <blockquote
+        ref={text}
+        className={`mt-3 whitespace-pre-line text-[15px] leading-relaxed text-body ${open ? "" : "line-clamp-4"}`}
+      >
         {r.text}
       </blockquote>
       {(clamped || open) && (
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="mt-1.5 self-start text-sm font-semibold underline underline-offset-2 hover:text-scarlet"
+          className="mt-1 self-start text-sm font-semibold underline underline-offset-2 hover:text-scarlet"
         >
           {open ? "Show less" : "Read more"}
         </button>
       )}
-      <figcaption className="flex items-center gap-3 pt-4">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-wash text-sm font-semibold text-body">
-          {r.author.charAt(0).toUpperCase()}
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{r.author}</span>
-          <span className="block text-xs text-muted">{r.date} · Google review</span>
-        </span>
-      </figcaption>
     </figure>
   );
 }
 
-/** Google reviews that mention Roy, newest first: the first few up front, the rest one tap away. */
+/**
+ * Google reviews that mention Roy. Kept deliberately quiet: the rating on the left, two rows of the
+ * newest reviews on the right, and the rest one tap away.
+ */
 export default function Reviews() {
   const [all, setAll] = useState(false);
   const top = useRef<HTMLElement>(null);
   const count = useColumns();
   if (!REVIEWS.length) return null;
-  const shown = all ? REVIEWS : REVIEWS.slice(0, FIRST);
-  // Dealt across the columns in turn, so newest-first still reads left to right and
-  // "Read all" adds reviews below the first ones instead of reshuffling them.
+  // Two rows up front (three stacked on phones); "Show more" deals the rest in below them.
+  const first = count === 1 ? 3 : count * 2;
+  const shown = all ? REVIEWS : REVIEWS.slice(0, first);
+  // Dealt across the columns in turn, so newest-first still reads left to right and expanding
+  // adds reviews below the first row instead of reshuffling it.
   const columns = Array.from({ length: count }, (_, c) => shown.filter((_, i) => i % count === c));
 
   const toggle = () => {
@@ -85,48 +104,64 @@ export default function Reviews() {
   };
 
   return (
-    <section ref={top} id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="reviews-title" className="text-xl font-bold tracking-tight sm:text-2xl">
-            What renters say about {LANDLORD.agent}
-          </h2>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-body">
+    <section
+      ref={top}
+      id="reviews"
+      aria-labelledby="reviews-title"
+      className="grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12"
+    >
+      <div>
+        <h2 id="reviews-title" className="text-xl font-bold tracking-tight sm:text-2xl">
+          What renters say about {LANDLORD.agent}
+        </h2>
+        <div className="mt-4 flex items-center gap-3">
+          <span className="font-display text-6xl font-medium leading-none tracking-[-0.03em]">
+            {REVIEW_AVERAGE.toFixed(1)}
+          </span>
+          <span>
             <Stars rating={Math.round(REVIEW_AVERAGE)} />
-            <span>
-              <b className="font-semibold text-ink">{REVIEW_AVERAGE.toFixed(1)}</b> from {REVIEW_COUNT} Google reviews that
-              mention {LANDLORD.agent} by name
+            <span className="mt-1 block text-sm leading-snug text-body">
+              {REVIEW_COUNT} Google reviews mention {LANDLORD.agent} by name
             </span>
-          </p>
+          </span>
         </div>
         <a
           href={REVIEWS_SOURCE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:text-scarlet"
+          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-scarlet"
         >
           See them on Google <Icon name="external" className="size-4" />
         </a>
       </div>
 
-      <div className="flex items-start gap-4">
-        {columns.map((col, c) => (
-          <div key={c} className="flex min-w-0 flex-1 flex-col gap-4">
-            {col.map((r) => (
+      <div>
+        {all ? (
+          <div className="flex items-start gap-x-8">
+            {columns.map((col, c) => (
+              <div key={c} className="flex min-w-0 flex-1 flex-col gap-y-8">
+                {col.map((r) => (
+                  <ReviewCard key={r.id} review={r} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Collapsed, a plain grid keeps the two rows aligned.
+          <div className="grid gap-x-8 gap-y-8" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+            {shown.map((r) => (
               <ReviewCard key={r.id} review={r} />
             ))}
           </div>
-        ))}
-      </div>
-
-      <div className="flex justify-center">
+        )}
         <button
           type="button"
           onClick={toggle}
           aria-expanded={all}
-          className="rounded-full border border-ink px-6 py-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-white"
+          className="mt-6 inline-flex items-center gap-1 text-sm font-semibold hover:text-scarlet"
         >
           {all ? "Show fewer reviews" : "Show more reviews"}
+          <Icon name="chevronDown" className={`size-4 transition-transform ${all ? "rotate-180" : ""}`} />
         </button>
       </div>
     </section>
