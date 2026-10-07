@@ -43,6 +43,12 @@ export default function RentalCard({
   const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
   const href = `/rental/${r.id}`;
   const bus = walkableBusStop(r);
+  // A video (or 360°) tour gets its own badge; it links straight into the tour on the listing page.
+  const tour = r.videoId
+    ? { label: "Video tour", hash: "video", icon: "play" as const }
+    : r.tours.length
+      ? { label: "360° tour", hash: "tour", icon: "orbit" as const }
+      : null;
   const availability = !isListed(r)
     ? "Listing coming soon"
     : r.available && r.available !== usualAvailable
@@ -127,6 +133,23 @@ export default function RentalCard({
         <div className="absolute right-2.5 top-2.5">
           <SaveButton id={r.id} />
         </div>
+        {tour && (
+          <Link
+            href={`${href}#${tour.hash}`}
+            aria-label={`${tour.label} of ${fullAddress(r)}`}
+            className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-black/65 py-1 pl-1 pr-2.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/85"
+          >
+            <span className="grid size-5 place-items-center rounded-full bg-scarlet">
+              <Icon
+                name={tour.icon}
+                className={tour.icon === "play" ? "ml-px size-2.5" : "size-3"}
+                filled={tour.icon === "play"}
+                strokeWidth={tour.icon === "play" ? 0 : 2.25}
+              />
+            </span>
+            {tour.label}
+          </Link>
+        )}
       </div>
 
       <div className="space-y-1 p-3.5">

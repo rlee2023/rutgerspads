@@ -209,6 +209,9 @@ const fact = (icon: Parameters<typeof iconSvg>[0], text: string) =>
 const shortBeds = (n: number) => (n === 0 ? "Studio" : `${n} bd`);
 const luxuryTag = `<span style="color:#9a7a2f;font-weight:700">Luxury</span> · `;
 const divider = `<span style="width:1px;height:14px;background:#e3e5e9"></span>`;
+/** Marks a preview whose listing has a video (or 360°) tour, the same way the cards do. */
+const tourTag = (label: string) =>
+  `<span style="position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px 3px 3px;border-radius:999px;background:rgba(13,14,16,.68);color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em"><span style="display:grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#cc0033"><svg viewBox="0 0 24 24" width="8" height="8" fill="#fff" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg></span>${label}</span>`;
 
 /** StreetEasy-style preview: photo on the left, the essentials on the right. */
 function cardHtml(units: Rental[], basis: SplitBasis) {
@@ -218,6 +221,7 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
   const photo = cover
     ? `<img src="${esc(mediumPhoto(cover))}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />`
     : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7079;font-size:11px;font-weight:500;text-align:center">${iconSvg("camera", 22, 1.5)}Photos<br/>coming soon</div>`;
+  const tour = units.some((x) => x.videoId) ? tourTag("Video") : units.some((x) => x.tours.length) ? tourTag("360°") : "";
   const pp = units.map((x) => perPerson(x, basis));
   const ppNote = basis === "singles" ? "/person · own room" : "/person";
   const bus = walkableBusStop(u);
@@ -249,7 +253,7 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
          isListed(u) ? busLine : "Listing coming soon"
        }</div>`;
 
-  return `<div class="rue-card"><div style="flex:none;width:124px;background:#f5f6f8">${photo}</div><div style="min-width:0;flex:1;padding:12px 14px 12px">${body}</div></div>`;
+  return `<div class="rue-card"><div style="position:relative;flex:none;width:124px;background:#f5f6f8">${photo}${tour}</div><div style="min-width:0;flex:1;padding:12px 14px 12px">${body}</div></div>`;
 }
 
 /** The full unit list for a building (click a multi-unit bubble). */

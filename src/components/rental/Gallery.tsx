@@ -26,10 +26,30 @@ export default function Gallery({
     [count],
   );
 
+  // Close the viewer, dropping a #video / #tour link's hash so the same link can open it again.
+  const close = useCallback(() => {
+    setView(null);
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }, []);
+
+  // Cards and the "Video tour" chip link here with #video (or #tour) to open the tour directly.
+  useEffect(() => {
+    const fromHash = () => {
+      if (location.hash === "#video" && videoId) setView({ kind: "video" });
+      else if (location.hash === "#tour" && tours.length) setView({ kind: "tour", index: 0 });
+    };
+    const frame = requestAnimationFrame(fromHash); // after hydration, so server and client markup match
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, [videoId, tours.length]);
+
   useEffect(() => {
     if (!view) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setView(null);
+      if (e.key === "Escape") close();
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -40,7 +60,7 @@ export default function Gallery({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [view, step]);
+  }, [view, step, close]);
 
   // Warm the neighbors so arrowing through full-size photos feels instant.
   const current = view?.kind === "photo" ? view.index : null;
@@ -73,9 +93,30 @@ export default function Gallery({
             side.length ? "sm:grid-cols-[3fr_2fr]" : ""
           }`}
         >
-          <button type="button" onClick={() => open(0)} className="overflow-hidden bg-wash">
-            <Photo src={photos[0]} alt={`${alt} — photo 1`} eager className="transition duration-300 hover:scale-[1.02]" />
-          </button>
+          <div className="relative overflow-hidden bg-wash">
+            <button type="button" onClick={() => open(0)} className="block size-full overflow-hidden">
+              <Photo src={photos[0]} alt={`${alt} — photo 1`} eager className="transition duration-300 hover:scale-[1.02]" />
+            </button>
+            {/* The tour is the best look at a place, so it gets the middle of the main photo. */}
+            {(videoId || tours.length > 0) && (
+              <button
+                type="button"
+                onClick={() => setView(videoId ? { kind: "video" } : { kind: "tour", index: 0 })}
+                className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2.5"
+              >
+                <span className="grid size-16 place-items-center rounded-full bg-scarlet text-white shadow-[0_10px_30px_rgb(0_0_0/0.35)] ring-4 ring-white/40 transition-transform group-hover:scale-105 sm:size-[4.5rem]">
+                  {videoId ? (
+                    <Icon name="play" className="ml-1 size-7" filled strokeWidth={0} />
+                  ) : (
+                    <Icon name="orbit" className="size-8" strokeWidth={1.9} />
+                  )}
+                </span>
+                <span className="whitespace-nowrap rounded-full bg-black/60 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">
+                  {videoId ? "Watch the video tour" : "Take the 360° tour"}
+                </span>
+              </button>
+            )}
+          </div>
           {side.length > 0 && (
             <div className={`hidden gap-2 sm:grid ${side.length > 1 ? "grid-cols-2" : ""} ${side.length > 2 ? "grid-rows-2" : ""}`}>
               {side.map((src, i) => (
@@ -97,7 +138,7 @@ export default function Gallery({
             <button
               type="button"
               onClick={() => setView({ kind: "tour", index: 0 })}
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+              className="inline-flex items-center gap-2 rounded-lg bg-scarlet px-3.5 py-2 text-sm font-semibold text-white shadow-md hover:bg-scarlet-dark"
             >
               <Icon name="orbit" className="size-4" /> 360° tour
             </button>
@@ -106,7 +147,7 @@ export default function Gallery({
             <button
               type="button"
               onClick={() => setView({ kind: "video" })}
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold shadow-md hover:bg-wash"
+              className="inline-flex items-center gap-2 rounded-lg bg-scarlet px-3.5 py-2 text-sm font-semibold text-white shadow-md hover:bg-scarlet-dark"
             >
               <Icon name="play" className="size-4" filled /> Video tour
             </button>
@@ -158,7 +199,7 @@ export default function Gallery({
             </div>
             <button
               type="button"
-              onClick={() => setView(null)}
+              onClick={close}
               aria-label="Close"
               className="grid size-10 place-items-center rounded-full hover:bg-white/10"
             >

@@ -86,6 +86,9 @@ export default async function RentalPage({ params }: Props) {
   // The few things worth knowing before scrolling — at most four.
   const highlights = (
     [
+      // Tours lead: they're the highlight you can act on.
+      r.videoId && { icon: "play", text: "Video tour", href: "#video" },
+      r.tours.length > 0 && { icon: "orbit", text: "360° tour", href: "#tour" },
       r.furnished && { icon: "sofa", text: "Furnished" },
       a?.cooling && /central/i.test(a.cooling) && { icon: "snow", text: "Central air" },
       a?.hasDriveway && {
@@ -94,9 +97,7 @@ export default async function RentalPage({ params }: Props) {
       },
       a?.laundry && { icon: "washer", text: "Laundry" },
       r.pets && (r.pets.cats || r.pets.dogs !== "none") && { icon: "paw", text: petsLabel(r.pets) },
-      r.videoId && { icon: "play", text: "Video tour" },
-      r.tours.length > 0 && { icon: "orbit", text: "360° tour" },
-    ].filter(Boolean) as { icon: IconName; text: string }[]
+    ].filter(Boolean) as { icon: IconName; text: string; href?: string }[]
   ).slice(0, 4);
 
   // Units not in units.tsv yet only have what tvdhousing.com publishes.
@@ -172,15 +173,28 @@ export default async function RentalPage({ params }: Props) {
 
             {highlights.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-2">
-                {highlights.map((h) => (
-                  <li
-                    key={h.text}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-body"
-                  >
-                    <Icon name={h.icon} className="size-4 text-ink" />
-                    {h.text}
-                  </li>
-                ))}
+                {highlights.map((h) =>
+                  h.href ? (
+                    // Tours are the one highlight you can act on: it opens the tour in the gallery.
+                    <li key={h.text}>
+                      <a
+                        href={h.href}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-scarlet px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-scarlet-dark"
+                      >
+                        <Icon name={h.icon} className="size-4" filled={h.icon === "play"} strokeWidth={h.icon === "play" ? 0 : 2} />
+                        {h.text}
+                      </a>
+                    </li>
+                  ) : (
+                    <li
+                      key={h.text}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-body"
+                    >
+                      <Icon name={h.icon} className="size-4 text-ink" />
+                      {h.text}
+                    </li>
+                  ),
+                )}
               </ul>
             )}
 
