@@ -93,16 +93,17 @@ export default function Gallery({
             side.length ? "sm:grid-cols-[3fr_2fr]" : ""
           }`}
         >
-          <div className="relative overflow-hidden bg-wash">
+          <div className="group/main relative overflow-hidden bg-wash">
             <button type="button" onClick={() => open(0)} className="block size-full overflow-hidden">
               <Photo src={photos[0]} alt={`${alt} — photo 1`} eager className="transition duration-300 hover:scale-[1.02]" />
             </button>
-            {/* The tour is the best look at a place, so it gets the middle of the main photo. */}
+            {/* The tour gets the middle of the main photo, but only on hover (or keyboard focus), so the
+                photo itself stays clear. Hidden, it can't be clicked: a click there still opens the photos. */}
             {(videoId || tours.length > 0) && (
               <button
                 type="button"
                 onClick={() => setView(videoId ? { kind: "video" } : { kind: "tour", index: 0 })}
-                className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2.5"
+                className="group pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2.5 opacity-0 transition-opacity duration-200 group-hover/main:pointer-events-auto group-hover/main:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
               >
                 <span className="grid size-16 place-items-center rounded-full bg-scarlet text-white shadow-[0_10px_30px_rgb(0_0_0/0.35)] ring-4 ring-white/40 transition-transform group-hover:scale-105 sm:size-[4.5rem]">
                   {videoId ? (
