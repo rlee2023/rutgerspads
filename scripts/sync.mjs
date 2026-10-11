@@ -41,7 +41,7 @@ const updated = lines.map((line) => {
 if (pinned.length) writeFileSync(file("data/units.tsv"), [header, ...updated].join("\n") + "\n");
 
 console.log(
-  `${rentals.length} units from data/units.tsv · ${report.posted} with a tvdhousing.com listing · ${report.direct.length} listed directly · ${report.comingSoon.length} coming soon`,
+  `${rentals.length} units · ${report.posted} from data/units.tsv with a tvdhousing.com listing · ${report.added.length} new June 1 listings · ${report.direct.length} listed directly · ${report.comingSoon.length} coming soon`,
 );
 const section = (title, items) => items.length && console.log(`\n${title} (${items.length})\n${items.map((i) => `  • ${i}`).join("\n")}`);
 section("Added since last sync", added.map(name));
@@ -51,7 +51,8 @@ section("Listed directly from data/direct.json", report.direct);
 section("Never listed yet (shown without photos, as coming soon)", report.comingSoon);
 section("Taken down on tvdhousing.com (removed from RUEasy)", report.takenDown);
 section("New listing ids recorded in data/units.tsv", pinned);
-section("On tvdhousing.com but not in data/units.tsv (left off RUEasy)", report.notOnList);
+section("New June 1 listings not in data/units.tsv (added, without heat/laundry/parking)", report.added);
+section("Other tvdhousing.com listings not in data/units.tsv (left off RUEasy)", report.notOnList);
 section("tvdhousing.com overrode your table", report.overridden);
 section("Legal occupancy not stated (priced per bedroom)", report.occupancyMissing);
 section("Guessed matches — pin with appfolio_id", report.ambiguous);

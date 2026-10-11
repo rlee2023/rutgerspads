@@ -1,6 +1,9 @@
 // Syncs RUEasy's listings from tvdhousing.com.
 //
-// data/units.tsv is the list: RUEasy shows exactly those units and nothing else. Each unit
+// data/units.tsv is the list: RUEasy shows those units, plus any New Brunswick listing on
+// tvdhousing.com with a June 1 move-in (a new listing for next year) that isn't in the table yet.
+// Those come in with only what the site publishes — no heat, cooling, laundry, parking or
+// utilities until the unit gets a row in the table, which then takes over. Each unit
 // posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
 // availability, legal occupancy, pets, photos, video tour, description and deposit —
 // and the site wins where it disagrees with the table. A unit that has never been listed
@@ -40,7 +43,9 @@ export interface SyncReport {
   direct: string[];
   /** Units that were listed before but are no longer on tvdhousing.com — removed from RUEasy. */
   takenDown: string[];
-  /** New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
+  /** New Brunswick listings with a June 1 move-in that aren't in units.tsv — added to RUEasy. */
+  added: string[];
+  /** Other New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
   notOnList: string[];
   /** Places tvdhousing.com overrode a different value in units.tsv. */
   overridden: string[];
@@ -73,6 +78,8 @@ interface Card {
   beds: number;
   baths: number;
   available: string | null;
+  /** AppFolio posted it without a street, so it was read from the listing copy (and its map pin is wrong). */
+  streetFromCopy?: boolean;
 }
 
 interface Detail {
@@ -110,6 +117,13 @@ const normStreet = (s: string) =>
 
 const tidyStreet = (s: string) =>
   s.trim().replace(/\s+/g, " ").replace(/\bStreet\b/i, "St").replace(/\bAvenue\b/i, "Ave");
+
+// A street address in listing copy, e.g. "56 Easton Ave Apt 1 features…" → "56 Easton Ave".
+const STREET_IN_TEXT =
+  /\b\d+[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:(?:[A-Z][a-z]+|\d+(?:st|nd|rd|th))\.?\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Pl|Place|Dr|Drive|Ct|Court|Ln|Lane|Blvd|Ter|Terrace)\b/;
+
+/** Listings posted for a June 1 move-in are next year's new listings. */
+const isNewListing = (c: Card) => /-06-01$/.test(c.available ?? "");
 
 const unitToken = (s: string | null | undefined) => s?.match(/(?:apt|unit|#)\s*([a-z0-9]+)/i)?.[1]?.toLowerCase() ?? null;
 
@@ -351,6 +365,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     comingSoon: [],
     direct: [],
     takenDown: [],
+    added: [],
     notOnList: [],
     overridden: [],
     occupancyMissing: [],
@@ -362,19 +377,37 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const locations = loadLocations();
   const { moveIn } = loadSettings();
   const [cards, markers] = await Promise.all([loadCards(), loadMarkers().catch(() => [])]);
+
+  // AppFolio sometimes drops the street ("New Brunswick - Apt 1"); the listing copy names it.
+  // Fill it in before matching, so the card can find its row.
+  const prefetched = new Map<string, Detail | null>();
+  await pool(
+    cards.filter((c) => !/^\d/.test(c.street)),
+    4,
+    async (c) => {
+      const detail = await loadDetail(c.lid).catch(() => null);
+      prefetched.set(c.lid, detail);
+      const street = detail?.description?.match(STREET_IN_TEXT)?.[0] ?? previous.find((p) => p.appfolioId === c.lid)?.address;
+      if (street) Object.assign(c, { street: tidyStreet(street), streetFromCopy: true });
+    },
+  );
   const { matched } = matchRows(cards, rows, report.ambiguous);
 
   const cardFor = new Map<Row, Card>();
+  const fresh: Card[] = [];
+  const cardLabel = (c: Card) => `${c.street}${c.unit ? `, ${c.unit}` : ""} — $${c.rent.toLocaleString("en-US")}`;
   for (const card of cards) {
     const row = matched.get(card.lid);
     if (row) cardFor.set(row, card);
-    else report.notOnList.push(`${card.street}${card.unit ? `, ${card.unit}` : ""} — $${card.rent.toLocaleString("en-US")}`);
+    else if (isNewListing(card)) fresh.push(card);
+    else report.notOnList.push(cardLabel(card));
   }
   report.posted = cardFor.size;
 
-  // Only fetch detail pages for units on the list.
-  const listed = [...cardFor.values()];
-  const loaded = await pool(listed, 4, (c) =>
+  // Only fetch detail pages for units on the list and the new listings joining it.
+  const listed = [...cardFor.values(), ...fresh];
+  const loaded = await pool(listed, 4, async (c) =>
+    prefetched.get(c.lid) ??
     loadDetail(c.lid).catch((err: Error) => {
       report.detailFailures.push(`${c.street}${c.unit ? `, ${c.unit}` : ""}: ${err.message}`);
       return null;
@@ -382,12 +415,39 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   );
   const details = new Map(listed.map((c, i) => [c.lid, loaded[i]]));
 
+  // New listings join as rows of their own, with blank amenities (shown as unknown, not "No").
+  const autoRows = new Set<Row>();
+  for (const card of fresh) {
+    if (!/^\d/.test(card.street)) {
+      report.notOnList.push(`${cardLabel(card)} (no street address on the listing)`);
+      continue;
+    }
+    const address = card.street;
+    const token = unitToken(card.unit);
+    const twin = rows.find((r) => normStreet(r.address) === normStreet(address) && unitToken(r.type) === token);
+    if (twin) {
+      report.ambiguous.push(`${address}${card.unit ? `, ${card.unit}` : ""}: new listing looks like ${rowLabel(twin)} but doesn't match it — pin it with appfolio_id ${card.lid}`);
+      continue;
+    }
+    const row: Row = {
+      address,
+      type: card.unit ?? "House",
+      beds: String(card.beds),
+      baths: String(card.baths),
+      rent: String(card.rent),
+      appfolio_id: card.lid,
+    };
+    autoRows.add(row);
+    cardFor.set(row, card);
+    report.added.push(`${address}${card.unit ? `, ${card.unit}` : ""} — $${card.rent.toLocaleString("en-US")}`);
+  }
+
   const prevById = new Map(previous.map((p) => [p.id, p]));
   const phone = contact.phone.replace(/^\((\d{3})\) /, "$1-");
   const ids = new Set<string>();
 
   const rentals: Rental[] = [];
-  for (const row of rows) {
+  for (const row of [...rows, ...autoRows]) {
     const card = cardFor.get(row);
     const detail = card ? (details.get(card.lid) ?? null) : null;
     const isHouse = /^house$/i.test(row.type);
@@ -425,16 +485,17 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       diff("beds", card.beds, Number(row.beds));
       diff("baths", card.baths, Number(row.baths));
       if (siteLegal != null && tableLegal != null) diff("legal occupancy", siteLegal, tableLegal);
-      const tablePets = petsFromTable(row.pets);
+      const tablePets = petsFromTable(row.pets ?? "");
       if (detail?.pets && tablePets && petsText(detail.pets) !== petsText(tablePets))
         report.overridden.push(`${label} — pets: site ${petsText(detail.pets)}, table "${row.pets}"`);
     }
 
-    // Unlisted units borrow their building's location from any listing at the same address.
+    // Unlisted units borrow their building's location from any listing at the same address, and
+    // so do listings AppFolio posted without a street (their pin is just "New Brunswick").
     const street = normStreet(row.address);
     const marker =
-      (card && markers.find((m) => m.lid === card.lid)) ??
-      markers.find((m) => m.lid === cards.find((c) => normStreet(c.street) === street)?.lid) ??
+      (card && !card.streetFromCopy && markers.find((m) => m.lid === card.lid)) ||
+      markers.find((m) => m.lid === cards.find((c) => !c.streetFromCopy && normStreet(c.street) === street)?.lid) ||
       markers.find((m) => m.street === street);
 
     const synced = detail?.description ?? stale?.description ?? null;
@@ -457,8 +518,8 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       occupancyListed: siteLegal != null || tableLegal != null,
       rent,
       perPerson: Math.round(rent / legalOccupancy),
-      amenities: amenitiesFrom(row),
-      pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets),
+      amenities: autoRows.has(row) ? null : amenitiesFrom(row),
+      pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets ?? ""),
       available: direct?.available ?? moveIn ?? card?.available ?? null,
       lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,
       lng: marker?.lng ?? locations[row.address]?.[1] ?? prev?.lng ?? null,
