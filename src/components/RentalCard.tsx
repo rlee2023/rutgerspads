@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import Icon from "./Icon";
 import SaveButton from "./SaveButton";
 import LuxuryBadge from "./LuxuryBadge";
+import TourBadge from "./TourBadge";
 import { NoPhoto, Photo } from "./Photo";
 import {
   availableLabel,
@@ -28,10 +29,13 @@ export default function RentalCard({
   basis = "shared",
   usualAvailable = null,
   active = false,
+  lead = "rent",
   onHover,
 }: {
   rental: Rental;
   basis?: SplitBasis;
+  /** "perPerson" leads with rent per person, for rows sorted by it. */
+  lead?: "rent" | "perPerson";
   /** The move-in date most units share — cards only call out dates that differ. */
   usualAvailable?: string | null;
   active?: boolean;
@@ -43,12 +47,6 @@ export default function RentalCard({
   const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
   const href = `/rental/${r.id}`;
   const bus = walkableBusStop(r);
-  // A video (or 360°) tour gets its own badge; it links straight into the tour on the listing page.
-  const tour = r.videoId
-    ? { label: "Video tour", hash: "video", icon: "play" as const }
-    : r.tours.length
-      ? { label: "360° tour", hash: "tour", icon: "orbit" as const }
-      : null;
   const availability = !isListed(r)
     ? "Listing coming soon"
     : r.available && r.available !== usualAvailable
@@ -133,43 +131,36 @@ export default function RentalCard({
         <div className="absolute right-2.5 top-2.5">
           <SaveButton id={r.id} />
         </div>
-        {tour && (
-          <Link
-            href={`${href}#${tour.hash}`}
-            aria-label={`${tour.label} of ${fullAddress(r)}`}
-            className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-black/65 py-1 pl-1 pr-2.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/85"
-          >
-            <span className="grid size-5 place-items-center rounded-full bg-scarlet">
-              <Icon
-                name={tour.icon}
-                className={tour.icon === "play" ? "ml-px size-2.5" : "size-3"}
-                filled={tour.icon === "play"}
-                strokeWidth={tour.icon === "play" ? 0 : 2.25}
-              />
-            </span>
-            {tour.label}
-          </Link>
-        )}
+        <TourBadge rental={r} className="bottom-2 left-2" />
       </div>
 
       <div className="space-y-1 p-3.5">
+        {lead === "perPerson" && (
+          <p className="flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-semibold tracking-[-0.02em]">{usd(perPerson(r, basis))}</span>
+            <span className="text-sm text-muted">/person</span>
+          </p>
+        )}
         <h3 className="truncate text-[15px] font-semibold leading-snug">
           <Link href={href} className="after:absolute after:inset-0 hover:underline">
             {fullAddress(r)}
           </Link>
         </h3>
-        <p className="flex items-baseline gap-2">
-          <span className="text-xl font-bold tracking-tight">{usd(r.rent)}</span>
-          <span className="text-sm font-semibold text-scarlet">{usd(perPerson(r, basis))}/person</span>
-        </p>
+        {lead === "rent" && (
+          <p className="flex items-baseline gap-2">
+            <span className="text-xl font-bold tracking-tight">{usd(r.rent)}</span>
+            <span className="text-sm font-semibold text-scarlet">{usd(perPerson(r, basis))}/person</span>
+          </p>
+        )}
         <p className="text-sm text-body">
           {bedsLabel(r.beds)} · {bathsLabel(r.baths)}
           {basis === "singles"
             ? ` · ${plural(singlesHeadcount(r), "single")}`
             : r.occupancyListed && ` · Fits ${r.legalOccupancy}`}
         </p>
-        {(bus || availability) && (
+        {(bus || availability || lead === "perPerson") && (
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
+            {lead === "perPerson" && <span>{usd(r.rent)}/mo total</span>}
             {bus && (
               <span className="inline-flex min-w-0 items-center gap-1.5" title={`${bus.minutes} min walk to the ${bus.stop.name} bus stop`}>
                 <Icon name="bus" className="size-3.5 shrink-0 text-ink" />

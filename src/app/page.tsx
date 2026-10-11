@@ -1,15 +1,17 @@
-import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
-import RentalCard from "@/components/RentalCard";
 import HeroFilm from "@/components/home/HeroFilm";
 import HeroFinder from "@/components/home/HeroFinder";
 import NewBrunswick from "@/components/home/NewBrunswick";
 import QuickSearches from "@/components/home/QuickSearches";
+import ValueCarousel from "@/components/home/ValueCarousel";
+import BusBoard from "@/components/home/BusBoard";
+import WholeHouses from "@/components/home/WholeHouses";
 import Reviews from "@/components/home/Reviews";
 import Stars from "@/components/Stars";
 import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/filters";
-import { LANDLORD, usd, usualAvailable, type Rental } from "@/lib/rentals";
+import { LANDLORD, usualAvailable, type Rental } from "@/lib/rentals";
 import { forCards, getRentals } from "@/lib/data";
+import { busBoard } from "@/lib/busBoard";
 import { REVIEW_AVERAGE, REVIEW_COUNT } from "@/lib/reviews";
 
 // Re-render from the synced listings every 5 minutes.
@@ -29,27 +31,8 @@ const pick = (rentals: Rental[], patch: Partial<Filters>, n = 4) =>
     { ...DEFAULT_FILTERS, ...patch },
   ).slice(0, n);
 
-function Row({ title, href, items, usual }: { title: string; href: string; items: Rental[]; usual: string | null }) {
-  return (
-    <section className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
-        <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:text-scarlet">
-          See all <Icon name="chevronRight" className="size-4" />
-        </Link>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((r) => (
-          <RentalCard key={r.id} rental={r} usualAvailable={usual} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default async function Home() {
   const { rentals } = await getRentals();
-  const minPP = Math.min(...rentals.map((r) => r.perPerson));
   const moveIn = rentals
     .map((r) => r.available)
     .filter((d): d is string => !!d && d !== "now")
@@ -58,6 +41,8 @@ export default async function Home() {
     ? new Date(`${moveIn}T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" })
     : null;
   const usual = usualAvailable(rentals);
+  // Listings without their long descriptions, for anything rendered on the client.
+  const cards = forCards(rentals);
 
   return (
     <div>
@@ -79,7 +64,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
-            <HeroFinder rentals={forCards(rentals)} />
+            <HeroFinder rentals={cards} />
             {REVIEW_COUNT > 0 && (
               <a
                 href="#reviews"
@@ -99,18 +84,21 @@ export default async function Home() {
 
       <QuickSearches rentals={rentals} />
 
-      <div className="mx-auto max-w-[1200px] space-y-14 px-4 py-12 sm:px-6">
-        <Row
-          title={`Best value per person, from ${usd(minPP)}`}
-          href="/rentals?sort=pp_asc"
-          items={pick(rentals, { sort: "pp_asc" })}
-          usual={usual}
-        />
+      <div className="mx-auto max-w-[1200px] space-y-14 px-4 pt-12 sm:px-6">
+        <ValueCarousel rentals={pick(cards, { sort: "pp_asc" }, 10)} total={rentals.length} usual={usual} />
         <Reviews />
-        <Row title="Closest to a bus stop" href="/rentals?sort=walk_asc" items={pick(rentals, { sort: "walk_asc" })} usual={usual} />
+        <BusBoard stops={busBoard(rentals)} />
         <NewBrunswick />
-        <Row title="Whole houses" href="/rentals?house=1" items={pick(rentals, { house: true, sort: "beds_desc" })} usual={usual} />
+      </div>
 
+      {/* A gray band gives the big-group section its own room. */}
+      <section className="mt-14 bg-wash py-14">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <WholeHouses rentals={cards} />
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
         <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-wash px-6 py-8 sm:flex-row sm:items-center sm:px-10">
           <div>
             <h2 className="text-xl font-bold tracking-tight">Want to see a place in person?</h2>
