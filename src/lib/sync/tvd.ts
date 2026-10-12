@@ -3,7 +3,8 @@
 // data/units.tsv is the list: RUEasy shows those units, plus any New Brunswick listing on
 // tvdhousing.com with a June 1 move-in (a new listing for next year) that isn't in the table yet.
 // Those come in with only what the site publishes — no heat, cooling, laundry, parking or
-// utilities until the unit gets a row in the table, which then takes over. Each unit
+// utilities until the unit gets a row in the table, which then takes over. (A row can leave all
+// of those columns blank — e.g. just to mark it luxury — and they still show as unknown.) Each unit
 // posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
 // availability, legal occupancy, pets, photos, video tour, description and deposit —
 // and the site wins where it disagrees with the table. A unit that has never been listed
@@ -309,7 +310,11 @@ function directFor(direct: Record<string, DirectListing>, row: Row): Omit<Direct
 const rowLabel = (r: Row) => (/^house$/i.test(r.type) ? r.address : `${r.address} ${r.type}`);
 const yesNo = (s: string) => (/^yes$/i.test(s) ? true : /^no$/i.test(s) ? false : null);
 
-function amenitiesFrom(row: Row): Amenities {
+const AMENITY_COLUMNS = ["heat", "cooling", "laundry", "driveway", "street_parking", "utilities_included"];
+
+/** A row with every amenity column blank has no amenity details (unknown, not "none"). */
+function amenitiesFrom(row: Row): Amenities | null {
+  if (AMENITY_COLUMNS.every((c) => !row[c])) return null;
   const spots = row.driveway.match(/(\d+)\s*car/i)?.[1];
   const hasDriveway = Boolean(row.driveway) && !/^no/i.test(row.driveway);
   return {
@@ -518,7 +523,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
       occupancyListed: siteLegal != null || tableLegal != null,
       rent,
       perPerson: Math.round(rent / legalOccupancy),
-      amenities: autoRows.has(row) ? null : amenitiesFrom(row),
+      amenities: amenitiesFrom(row),
       pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets ?? ""),
       available: direct?.available ?? moveIn ?? card?.available ?? null,
       lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,

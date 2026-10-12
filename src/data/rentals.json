@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-10-11T01:24:32.335Z",
+  "syncedAt": "2026-10-11T21:36:13.345Z",
   "rentals": [
     {
       "id": "11-guilden-st-apt-1",
@@ -2172,7 +2172,7 @@
       "address": "74 Sicard St",
       "unit": "Apt 1",
       "propertyType": "apartment",
-      "luxury": false,
+      "luxury": true,
       "town": "New Brunswick",
       "state": "NJ",
       "zip": "08901",
