@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
+import MoneyInput from "./MoneyInput";
 import {
   AMENITY_FILTERS,
   BATH_OPTIONS,
@@ -10,7 +11,6 @@ import {
   GROUP_OPTIONS,
   activeFilterCount,
   type Filters,
-  type PriceMode,
 } from "@/lib/filters";
 import { usd } from "@/lib/rentals";
 
@@ -73,12 +73,15 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
 export default function FilterBar({
   filters: f,
   onChange,
-  steps,
+  range,
+  suggestions,
 }: {
   filters: Filters;
   onChange: (next: Filters) => void;
-  /** Price options per mode, reaching the priciest listing. */
-  steps: Record<PriceMode, number[]>;
+  /** Cheapest and priciest listing in the current price mode. */
+  range: [number, number] | null;
+  /** Amounts listed under the price inputs. */
+  suggestions: number[];
 }) {
   const [open, setOpen] = useState<Panel | null>(null);
   const [panelLeft, setPanelLeft] = useState(0);
@@ -91,7 +94,8 @@ export default function FilterBar({
     const onDown = (e: MouseEvent) => {
       if (!barRef.current?.contains(e.target as Node)) setOpen(null);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    // An Escape that closed a price suggestion list (defaultPrevented) leaves the panel open.
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setOpen(null);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -156,7 +160,8 @@ export default function FilterBar({
                   <button
                     key={m}
                     type="button"
-                    onClick={() => set({ mode: m, min: null, max: null })}
+                    // Typed amounts stay: switching after typing usually means "I meant total".
+                    onClick={() => set({ mode: m })}
                     className={`rounded-md py-1.5 ${f.mode === m ? "bg-white shadow-sm" : "text-muted"}`}
                   >
                     {m === "pp" ? "Per person" : "Total rent"}
@@ -165,20 +170,19 @@ export default function FilterBar({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {(["min", "max"] as const).map((k) => (
-                  <label key={k} className="space-y-1 text-xs font-semibold text-muted">
+                  <label key={k} className="block cursor-text space-y-1 text-xs font-semibold text-muted">
                     {k === "min" ? "Minimum" : "Maximum"}
-                    <select
-                      value={f[k] ?? ""}
-                      onChange={(e) => set({ [k]: e.target.value ? Number(e.target.value) : null })}
-                      className="h-10 w-full rounded-lg border border-line bg-white px-2 text-sm font-medium text-ink"
-                    >
-                      <option value="">No {k}</option>
-                      {steps[f.mode].map((v) => (
-                        <option key={v} value={v}>
-                          {usd(v)}
-                        </option>
-                      ))}
-                    </select>
+                    <MoneyInput
+                      value={f[k]}
+                      onChange={(v) => set({ [k]: v })}
+                      placeholder={`No ${k}`}
+                      anyLabel={`No ${k}`}
+                      // A minimum below the maximum, and a maximum above the minimum.
+                      suggestions={suggestions.filter((v) => (k === "min" ? !f.max || v < f.max : !f.min || v > f.min))}
+                      suffix={f.mode === "pp" ? "/person" : "/mo"}
+                      autoFocus={k === "max"}
+                      className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-medium leading-10 text-ink focus-within:border-ink"
+                    />
                   </label>
                 ))}
               </div>
@@ -188,6 +192,7 @@ export default function FilterBar({
                   : f.singles
                     ? "Singles only: rent split one person per bedroom."
                     : "Per person = monthly rent split across the legal occupancy."}
+                {range && ` Listings run ${usd(range[0])} to ${usd(range[1])}${f.mode === "pp" ? " per person" : ""}.`}
               </p>
             </div>
           )}

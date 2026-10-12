@@ -55,18 +55,21 @@ export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "beds_desc", label: "Most bedrooms" },
 ];
 
-const STEP = { pp: { from: 500, by: 100 }, total: { from: 1500, by: 500 } } as const;
+/** The cheapest and priciest listing, as a guide next to the price inputs. */
+export function priceRange(rentals: Rental[], mode: PriceMode, basis: SplitBasis): [number, number] | null {
+  if (!rentals.length) return null;
+  const prices = rentals.map((r) => (mode === "pp" ? perPerson(r, basis) : r.rent));
+  return [Math.min(...prices), Math.max(...prices)];
+}
 
-/**
- * Price options for the filters, up to the priciest listing so every unit is reachable.
- * Per-person covers both ways of splitting rent (shared and singles).
- */
-export function priceSteps(rentals: Rental[], mode: PriceMode) {
-  const { from, by } = STEP[mode];
-  const prices =
-    mode === "pp" ? rentals.flatMap((r) => [perPerson(r, "shared"), perPerson(r, "singles")]) : rentals.map((r) => r.rent);
-  const top = Math.ceil(Math.max(from, ...prices) / by) * by;
-  return Array.from({ length: (top - from) / by + 1 }, (_, i) => from + i * by);
+/** Round amounts to suggest under the price inputs, spanning the listings: $100 steps per person, $500 total. */
+export function priceSuggestions(rentals: Rental[], mode: PriceMode, basis: SplitBasis): number[] {
+  const range = priceRange(rentals, mode, basis);
+  if (!range) return [];
+  const by = mode === "pp" ? 100 : 500;
+  const from = Math.floor(range[0] / by) * by;
+  const to = Math.ceil(range[1] / by) * by;
+  return Array.from({ length: (to - from) / by + 1 }, (_, i) => from + i * by);
 }
 
 /** 0 = studio, 5 = 5+. */

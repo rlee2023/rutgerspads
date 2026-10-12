@@ -1,97 +1,207 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { DEFAULT_FILTERS, applyFilters, priceSteps, serializeFilters } from "@/lib/filters";
-import { plural, usd, type Rental } from "@/lib/rentals";
+import MoneyInput from "@/components/search/MoneyInput";
+import { DEFAULT_FILTERS, applyFilters, priceSuggestions, serializeFilters, type PriceMode } from "@/lib/filters";
+import { people, plural, type Rental } from "@/lib/rentals";
 
+/** 8 means 8 or more. */
 const GROUPS = [1, 2, 3, 4, 5, 6, 7, 8];
 
-/** One labeled segment of the search bar, wrapping a native select. */
-function Segment({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="relative flex min-w-0 flex-1 cursor-pointer flex-col justify-center px-4 py-2.5 transition-colors hover:bg-wash focus-within:bg-wash sm:px-5">
-      <span className="text-xs font-semibold text-muted">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full cursor-pointer appearance-none bg-transparent pr-6 text-[15px] font-semibold text-ink outline-none"
-      >
-        {children}
-      </select>
-      <Icon
-        name="chevronDown"
-        className="pointer-events-none absolute bottom-3.5 right-4 size-4 text-muted sm:right-5"
-        strokeWidth={2}
-      />
-    </label>
-  );
+function whoLabel(group: number | null, singles: boolean) {
+  const size = group ? (group === 8 ? "8+ people" : people(group)) : null;
+  if (size && singles) return `${size}, own rooms`;
+  return size ?? (singles ? "Own rooms" : null);
 }
 
-/** The home search: who's moving in, rooms, budget — the button counts what fits. */
+/**
+ * The home search, one bar like Airbnb's: who's moving in, a budget, search. "Who" opens a card
+ * with the group size and the own-bedrooms choice; "Budget" is typed, with suggestions like
+ * StreetEasy's. Each shows how many places fit as it changes.
+ */
 export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
-  const [group, setGroup] = useState(4);
+  const [group, setGroup] = useState<number | null>(null);
   const [singles, setSingles] = useState(false);
-  const [max, setMax] = useState(0);
+  const [mode, setMode] = useState<PriceMode>("pp");
+  const [max, setMax] = useState<number | null>(null);
+  const [whoOpen, setWhoOpen] = useState(false);
+  const [budgetFocused, setBudgetFocused] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const whoRef = useRef<HTMLDivElement>(null);
+  const whoButton = useRef<HTMLButtonElement>(null);
+  const budgetId = useId();
+  const whoPanelId = useId();
 
-  const filters = useMemo(
-    () => ({ ...DEFAULT_FILTERS, group: group > 1 ? group : null, singles, max: max || null }),
-    [group, singles, max],
-  );
+  const filters = useMemo(() => ({ ...DEFAULT_FILTERS, group, singles, mode, max }), [group, singles, mode, max]);
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
   const qs = serializeFilters(filters);
-  const budgets = useMemo(() => priceSteps(rentals, "pp"), [rentals]);
+  const suggestions = useMemo(() => priceSuggestions(rentals, mode, singles ? "singles" : "shared"), [rentals, mode, singles]);
+
+  // The bar sits low in the hero on laptops, so bring an opened card fully into view.
+  const reveal = () =>
+    requestAnimationFrame(() => {
+      const card = root.current?.querySelector("[role=dialog], [role=listbox]");
+      (card?.getAttribute("role") === "listbox" ? card.parentElement : card)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+
+  useEffect(() => {
+    if (!whoOpen) return;
+    reveal();
+    const onDown = (e: MouseEvent) => !whoRef.current?.contains(e.target as Node) && setWhoOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setWhoOpen(false);
+      whoButton.current?.focus();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [whoOpen]);
+
+  const who = whoLabel(group, singles);
+  const count = (
+    <p aria-live="polite" className="text-[13px] text-muted">
+      {results.length ? (
+        <>
+          <b className="font-semibold text-ink">{plural(results.length, "place")}</b> fit
+        </>
+      ) : (
+        "Nothing fits yet. Try sharing rooms or a higher budget."
+      )}
+    </p>
+  );
+  const segment = "flex min-w-0 flex-1 flex-col justify-center rounded-full px-4 py-2 text-left transition-colors sm:px-6";
 
   return (
-    <div className="mt-8 w-full max-w-2xl text-left">
-      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgb(22_24_29/0.08)] ring-1 ring-line">
-        <div className="flex flex-col divide-y divide-line sm:flex-row sm:divide-x sm:divide-y-0">
-          <Segment label="Who's moving in" value={String(group)} onChange={(v) => setGroup(Number(v))}>
-            {GROUPS.map((g) => (
-              <option key={g} value={g}>
-                {g === 1 ? "Just me" : `${g} people`}
-              </option>
-            ))}
-          </Segment>
-          <Segment label="Rooms" value={singles ? "singles" : "shared"} onChange={(v) => setSingles(v === "singles")}>
-            <option value="shared">Sharing is fine</option>
-            <option value="singles">A single each</option>
-          </Segment>
-          <Segment label="Budget per person" value={String(max)} onChange={(v) => setMax(Number(v))}>
-            <option value="0">Any price</option>
-            {budgets.map((p) => (
-              <option key={p} value={p}>
-                Up to {usd(p)}
-              </option>
-            ))}
-          </Segment>
-        </div>
-        <div className="border-t border-line p-2">
-          <Link
-            href={results.length && qs ? `/rentals?${qs}` : "/rentals"}
-            className="flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-scarlet px-6 font-semibold text-white transition-colors hover:bg-scarlet-dark"
+    // The cards open under the bar, so it's their positioning parent.
+    <div ref={root} className="relative mt-8 w-full max-w-xl">
+      <div role="search" className="flex items-center rounded-full bg-white p-1.5 shadow-[0_8px_28px_rgb(22_24_29/0.09)] ring-1 ring-line">
+        {/* Who: the trigger and its card share a wrapper, so tabbing goes from one into the other. */}
+        <div ref={whoRef} className="contents">
+          <button
+            ref={whoButton}
+            type="button"
+            onClick={() => setWhoOpen((o) => !o)}
+            aria-expanded={whoOpen}
+            aria-controls={whoPanelId}
+            className={`${segment} ${whoOpen ? "bg-wash" : "hover:bg-wash"}`}
           >
-            <Icon name="search" className="size-[18px]" strokeWidth={2} />
-            {results.length ? `See ${plural(results.length, "place")}` : "Browse all rentals"}
-          </Link>
-        </div>
-      </div>
+            <span className="text-xs font-semibold text-ink">Who</span>
+            <span className={`truncate text-sm ${who ? "font-semibold text-ink" : "text-muted"}`}>{who ?? "Add people"}</span>
+          </button>
 
-      {/* Stays mounted so screen readers hear it appear. */}
-      <p className="mt-2 px-1 text-sm text-muted" aria-live="polite">
-        {results.length ? "" : "Nothing fits yet. Try sharing rooms or a higher budget."}
-      </p>
+          {whoOpen && (
+            <div
+              id={whoPanelId}
+              role="dialog"
+              aria-label="Who's moving in"
+              className="absolute inset-x-0 top-full z-30 mt-3 rounded-2xl border border-line bg-white p-5 shadow-[0_12px_32px_rgb(22_24_29/0.16)] sm:right-auto sm:w-[22rem]"
+            >
+              <div className="flex items-baseline justify-between">
+                <p className="text-sm font-semibold">How many people?</p>
+                {group && (
+                  <button type="button" onClick={() => setGroup(null)} className="text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+                    Clear
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {GROUPS.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={group === g}
+                    onClick={() => setGroup(group === g ? null : g)}
+                    className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
+                      group === g ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
+                    }`}
+                  >
+                    {g === 8 ? "8+" : g}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
+                <span>
+                  <span className="block text-sm font-semibold">Own bedrooms</span>
+                  <span className="block text-[13px] text-muted">A single for everyone; rent split by bedroom</span>
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={singles}
+                  aria-label="Own bedrooms"
+                  onClick={() => setSingles(!singles)}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${singles ? "bg-scarlet" : "bg-line"}`}
+                >
+                  <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-[left] ${singles ? "left-[22px]" : "left-0.5"}`} />
+                </button>
+              </div>
+
+              <div className="mt-4 border-t border-line pt-3">{count}</div>
+            </div>
+          )}
+        </div>
+
+        <span aria-hidden className={`h-8 w-px shrink-0 bg-line transition-opacity ${whoOpen || budgetFocused ? "opacity-0" : ""}`} />
+
+        <div
+          onClick={() => document.getElementById(budgetId)?.focus()}
+          className={`${segment} cursor-text ${budgetFocused ? "bg-wash" : "hover:bg-wash"}`}
+        >
+          <label htmlFor={budgetId} className="cursor-text text-xs font-semibold text-ink">
+            Budget
+          </label>
+          <MoneyInput
+            id={budgetId}
+            value={max}
+            onChange={setMax}
+            placeholder="Add budget"
+            anyLabel="Any budget"
+            suggestions={suggestions}
+            suffix={mode === "pp" ? "/person" : "/mo"}
+            onFocusChange={(f) => {
+              setBudgetFocused(f);
+              if (!f) return;
+              setWhoOpen(false);
+              reveal();
+            }}
+            className="text-sm font-semibold text-ink"
+            anchorToParent
+            panelClassName="inset-x-0 top-full mt-3 rounded-2xl sm:left-auto sm:w-80"
+            panelHeader={
+              <div className="grid grid-cols-2 gap-1 border-b border-line bg-white p-2">
+                {(["pp", "total"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={mode === m}
+                    onClick={() => setMode(m)}
+                    className={`rounded-lg py-2 text-sm font-semibold transition-colors ${mode === m ? "bg-ink text-white" : "text-muted hover:bg-wash hover:text-ink"}`}
+                  >
+                    {m === "pp" ? "Per person" : "Total rent"}
+                  </button>
+                ))}
+              </div>
+            }
+            panelFooter={<div className="border-t border-line px-3 py-2.5">{count}</div>}
+          />
+        </div>
+
+        <Link
+          href={results.length && qs ? `/rentals?${qs}` : "/rentals"}
+          aria-label={results.length ? `Search ${plural(results.length, "place")}` : "Browse all rentals"}
+          className="ml-1 flex size-12 shrink-0 items-center justify-center gap-2 rounded-full bg-scarlet font-semibold text-white transition-colors hover:bg-scarlet-dark sm:w-auto sm:px-5"
+        >
+          <Icon name="search" className="size-[18px]" strokeWidth={2.25} />
+          <span className="hidden sm:inline">Search</span>
+        </Link>
+      </div>
     </div>
   );
 }
