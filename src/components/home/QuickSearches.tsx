@@ -1,17 +1,23 @@
 import Link from "next/link";
+import Icon, { type IconName } from "@/components/Icon";
 import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/filters";
 import { usd, type Rental } from "@/lib/rentals";
 
-type Item = { label: string; href: string; from: number | null };
+type Item = { label: string; href: string; from: number | null; icon?: IconName };
 
 const sizeLabel = (b: number) => (b === 0 ? "Studio" : b === 5 ? "5+ bedrooms" : `${b} ${b === 1 ? "bedroom" : "bedrooms"}`);
 
-function Shortcut({ label, href, from }: Item) {
+function Shortcut({ label, href, from, icon }: Item) {
   return (
     <li className="shrink-0 xl:flex-1">
-      <Link href={href} className="group block rounded-xl px-4 py-3 transition-colors hover:bg-wash">
-        <span className="block whitespace-nowrap text-[15px] font-semibold text-ink transition-colors group-hover:text-scarlet">{label}</span>
-        <span className="mt-0.5 block whitespace-nowrap text-[13px] text-muted">From {usd(from!)}/person</span>
+      <Link href={href} className="group flex items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-wash">
+        {icon && (
+          <Icon name={icon} className="size-5 shrink-0 text-muted transition-colors group-hover:text-scarlet" strokeWidth={1.8} />
+        )}
+        <span>
+          <span className="block whitespace-nowrap text-[15px] font-semibold text-ink transition-colors group-hover:text-scarlet">{label}</span>
+          <span className="mt-0.5 block whitespace-nowrap text-[13px] text-muted">From {usd(from!)}/person</span>
+        </span>
       </Link>
     </li>
   );
@@ -30,8 +36,8 @@ export default function QuickSearches({ rentals }: { rentals: Rental[] }) {
     .map((b) => ({ label: sizeLabel(b), href: `/rentals?beds=${b}`, from: from({ beds: [b] }) }))
     .filter((s) => s.from);
   const collections: Item[] = [
-    { label: "Whole houses", href: "/rentals?house=1", from: from({ house: true }) },
-    { label: "Luxury", href: "/rentals?luxury=1", from: from({ luxury: true }) },
+    { label: "Whole houses", href: "/rentals?house=1", from: from({ house: true }), icon: "home" as const },
+    { label: "Luxury", href: "/rentals?luxury=1", from: from({ luxury: true }), icon: "sparkle" as const },
   ].filter((c) => c.from);
 
   return (
