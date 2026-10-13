@@ -9,11 +9,28 @@ import { people, plural, type Rental } from "@/lib/rentals";
 
 /** 8 means 8 or more. */
 const GROUPS = [1, 2, 3, 4, 5, 6, 7, 8];
+const n = (g: number) => (g === 8 ? "8+" : String(g));
 
-function whoLabel(group: number | null, singles: boolean) {
-  const size = group ? (group === 8 ? "8+ people" : people(group)) : null;
-  if (size && singles) return `${size}, own rooms`;
-  return size ?? (singles ? "Own rooms" : null);
+/** A group size, or a range for groups still deciding ("5 or 6"). */
+type Size = { min: number; max: number };
+
+function whoLabel(size: Size | null, singles: boolean) {
+  const label = size
+    ? size.min === size.max
+      ? size.max === 8
+        ? "8+ people"
+        : people(size.max)
+      : `${size.min}–${n(size.max)} people`
+    : null;
+  if (label && singles) return `${label}, own rooms`;
+  return label ?? (singles ? "Own rooms" : null);
+}
+
+/** Tap one number for a size; tap a second to make a range; tap again to start over. */
+function tapSize(size: Size | null, g: number): Size | null {
+  if (!size) return { min: g, max: g };
+  if (size.min === size.max) return g === size.min ? null : { min: Math.min(g, size.min), max: Math.max(g, size.min) };
+  return { min: g, max: g };
 }
 
 /**
@@ -22,7 +39,7 @@ function whoLabel(group: number | null, singles: boolean) {
  * StreetEasy's. Each shows how many places fit as it changes.
  */
 export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
-  const [group, setGroup] = useState<number | null>(null);
+  const [size, setSize] = useState<Size | null>(null);
   const [singles, setSingles] = useState(false);
   const [mode, setMode] = useState<PriceMode>("pp");
   const [max, setMax] = useState<number | null>(null);
@@ -34,6 +51,8 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
   const budgetId = useId();
   const whoPanelId = useId();
 
+  // A range has to fit its larger number, so everyone fits either way.
+  const group = size?.max ?? null;
   const filters = useMemo(() => ({ ...DEFAULT_FILTERS, group, singles, mode, max }), [group, singles, mode, max]);
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
   const qs = serializeFilters(filters);
@@ -63,7 +82,7 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
     };
   }, [whoOpen]);
 
-  const who = whoLabel(group, singles);
+  const who = whoLabel(size, singles);
   const count = (
     <p aria-live="polite" className="text-[13px] text-muted">
       {results.length ? (
@@ -104,27 +123,38 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
             >
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-semibold">How many people?</p>
-                {group && (
-                  <button type="button" onClick={() => setGroup(null)} className="text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+                {size && (
+                  <button type="button" onClick={() => setSize(null)} className="text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
                     Clear
                   </button>
                 )}
               </div>
               <div className="mt-3 grid grid-cols-4 gap-2">
-                {GROUPS.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={group === g}
-                    onClick={() => setGroup(group === g ? null : g)}
-                    className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
-                      group === g ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
-                    }`}
-                  >
-                    {g === 8 ? "8+" : g}
-                  </button>
-                ))}
+                {GROUPS.map((g) => {
+                  const end = size && (g === size.min || g === size.max);
+                  const between = size && g > size.min && g < size.max;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={Boolean(end || between)}
+                      onClick={() => setSize(tapSize(size, g))}
+                      className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
+                        end ? "border-ink bg-ink text-white" : between ? "border-ink bg-wash" : "border-line hover:border-ink"
+                      }`}
+                    >
+                      {n(g)}
+                    </button>
+                  );
+                })}
               </div>
+              <p className="mt-2.5 text-[13px] text-muted">
+                {!size
+                  ? "Not sure yet? Tap two numbers, like 5 and 6."
+                  : size.min === size.max
+                    ? `Places that fit at least ${n(size.max)}. Not sure? Tap a second number.`
+                    : `Places that fit at least ${n(size.max)}, so everyone fits either way.`}
+              </p>
 
               <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
                 <span>

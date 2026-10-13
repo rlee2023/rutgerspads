@@ -248,7 +248,8 @@ export default function FilterBar({
               <p className="text-xs text-muted">
                 {f.singles
                   ? "Singles only: shows places with a bedroom for each of you."
-                  : "Shows places where at least that many people can legally live."}
+                  : "Shows places where at least that many people can legally live."}{" "}
+                Not sure if you&apos;ll be 5 or 6? Pick 6.
               </p>
             </div>
           )}

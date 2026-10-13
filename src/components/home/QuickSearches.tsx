@@ -1,65 +1,53 @@
 import Link from "next/link";
-import Icon, { type IconName } from "@/components/Icon";
 import { applyFilters, DEFAULT_FILTERS, type Filters } from "@/lib/filters";
-import { bedsLabel, usd, type Rental } from "@/lib/rentals";
+import { usd, type Rental } from "@/lib/rentals";
+
+type Item = { label: string; href: string; from: number | null };
+
+const sizeLabel = (b: number) => (b === 0 ? "Studio" : b === 5 ? "5+ bedrooms" : `${b} ${b === 1 ? "bedroom" : "bedrooms"}`);
+
+function Shortcut({ label, href, from }: Item) {
+  return (
+    <li className="shrink-0 xl:flex-1">
+      <Link href={href} className="group block rounded-xl px-4 py-3 transition-colors hover:bg-wash">
+        <span className="block whitespace-nowrap text-[15px] font-semibold text-ink transition-colors group-hover:text-scarlet">{label}</span>
+        <span className="mt-0.5 block whitespace-nowrap text-[13px] text-muted">From {usd(from!)}/person</span>
+      </Link>
+    </li>
+  );
+}
 
 /**
- * One-tap searches in a single row: a segmented bedroom control (each size's cheapest rent per
- * person is in its tooltip), then the searches students ask for first as quiet icon links.
+ * One-tap starting points under the hero: each bedroom size, then whole houses and luxury.
+ * Every shortcut reads the same way — what it is, then the lowest rent per person it leads to.
  */
 export default function QuickSearches({ rentals }: { rentals: Rental[] }) {
-  const matching = (patch: Partial<Filters>) => applyFilters(rentals, { ...DEFAULT_FILTERS, ...patch });
-
-  const sizes = [0, 1, 2, 3, 4, 5]
-    .map((b) => {
-      const list = matching({ beds: [b] });
-      return {
-        label: b === 5 ? "5+ beds" : bedsLabel(b),
-        href: `/rentals?beds=${b}`,
-        from: list.length ? Math.min(...list.map((r) => r.perPerson)) : 0,
-      };
-    })
-    .filter((s) => s.from > 0);
-
-  const popular: { label: string; icon: IconName; href: string; patch: Partial<Filters> }[] = [
-    { label: "Near a bus stop", icon: "bus", href: "/rentals?bus=1&sort=walk_asc", patch: { bus: true } },
-    { label: "Under $800/person", icon: "tag", href: "/rentals?max=800&sort=pp_asc", patch: { max: 800 } },
-    { label: "Whole houses", icon: "home", href: "/rentals?house=1", patch: { house: true } },
-    { label: "Luxury", icon: "sparkle", href: "/rentals?luxury=1", patch: { luxury: true } },
-  ];
-  const shown = popular.filter((p) => matching(p.patch).length > 0);
+  const from = (patch: Partial<Filters>) => {
+    const list = applyFilters(rentals, { ...DEFAULT_FILTERS, ...patch });
+    return list.length ? Math.min(...list.map((r) => r.perPerson)) : null;
+  };
+  const sizes: Item[] = [0, 1, 2, 3, 4, 5]
+    .map((b) => ({ label: sizeLabel(b), href: `/rentals?beds=${b}`, from: from({ beds: [b] }) }))
+    .filter((s) => s.from);
+  const collections: Item[] = [
+    { label: "Whole houses", href: "/rentals?house=1", from: from({ house: true }) },
+    { label: "Luxury", href: "/rentals?luxury=1", from: from({ luxury: true }) },
+  ].filter((c) => c.from);
 
   return (
-    <nav aria-label="Quick searches" className="border-b border-line">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6 xl:flex-row xl:justify-center">
-        {/* Bedrooms as one segmented control: the hovered size lifts onto a white chip. */}
-        <div className="flex max-w-full rounded-full bg-wash p-1">
+    <nav aria-label="Browse rentals" className="border-b border-line">
+      <div className="mx-auto max-w-[1200px] sm:px-6">
+        {/* One row; on smaller screens it scrolls sideways with the next shortcut peeking in. The
+            negative margin lines the text up with the page edge, so only the hover fill reaches past it. */}
+        <ul className="no-scrollbar flex overflow-x-auto py-3 sm:-mx-4">
           {sizes.map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              title={`${s.label}, from ${usd(s.from)} per person`}
-              className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold text-body transition hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgb(22_24_29/0.12)] sm:px-4"
-            >
-              {s.label}
-            </Link>
+            <Shortcut key={s.href} {...s} />
           ))}
-        </div>
-
-        <span aria-hidden className="hidden h-6 w-px bg-line xl:block" />
-
-        <div className="no-scrollbar -mx-4 flex max-w-[calc(100%+2rem)] gap-5 overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:px-0">
-          {shown.map((p) => (
-            <Link
-              key={p.href}
-              href={p.href}
-              className="group inline-flex shrink-0 items-center gap-2 py-2 text-sm font-medium text-body transition-colors hover:text-ink"
-            >
-              <Icon name={p.icon} className="size-[18px] text-muted transition-colors group-hover:text-scarlet" strokeWidth={1.8} />
-              {p.label}
-            </Link>
+          {collections.length > 0 && <li aria-hidden className="mx-2 my-2.5 w-px shrink-0 bg-line" />}
+          {collections.map((c) => (
+            <Shortcut key={c.href} {...c} />
           ))}
-        </div>
+        </ul>
       </div>
     </nav>
   );
