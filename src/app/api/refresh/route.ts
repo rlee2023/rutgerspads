@@ -1,22 +1,22 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { getRentals } from "@/lib/data";
+import { lastSyncedAt } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-const MIN_INTERVAL_MS = 60 * 60 * 1000;
+const MIN_INTERVAL_MS = 15 * 60 * 1000;
 
 /**
- * Vercel Cron calls this every 3 hours (eight daily jobs in vercel.json, since the Hobby plan
- * allows each job to run once a day), so new photos, price changes and takedowns on
- * tvdhousing.com reach RUEasy even when nobody is browsing. Safe to leave public: it only
- * re-syncs when the cached listings are over an hour old, so repeated calls can't hammer
- * tvdhousing.com.
+ * Vercel Cron calls this every hour (24 daily jobs in vercel.json, since the Hobby plan allows
+ * each job to run once a day), so takedowns, new photos and price changes on tvdhousing.com
+ * reach RUEasy even when nobody is browsing. Safe to leave public: it only re-syncs when the
+ * cached listings are over 15 minutes old, so repeated calls can't hammer tvdhousing.com.
  */
 export async function GET(request: Request) {
-  const { syncedAt } = await getRentals();
+  // The cache's own age: getRentals() would quietly re-sync an old copy without refreshing the pages.
+  const syncedAt = await lastSyncedAt();
   if (Date.now() - Date.parse(syncedAt) < MIN_INTERVAL_MS) {
-    return Response.json({ refreshed: false, reason: "synced within the last hour", syncedAt });
+    return Response.json({ refreshed: false, reason: "synced within the last 15 minutes", syncedAt });
   }
   revalidateTag("rentals", { expire: 0 });
   revalidatePath("/", "layout");

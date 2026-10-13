@@ -23,7 +23,7 @@ const name = (r) => (r.unit ? `${r.address}, ${r.unit}` : r.address);
 writeFileSync(file("src/data/rentals.json"), JSON.stringify({ syncedAt, rentals }, null, 2) + "\n");
 
 // Record each unit's current listing id in units.tsv. That's how a later sync tells a unit
-// that was rented and taken down (remove it) from one that hasn't been listed yet (coming soon).
+// that was rented and taken down from one that just hasn't been posted yet, in the report.
 const [header, ...lines] = readFileSync(file("data/units.tsv"), "utf8").trimEnd().split("\n");
 const cols = header.split("\t");
 const at = (name) => cols.indexOf(name);
@@ -41,14 +41,14 @@ const updated = lines.map((line) => {
 if (pinned.length) writeFileSync(file("data/units.tsv"), [header, ...updated].join("\n") + "\n");
 
 console.log(
-  `${rentals.length} units · ${report.posted} from data/units.tsv with a tvdhousing.com listing · ${report.added.length} new June 1 listings · ${report.direct.length} listed directly · ${report.comingSoon.length} coming soon`,
+  `${rentals.length} units · ${report.posted} from data/units.tsv with a tvdhousing.com listing · ${report.added.length} new June 1 listings · ${report.direct.length} listed directly · ${report.notPosted.length} in the table but not posted`,
 );
 const section = (title, items) => items.length && console.log(`\n${title} (${items.length})\n${items.map((i) => `  • ${i}`).join("\n")}`);
 section("Added since last sync", added.map(name));
 section("Removed since last sync", removed.map(name));
 section("Rent changed", repriced.map((r) => `${name(r)}: $${before.get(r.id).rent} → $${r.rent}`));
 section("Listed directly from data/direct.json", report.direct);
-section("Never listed yet (shown without photos, as coming soon)", report.comingSoon);
+section("In data/units.tsv but not on tvdhousing.com (left off RUEasy until posted)", report.notPosted);
 section("Taken down on tvdhousing.com (removed from RUEasy)", report.takenDown);
 section("New listing ids recorded in data/units.tsv", pinned);
 section("New June 1 listings not in data/units.tsv (added, without heat/laundry/parking)", report.added);

@@ -7,15 +7,16 @@
 // of those columns blank — e.g. just to mark it luxury — and they still show as unknown.) Each unit
 // posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
 // availability, legal occupancy, pets, photos, video tour, description and deposit —
-// and the site wins where it disagrees with the table. A unit that has never been listed
-// shows with the table's details and no photos ("coming soon"); a unit whose listing was
-// taken down (rented) disappears. Heat, cooling, laundry, parking and utilities always come
-// from the table. Map coordinates come from the AppFolio portal
+// and the site wins where it disagrees with the table. tvdhousing.com decides availability:
+// a unit shows only while it's posted there, so one that's taken down (rented) disappears, and
+// one that isn't posted yet appears on its own once it is. Heat, cooling, laundry, parking and
+// utilities always come from the table. Map coordinates come from the AppFolio portal
 // that feeds tvdhousing.com.
 //
-// A unit that isn't on tvdhousing.com can still be listed directly: data/direct.json gives it a
-// description, photos, move-in date, location and 360° tours, keyed by the row's address (and
-// unit). If tvdhousing.com later posts it, that listing takes over and only the tours carry on.
+// The one exception is a unit listed directly: data/direct.json gives it a description, photos,
+// move-in date, location and 360° tours, keyed by the row's address (and unit). If tvdhousing.com
+// later posts it, that listing takes over and only the tours carry on — and once that listing
+// is taken down, the unit comes off RUEasy like any other.
 // Buildings with no AppFolio map pin take their position from data/locations.json.
 //
 // data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com;
@@ -38,11 +39,11 @@ const OLD_EMAIL = /lease@tvdhousing\.com/gi;
 export interface SyncReport {
   /** Units from units.tsv that have a listing on tvdhousing.com. */
   posted: number;
-  /** Units from units.tsv that have never been listed — shown without photos, as coming soon. */
-  comingSoon: string[];
+  /** Units from units.tsv with no tvdhousing.com listing — left off RUEasy until one is posted. */
+  notPosted: string[];
   /** Units listed directly from data/direct.json because tvdhousing.com doesn't have them. */
   direct: string[];
-  /** Units that were listed before but are no longer on tvdhousing.com — removed from RUEasy. */
+  /** Units known to have been listed that are no longer on tvdhousing.com — removed from RUEasy. */
   takenDown: string[];
   /** New Brunswick listings with a June 1 move-in that aren't in units.tsv — added to RUEasy. */
   added: string[];
@@ -367,7 +368,7 @@ function matchRows(cards: Card[], rows: Row[], ambiguous: string[]) {
 export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Promise<SyncResult> {
   const report: SyncReport = {
     posted: 0,
-    comingSoon: [],
+    notPosted: [],
     direct: [],
     takenDown: [],
     added: [],
@@ -464,11 +465,12 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     ids.add(id);
 
     const prev = prevById.get(id);
-    // Listed before (pinned in the table, or live at the last saved sync) but gone now: it was
-    // rented or taken down on tvdhousing.com, so it comes off RUEasy too.
+    // Not on tvdhousing.com: not available, so not on RUEasy — unless it's listed directly and
+    // has never been posted. (Listed before means pinned in the table or live at the last saved sync.)
+    const direct = directFor(directs, row);
     const wasListed = (Boolean(row.appfolio_id) && row.appfolio_id !== "-") || Boolean(prev?.appfolioId);
-    if (!card && wasListed) {
-      report.takenDown.push(label);
+    if (!card && (wasListed || !direct)) {
+      (wasListed ? report.takenDown : report.notPosted).push(label);
       continue;
     }
     // If this listing's detail page failed to load, keep what the last sync got from it.
@@ -480,8 +482,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     const siteLegal = detail?.legalFor ?? (stale?.occupancyListed ? stale.legalOccupancy : null);
     const legalOccupancy = siteLegal ?? tableLegal ?? Math.max(1, beds);
 
-    const direct = directFor(directs, row);
-    if (!card) (direct ? report.direct : report.comingSoon).push(label);
+    if (!card) report.direct.push(label);
     if (siteLegal == null && tableLegal == null) report.occupancyMissing.push(label);
     if (card) {
       const diff = (what: string, site: string | number, table: string | number) =>

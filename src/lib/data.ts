@@ -27,8 +27,8 @@ function tableVersion() {
   return hash.digest("hex").slice(0, 10);
 }
 
-/** Never show availability older than this — re-check tvdhousing.com before rendering. */
-const MAX_AGE_MS = 6 * 60 * 60 * 1000;
+/** Never render availability older than this — re-check tvdhousing.com first, so rented units don't linger. */
+const MAX_AGE_MS = 30 * 60 * 1000;
 
 async function sync(): Promise<Listings> {
   const { syncedAt, rentals } = await syncFromTvd({ contact: landlord, previous: saved.rentals });
@@ -53,7 +53,7 @@ const cachedListings = unstable_cache(
       throw err;
     }
   },
-  ["tvd-rentals-v8", tableVersion()],
+  ["tvd-rentals-v9", tableVersion()],
   { revalidate: 900, tags: ["rentals"] },
 );
 
@@ -71,6 +71,11 @@ export async function getRentals(): Promise<Listings> {
     console.error("[rueasy] tvdhousing.com unreachable — showing the last successful sync:", err);
     return cached;
   }
+}
+
+/** When the cached listings were synced, without re-checking tvdhousing.com. */
+export async function lastSyncedAt() {
+  return (await cachedListings()).syncedAt;
 }
 
 export async function getRental(id: string) {
