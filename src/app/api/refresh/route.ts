@@ -14,7 +14,14 @@ const MIN_INTERVAL_MS = 15 * 60 * 1000;
  */
 export async function GET(request: Request) {
   // The cache's own age: getRentals() would quietly re-sync an old copy without refreshing the pages.
-  const syncedAt = await lastSyncedAt();
+  let syncedAt: string;
+  try {
+    syncedAt = await lastSyncedAt();
+  } catch (err) {
+    // Nothing cached and tvdhousing.com unreachable: leave the pages as they are and say why.
+    console.error("[rueasy] refresh: tvdhousing.com sync failed:", err);
+    return Response.json({ refreshed: false, error: (err as Error).message }, { status: 503 });
+  }
   if (Date.now() - Date.parse(syncedAt) < MIN_INTERVAL_MS) {
     return Response.json({ refreshed: false, reason: "synced within the last 15 minutes", syncedAt });
   }

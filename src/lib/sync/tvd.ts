@@ -69,6 +69,8 @@ export interface SyncOptions {
   contact: { phone: string; email: string };
   /** Last good sync — used when a unit's detail page or coordinates can't be loaded. */
   previous?: Rental[];
+  /** Loads one listing's detail page; the site passes a cached version, so a sync is a couple of requests, not dozens. */
+  detail?: (lid: string) => Promise<Detail>;
 }
 
 interface Card {
@@ -84,7 +86,7 @@ interface Card {
   streetFromCopy?: boolean;
 }
 
-interface Detail {
+export interface Detail {
   headline: string;
   legalFor: number | null;
   pets: Pets | null;
@@ -169,6 +171,8 @@ const petsText = (p: Pets | null) =>
 
 async function fetchText(url: string) {
   const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
+  // tvdhousing.com's host (SiteGround) answers suspected bots with a 202 challenge page instead of the content.
+  if (res.status === 202) throw new Error(`tvdhousing.com sent a bot check instead of ${url}`);
   if (!res.ok) throw new Error(`${res.status} from ${url}`);
   return res.text();
 }
@@ -223,11 +227,16 @@ async function loadCards() {
     });
   }
   // An empty grid almost certainly means the page layout changed — never publish that.
-  if (!cards.length) throw new Error("No New Brunswick listings found on tvdhousing.com");
+  if (!cards.length)
+    throw new Error(
+      /sgcaptcha|captcha/i.test(html)
+        ? "tvdhousing.com sent a bot check instead of its listings"
+        : "No New Brunswick listings found on tvdhousing.com",
+    );
   return cards;
 }
 
-async function loadDetail(lid: string): Promise<Detail> {
+export async function loadDetail(lid: string): Promise<Detail> {
   const html = await fetchText(`${SITE}?lid=${lid}`);
   // The gallery lists photos and the video tour in display order.
   const gallery = [...html.matchAll(/data-href="([^"]+)" data-id="apfl_gal_img_\d+"/g)].map((m) => decode(m[1]));
@@ -365,7 +374,7 @@ function matchRows(cards: Card[], rows: Row[], ambiguous: string[]) {
 
 // ── sync ─────────────────────────────────────────────────────────────────────
 
-export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Promise<SyncResult> {
+export async function syncFromTvd({ contact, previous = [], detail: getDetail = loadDetail }: SyncOptions): Promise<SyncResult> {
   const report: SyncReport = {
     posted: 0,
     notPosted: [],
@@ -391,7 +400,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
     cards.filter((c) => !/^\d/.test(c.street)),
     4,
     async (c) => {
-      const detail = await loadDetail(c.lid).catch(() => null);
+      const detail = await getDetail(c.lid).catch(() => null);
       prefetched.set(c.lid, detail);
       const street = detail?.description?.match(STREET_IN_TEXT)?.[0] ?? previous.find((p) => p.appfolioId === c.lid)?.address;
       if (street) Object.assign(c, { street: tidyStreet(street), streetFromCopy: true });
@@ -414,7 +423,7 @@ export async function syncFromTvd({ contact, previous = [] }: SyncOptions): Prom
   const listed = [...cardFor.values(), ...fresh];
   const loaded = await pool(listed, 4, async (c) =>
     prefetched.get(c.lid) ??
-    loadDetail(c.lid).catch((err: Error) => {
+    getDetail(c.lid).catch((err: Error) => {
       report.detailFailures.push(`${c.street}${c.unit ? `, ${c.unit}` : ""}: ${err.message}`);
       return null;
     }),

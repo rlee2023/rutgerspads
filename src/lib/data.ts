@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache";
 import snapshot from "@/data/rentals.json";
 import landlord from "@/data/landlord.json";
 import type { Rental } from "./rentals";
-import { syncFromTvd } from "./sync/tvd";
+import { loadDetail, syncFromTvd } from "./sync/tvd";
 
 type Listings = { syncedAt: string; rentals: Rental[] };
 
@@ -27,12 +27,30 @@ function tableVersion() {
   return hash.digest("hex").slice(0, 10);
 }
 
-/** Never render availability older than this — re-check tvdhousing.com first, so rented units don't linger. */
-const MAX_AGE_MS = 30 * 60 * 1000;
+/**
+ * Never render availability older than this — re-check tvdhousing.com first. Kept above the hourly
+ * cron, so normal traffic never syncs inline; it's the backstop for when the cron is late.
+ */
+const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
-async function sync(): Promise<Listings> {
-  const { syncedAt, rentals } = await syncFromTvd({ contact: landlord, previous: saved.rentals });
-  return { syncedAt, rentals };
+/**
+ * Each listing's detail page (photos, description, legal occupancy, pets) is cached for two hours.
+ * Availability, rent and takedowns all come from the one listings page, so a sync is a couple of
+ * requests instead of dozens — tvdhousing.com's host challenges servers that send bursts.
+ */
+const cachedDetail = (lid: string) =>
+  unstable_cache(() => loadDetail(lid), ["tvd-detail-v1", lid], { revalidate: 7200, tags: ["rental-details"] })();
+
+// Renders that need a sync at the same moment share one, instead of each hitting tvdhousing.com.
+let inflight: Promise<Listings> | null = null;
+
+function sync(): Promise<Listings> {
+  inflight ??= syncFromTvd({ contact: landlord, previous: saved.rentals, detail: cachedDetail })
+    .then(({ syncedAt, rentals }) => ({ syncedAt, rentals }))
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
 }
 
 /**
@@ -63,7 +81,14 @@ const cachedListings = unstable_cache(
  * MAX_AGE_MS is re-checked against tvdhousing.com before it's shown.
  */
 export async function getRentals(): Promise<Listings> {
-  const cached = await cachedListings();
+  let cached: Listings;
+  try {
+    cached = await cachedListings();
+  } catch (err) {
+    // Nothing cached yet and tvdhousing.com unreachable: show the copy saved at deploy time.
+    console.error("[rueasy] tvdhousing.com sync failed with nothing cached — showing the deploy-time copy:", err);
+    return saved;
+  }
   if (Date.now() - Date.parse(cached.syncedAt) < MAX_AGE_MS) return cached;
   try {
     return await sync();
