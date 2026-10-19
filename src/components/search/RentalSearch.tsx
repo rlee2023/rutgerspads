@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
 import MapView from "@/components/map/MapView";
-import FilterBar from "./FilterBar";
+import FilterBar, { type CampusStats } from "./FilterBar";
 import {
   DEFAULT_FILTERS,
   SORT_OPTIONS,
@@ -19,7 +19,7 @@ import {
   type Filters,
   type SortKey,
 } from "@/lib/filters";
-import { plural, usualAvailable, type Rental } from "@/lib/rentals";
+import { CAMPUSES, nearCampus, plural, usualAvailable, type Rental } from "@/lib/rentals";
 
 // Formatted in New Jersey time so the server and browser render the same text.
 const syncTime = (iso: string) =>
@@ -43,6 +43,15 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
   const usual = useMemo(() => usualAvailable(rentals), [rentals]);
   const range = useMemo(() => priceRange(rentals, filters.mode, basis), [rentals, filters.mode, basis]);
   const suggestions = useMemo(() => priceSuggestions(rentals, filters.mode, basis), [rentals, filters.mode, basis]);
+  const campusStats = useMemo(
+    () =>
+      Object.fromEntries(
+        CAMPUSES.map((c) => {
+          return [c.id, { homes: rentals.filter((r) => nearCampus(r, c.id)).length }];
+        }),
+      ) as CampusStats,
+    [rentals],
+  );
 
   // Remember this search so a listing's "Back to results" returns here, filters intact.
   useEffect(() => {
@@ -65,7 +74,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
     <div>
       <div className="sticky top-16 z-[1050] border-b border-line bg-white">
         <div className="px-4 sm:px-6">
-          <FilterBar filters={filters} onChange={setFilters} range={range} suggestions={suggestions} />
+          <FilterBar filters={filters} onChange={setFilters} range={range} suggestions={suggestions} campusStats={campusStats} />
         </div>
       </div>
 

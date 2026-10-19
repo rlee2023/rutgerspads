@@ -12,9 +12,17 @@ import {
   activeFilterCount,
   type Filters,
 } from "@/lib/filters";
-import { usd } from "@/lib/rentals";
+import { CAMPUSES, CAMPUS_WALK_MAX, plural, usd, type CampusId } from "@/lib/rentals";
 
-type Panel = "price" | "beds" | "group" | "more";
+type Panel = "campus" | "price" | "beds" | "group" | "more";
+
+/** How many homes are near each campus, for the campus panel. */
+export type CampusStats = Record<CampusId, { homes: number }>;
+
+function campusLabel(f: Filters) {
+  if (f.campus.length === CAMPUSES.length) return "Both campuses";
+  return CAMPUSES.find((c) => c.id === f.campus[0])?.label ?? "Campus";
+}
 
 function priceLabel(f: Filters) {
   const unit = f.mode === "pp" ? "/pp" : "";
@@ -75,6 +83,7 @@ export default function FilterBar({
   onChange,
   range,
   suggestions,
+  campusStats,
 }: {
   filters: Filters;
   onChange: (next: Filters) => void;
@@ -82,6 +91,7 @@ export default function FilterBar({
   range: [number, number] | null;
   /** Amounts listed under the price inputs. */
   suggestions: number[];
+  campusStats: CampusStats;
 }) {
   const [open, setOpen] = useState<Panel | null>(null);
   const [panelLeft, setPanelLeft] = useState(0);
@@ -132,6 +142,8 @@ export default function FilterBar({
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-3">
         <SinglesSwitch on={f.singles} onToggle={() => set({ singles: !f.singles })} />
         <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-line" />
+        {/* Where comes first, as in every search: one quiet pill like the rest, opening a pick-any panel. */}
+        {pill("campus", campusLabel(f), f.campus.length > 0)}
         {pill("price", priceLabel(f), Boolean(f.min || f.max))}
         {pill("beds", bedsLabel(f), Boolean(f.beds.length || f.baths))}
         {pill("group", f.group ? (f.singles ? `${f.group}+ singles` : `Fits ${f.group}+`) : "Group size", Boolean(f.group))}
@@ -153,6 +165,34 @@ export default function FilterBar({
           style={{ left: panelLeft }}
           className="absolute top-full z-[1200] -mt-1 w-[340px] max-w-[calc(100vw-32px)] rounded-xl border border-line bg-white p-5 shadow-[0_12px_40px_rgb(22_24_29/0.18)]"
         >
+          {open === "campus" && (
+            <div className="space-y-1">
+              <p className="px-2 pb-1 text-sm font-semibold">Near which campus?</p>
+              {/* Checkboxes, not a choice of one: either or both. */}
+              {CAMPUSES.map((c) => {
+                const on = f.campus.includes(c.id);
+                const s = campusStats[c.id];
+                return (
+                  <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-wash">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => set({ campus: on ? f.campus.filter((x) => x !== c.id) : [...f.campus, c.id] })}
+                      className="size-[18px] accent-scarlet"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{c.label}</span>
+                      <span className="block text-[13px] text-muted">{s.homes ? plural(s.homes, "home") : "No homes nearby yet"}</span>
+                    </span>
+                  </label>
+                );
+              })}
+              <p className="px-2 pt-2 text-xs text-muted">
+                Homes within a {CAMPUS_WALK_MAX}-minute walk of each campus. Pick one or both.
+              </p>
+            </div>
+          )}
+
           {open === "price" && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 rounded-lg bg-wash p-1 text-sm font-semibold">

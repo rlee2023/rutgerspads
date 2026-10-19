@@ -1,4 +1,4 @@
-import { BUS_NEAR_MAX, nearestBusStop, type Rental } from "./rentals";
+import { BUS_NEAR_MAX, CAMPUSES, nearCampus, nearestBusStop, type CampusId, type Rental } from "./rentals";
 import { headcount, perPerson, type SplitBasis } from "./singles";
 
 export type PriceMode = "pp" | "total";
@@ -24,6 +24,8 @@ export interface Filters {
   luxury: boolean;
   /** Within BUS_NEAR_MAX minutes' walk of a College Ave bus stop. */
   bus: boolean;
+  /** Near any of these campus areas; empty = anywhere. Not either/or: both can be on. */
+  campus: CampusId[];
   sort: SortKey;
 }
 
@@ -43,6 +45,7 @@ export const DEFAULT_FILTERS: Filters = {
   house: false,
   luxury: false,
   bus: false,
+  campus: [],
   sort: "recommended",
 };
 
@@ -118,6 +121,7 @@ export function parseFilters(params: Params): Filters {
     house: flag("house"),
     luxury: flag("luxury"),
     bus: flag("bus"),
+    campus: CAMPUSES.map((c) => c.id).filter((id) => String(params.campus ?? "").split(",").includes(id)),
     sort: SORT_OPTIONS.some((o) => o.key === sort) ? (sort as SortKey) : "recommended",
   };
 }
@@ -139,6 +143,7 @@ export function serializeFilters(f: Filters) {
   if (f.house) q.set("house", "1");
   if (f.luxury) q.set("luxury", "1");
   if (f.bus) q.set("bus", "1");
+  if (f.campus.length) q.set("campus", f.campus.join(","));
   if (f.sort !== "recommended") q.set("sort", f.sort);
   return q.toString();
 }
@@ -160,6 +165,7 @@ export function activeFilterCount(f: Filters) {
     f.house,
     f.luxury,
     f.bus,
+    f.campus.length,
   ].filter(Boolean).length;
 }
 
@@ -183,7 +189,8 @@ export function applyFilters(list: Rental[], f: Filters) {
       (!f.dogs || (r.pets != null && r.pets.dogs !== "none")) &&
       (!f.house || r.propertyType === "house") &&
       (!f.luxury || r.luxury) &&
-      (!f.bus || walk(r) <= BUS_NEAR_MAX),
+      (!f.bus || walk(r) <= BUS_NEAR_MAX) &&
+      (!f.campus.length || f.campus.some((c) => nearCampus(r, c))),
   );
 
   const by: Record<SortKey, (a: Rental, b: Rental) => number> = {

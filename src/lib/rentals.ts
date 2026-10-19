@@ -151,7 +151,32 @@ export const BUS_STOPS: Place[] = [
 export const OTHER_PLACES: Place[] = [
   { id: "train", name: "New Brunswick Station (NJ Transit)", label: "NB Station", kind: "train", lat: 40.49684, lng: -74.44619 },
   { id: "douglass", name: "Douglass Student Center", label: "Douglass", kind: "campus", lat: 40.4847, lng: -74.43667 },
+  // Positions from OpenStreetMap.
+  { id: "cook", name: "Cook Student Center", label: "Cook", kind: "campus", lat: 40.47913, lng: -74.43147 },
 ];
+
+/** A campus area counts as near within this walk of any of its points. Every listing is near one or the other. */
+export const CAMPUS_WALK_MAX = 20;
+
+/** The campus areas students filter by: College Ave by its bus stops, Cook/Douglass by its two student centers. */
+export const CAMPUSES = [
+  { id: "ca", label: "College Ave", places: ["yard", "casc"] },
+  { id: "cd", label: "Cook/Douglass", places: ["douglass", "cook"] },
+] as const;
+
+export type CampusId = (typeof CAMPUSES)[number]["id"];
+
+/** The walk to the nearest point of a campus area, or null without a location. */
+export function campusWalk(r: Pick<Rental, "lat" | "lng">, id: CampusId) {
+  const campus = CAMPUSES.find((c) => c.id === id)!;
+  const minutes = [...BUS_STOPS, ...OTHER_PLACES]
+    .filter((p) => (campus.places as readonly string[]).includes(p.id))
+    .map((p) => walkTo(r, p)?.minutes)
+    .filter((m): m is number => m != null);
+  return minutes.length ? Math.min(...minutes) : null;
+}
+
+export const nearCampus = (r: Pick<Rental, "lat" | "lng">, id: CampusId) => (campusWalk(r, id) ?? Infinity) <= CAMPUS_WALK_MAX;
 
 /** Bus-stop distances only show where the stop is a realistic walk. */
 export const BUS_WALK_MAX = 15;
@@ -188,6 +213,16 @@ export function nearestBusStop(r: Pick<Rental, "lat" | "lng">) {
 export function walkableBusStop(r: Pick<Rental, "lat" | "lng">) {
   const near = nearestBusStop(r);
   return near && near.minutes <= BUS_WALK_MAX ? near : null;
+}
+
+/** For homes no bus stop is near: the closest Cook/Douglass student center, when it's a realistic walk. */
+export function walkableCampusCenter(r: Pick<Rental, "lat" | "lng">) {
+  return (
+    OTHER_PLACES.filter((p) => p.kind === "campus")
+      .map((place) => ({ place, minutes: walkTo(r, place)?.minutes ?? Infinity }))
+      .filter((x) => x.minutes <= BUS_WALK_MAX)
+      .sort((a, b) => a.minutes - b.minutes)[0] ?? null
+  );
 }
 
 /**

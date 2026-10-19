@@ -17,6 +17,7 @@ import {
   plural,
   usd,
   walkableBusStop,
+  walkableCampusCenter,
   type Rental,
 } from "@/lib/rentals";
 import { perPerson, singlesHeadcount, type SplitBasis } from "@/lib/singles";
@@ -47,6 +48,8 @@ export default function RentalCard({
   const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
   const href = `/rental/${r.id}`;
   const bus = walkableBusStop(r);
+  // Homes by Cook/Douglass are nowhere near a College Ave stop; their walk to campus is to a student center.
+  const center = bus ? null : walkableCampusCenter(r);
   const availability = !isListed(r)
     ? "Listing coming soon"
     : r.available && r.available !== usualAvailable
@@ -158,7 +161,7 @@ export default function RentalCard({
             ? ` · ${plural(singlesHeadcount(r), "single")}`
             : r.occupancyListed && ` · Fits ${r.legalOccupancy}`}
         </p>
-        {(bus || availability || lead === "perPerson") && (
+        {(bus || center || availability || lead === "perPerson") && (
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
             {lead === "perPerson" && <span>{usd(r.rent)}/mo total</span>}
             {bus && (
@@ -166,6 +169,14 @@ export default function RentalCard({
                 <Icon name="bus" className="size-3.5 shrink-0 text-ink" />
                 <span className="truncate">
                   {bus.minutes} min walk to {bus.stop.label}
+                </span>
+              </span>
+            )}
+            {center && (
+              <span className="inline-flex min-w-0 items-center gap-1.5" title={`${center.minutes} min walk to the ${center.place.name}`}>
+                <Icon name="school" className="size-3.5 shrink-0 text-ink" />
+                <span className="truncate">
+                  {center.minutes} min walk to {center.place.label}
                 </span>
               </span>
             )}
