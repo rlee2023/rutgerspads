@@ -446,7 +446,9 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
     }
     const row: Row = {
       address,
-      type: card.unit ?? "House",
+      // No unit number doesn't mean a house — tvdhousing.com leaves it off apartments too — so it isn't
+      // called one (or listed under Whole houses) until the table says so.
+      type: card.unit ?? "",
       beds: String(card.beds),
       baths: String(card.baths),
       rent: String(card.rent),
@@ -466,7 +468,7 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
     const card = cardFor.get(row);
     const detail = card ? (details.get(card.lid) ?? null) : null;
     const isHouse = /^house$/i.test(row.type);
-    const unit = isHouse ? null : row.type;
+    const unit = isHouse ? null : row.type || null;
     const label = unit ? `${row.address}, ${unit}` : row.address;
 
     let id = slugify(label);

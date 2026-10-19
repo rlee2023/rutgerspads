@@ -3,7 +3,7 @@ address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street
 11 Guilden St	Apt 2	New Brunswick	3	1	4	3454	Forced Heat	Central Air	No	No	3 passes	No	Cats			650bae2e-aabd-40f1-9b0c-1c1539090144
 115 Central Ave	Apt 1	New Brunswick	4	3	5	5625	Forced Heat	Central Air	Yes	1 car - Spot #1	1 spot	No	Cats & Small Dog	Yes	DMF	004339df-c08e-4bd8-83b6-4c8b6621ec53
 115 Central Ave	Apt 2	New Brunswick	4	3	5	5625	Forced Heat	Central Air	Yes	1 car - Spot #2	1 spot	No	Cats & Small Dog	Yes	DMF	8909e967-6329-4895-9961-bd717fbc83ea
-118 Easton Ave	Apt 1	New Brunswick	4	2	6	4369	Steam Radiator	Window AC	No	NO- TBB ONLY	3 passes	No	Cats		DMF	9a468522-a12b-4bf7-8eaa-8ada7ed3ec21
+118 Easton Ave	Apt 1	New Brunswick	4	2	6	4369	Steam Radiator	Window AC	No	NO - TBB ONLY	3 passes	No	Cats		DMF	9a468522-a12b-4bf7-8eaa-8ada7ed3ec21
 129 Louis St	Apt 1	New Brunswick	3	1	4	3073	Steam Radiator	Window AC	Yes	2 cars	3 passes	No	Cats		DMF	dcab90fa-1e54-4c26-acf5-f4b8eedf8f64
 138 Hamilton St	Apt 2	New Brunswick	4	2	5	4975	Baseboard Heat	Window AC	Yes	No	3 passes	No	Cats		DMF	5aa63b9d-3025-451c-ad05-4ed9a3b7d08d
 16 Hartwell St	Apt 2	New Brunswick	4	2	6	5345	Steam Radiator	Window AC	Yes	Yes	Yes	No	No Pets		SD	afc22509-d459-42cb-972a-ac7695b7386b
@@ -42,5 +42,7 @@ address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street
 47 Ray St	Unit A	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes		
 47 Ray St	Unit B	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes		
 47 Ray St	Unit C	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes		
-47 Ray St	Unit D	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes
+47 Ray St	Unit D	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes		
 74 Sicard St	Apt 1	New Brunswick	5	2	6	7762								Yes		de648990-0c16-459c-a01e-44fb17f49530
+168 Hamilton St	Apt 3	New Brunswick	4	2	4	3457	Baseboard Heat	Window AC	No	No	3 passes	No	Cats			d51a3720-56fa-4e11-aee8-9ba3e6c2aaa5
+226 Hamilton St	Apt 1	New Brunswick	2	1	3	2228	Forced Heat	Central Air	Yes	No	Yes	No	Cats			5f664b54-e8aa-4401-aceb-da59cd156f0e

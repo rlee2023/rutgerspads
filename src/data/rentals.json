@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-10-13T16:30:15.418Z",
+  "syncedAt": "2026-10-14T23:05:27.137Z",
   "rentals": [
     {
       "id": "11-guilden-st-apt-1",
@@ -2029,6 +2029,107 @@
       "description": "Our latest luxury student rental is here and the bar has been raised! A gorgeous house with not a detail missed, 74 Sicard St is simply the best house in the city. 5 large bedrooms, 2 full baths and a living room/kitchen combo with tons of natural light, high ceilings and space that will be the envy of every person who visits you. Central air, in-unit laundry, oh, did we mention the massive parking lot in the back? This is luxury living in New Brunswick and it's only reserved for the best of the best. Are you ready to elevate your experience at Rutgers by living at 74 Sicard?\n\nTenants pay all utilities, pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "de648990-0c16-459c-a01e-44fb17f49530",
+      "direct": false,
+      "furnished": false
+    },
+    {
+      "id": "168-hamilton-st-apt-3",
+      "address": "168 Hamilton St",
+      "unit": "Apt 3",
+      "propertyType": "apartment",
+      "luxury": false,
+      "town": "New Brunswick",
+      "state": "NJ",
+      "zip": "08901",
+      "beds": 4,
+      "baths": 2,
+      "legalOccupancy": 4,
+      "occupancyListed": true,
+      "rent": 3457,
+      "perPerson": 864,
+      "amenities": {
+        "heat": "Baseboard Heat",
+        "cooling": "Window AC",
+        "laundry": false,
+        "hasDriveway": false,
+        "drivewaySpots": null,
+        "streetParking": "3 passes",
+        "utilitiesIncluded": false
+      },
+      "pets": {
+        "cats": true,
+        "dogs": "none"
+      },
+      "available": "2027-06-07",
+      "lat": 40.4975215,
+      "lng": -74.4520587,
+      "photos": [
+        "https://images.cdn.appfolio.com/tverdov/images/c68fced1-254b-472f-a52f-3c00a9d34546/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/d3d4f750-492e-4122-939d-17e26a3f5ad9/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/57f6451b-f0b8-4474-8bdc-5f02e6872f20/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/e617fae6-8774-44dd-ad34-512b8a850bff/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/99de2aed-4e17-4e85-87fa-d1bf8d68aba6/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/bf3cd77d-64f2-4712-893f-98d46a04cef4/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/f9146a9c-8375-4187-a4b9-f50124b12b5d/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/dbda595c-b05f-4de0-b123-8536a0ebc0ca/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/a36afbb0-a30c-4649-ba14-406f7538b8f4/large.",
+        "https://images.cdn.appfolio.com/tverdov/images/67772edc-62a4-44c3-a837-85dd20630774/large."
+      ],
+      "videoId": "Y7gIirF9eUw",
+      "tours": [],
+      "description": "This is the top floor apartment at 168 Hamilton St! A rare apartment with 4 nice sized single bedrooms all with laminate hardwood floors, a living, kitchen with an island, full bathroom and a short walk to the Rutgers University College Ave campus and New Brunswick train station.\n\nThere is baseboard heat and window AC units that tenants can bring. Pets allowed on a case by case basis.\n\nFor a viewing and more info you must CALL 732-832-3028 or EMAIL roy@tvdhousing.com. To see some other featured properties you can subscribe to our Youtube channel: Tverdov Housing and follow us on Instagram: tverdovhousing.",
+      "deposit": null,
+      "appfolioId": "d51a3720-56fa-4e11-aee8-9ba3e6c2aaa5",
+      "direct": false,
+      "furnished": false
+    },
+    {
+      "id": "226-hamilton-st-apt-1",
+      "address": "226 Hamilton St",
+      "unit": "Apt 1",
+      "propertyType": "apartment",
+      "luxury": false,
+      "town": "New Brunswick",
+      "state": "NJ",
+      "zip": "08901",
+      "beds": 2,
+      "baths": 1,
+      "legalOccupancy": 3,
+      "occupancyListed": true,
+      "rent": 2228,
+      "perPerson": 743,
+      "amenities": {
+        "heat": "Forced Heat",
+        "cooling": "Central Air",
+        "laundry": true,
+        "hasDriveway": false,
+        "drivewaySpots": null,
+        "streetParking": "Yes",
+        "utilitiesIncluded": false
+      },
+      "pets": {
+        "cats": true,
+        "dogs": "none"
+      },
+      "available": "2027-06-07",
+      "lat": 40.4965247,
+      "lng": -74.4552283,
+      "photos": [
+        "https://images.cdn.appfolio.com/tverdov/images/df8d7936-9570-4df5-ab2c-b60d8b66abef/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/f261bde0-63fa-474c-b4c4-a937813402d3/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/1e7308c7-4f39-4688-aec2-df48ee63a291/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/5d7902a0-9e72-492e-9ee1-dde771660d82/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/5edf5384-d79d-4204-bed0-d7040f5a8a86/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/012c0708-6efd-447d-90b8-08f61f67c806/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/e1ef5e7e-7c71-48cd-8569-b850f0346c69/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/9728b7d2-7b60-442e-bb8a-0941194b0887/large.jpg",
+        "https://images.cdn.appfolio.com/tverdov/images/1d649d35-478f-447c-8460-de28d601479e/large.jpg"
+      ],
+      "videoId": "M7yrJYvIg8c",
+      "tours": [],
+      "description": "Welcome to 226 Hamilton St! This spacious 2 bedroom, 1 bathroom apartment has a large kitchen, central AC, laundry in the basement, and a front porch to enjoy.\n\nFor a viewing and more information, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram @tverdovhousing or subscribe to our YouTube channel (Tverdov Housing) to see properties we have available.",
+      "deposit": null,
+      "appfolioId": "5f664b54-e8aa-4401-aceb-da59cd156f0e",
       "direct": false,
       "furnished": false
     }
