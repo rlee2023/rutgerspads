@@ -1,692 +1,741 @@
 {
-  "fetchedAt": "2026-10-04T23:55:28.600Z",
+  "fetchedAt": "2026-10-19T14:16:23.446Z",
   "place": "Tverdov Housing",
-  "totalReviews": 370,
-  "newest": "Maansi Jain|2026-10-04T19:06:41Z|Roy is amazing!!! Super patient, transparent, and helpful. S",
+  "totalReviews": 410,
+  "newest": "Madison Torreto|2026-10-18T16:54:54Z|Roy was extremely helpful and professional throughout the en",
   "scanned": 367,
   "fullScanCycle": "2026-11-02",
   "reviews": [
+    {
+      "author": "Madison Torreto",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Roy was extremely helpful and professional throughout the entire housing process. Although my friends and I did not go through with the process, he was an excellent communicator, always responsive, patient, and willing to answer any questions we had. He was also very knowledgeable and insightful, providing clear explanations and helpful information that made the process much easier to understand. Overall, I really appreciated his professionalism and would highly recommend working with him!",
+      "id": "madison-torreto-0"
+    },
+    {
+      "author": "Alex Pereira",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Roy was great at responding!!!!",
+      "id": "alex-pereira-1"
+    },
+    {
+      "author": "Sean Johnston",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Very simple and efficient process to get students into off campus housing. Roy was an amazing help organizing all the information and guiding us through the process to securing our house for the next school year.",
+      "id": "sean-johnston-2"
+    },
+    {
+      "author": "Fitwizard",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Tverdov was a pleasure to work with, they made sure everything went smoothly. Especially Roy!",
+      "id": "fitwizard-3"
+    },
+    {
+      "author": "Anya Patel",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Roy was amazing!! Answered all of our questions and made us feel very secure in our process!!",
+      "id": "anya-patel-4"
+    },
+    {
+      "author": "Jocelyn Dolores",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "After having a difficult experience with a previous landlord and unexpectedly losing our housing, my group and I had to quickly find a new place to live. Thankfully, Roy reached out and helped us find a home that fit our comfort, budget, and style. He was incredibly patient with our group throughout the entire process and was always quick to communicate and answer any questions we had. I truly appreciate his responsiveness, professionalism, and dedication to helping us find a place we felt comfortable with. Thanks to Roy, we were able to secure a new home and sign our lease with confidence. I highly recommend working with him!",
+      "id": "jocelyn-dolores-5"
+    },
+    {
+      "author": "Haley Dennis",
+      "rating": 5,
+      "date": "October 2026",
+      "text": "Roy was very helpful throughout the whole process! Answered all questions my group had!",
+      "id": "haley-dennis-6"
+    },
     {
       "author": "Maansi Jain",
       "rating": 5,
       "date": "October 2026",
       "text": "Roy is amazing!!! Super patient, transparent, and helpful. Signed with Tverdov thanks to him!!!",
-      "id": "maansi-jain-0"
+      "id": "maansi-jain-7"
     },
     {
       "author": "Melanie Ambrosy",
       "rating": 5,
       "date": "October 2026",
       "text": "Roy is amazing! He was so helpful when answering all of our questions. We love Tverdov!",
-      "id": "melanie-ambrosy-1"
+      "id": "melanie-ambrosy-8"
     },
     {
       "author": "Eden Honig",
       "rating": 5,
       "date": "October 2026",
       "text": "roy is the best!! he was so helpful and answered all of our questions even though sometimes we thought they were stupid! he was super patient and kind, couldn’t recommend him more!!",
-      "id": "eden-honig-2"
+      "id": "eden-honig-9"
     },
     {
       "author": "Ava Maria",
       "rating": 5,
       "date": "September 2026",
       "text": "We had such a great experience working with Roy! He did an amazing job listening to everything we were looking for and finding homes that checked all of our boxes. We truly appreciate all of his hard work and dedication in helping us find exactly what we wanted. We couldn’t be happier with our experience and would definitely recommend Roy to anyone looking for a realtor!",
-      "id": "ava-maria-3"
+      "id": "ava-maria-10"
     },
     {
       "author": "Christian B.",
       "rating": 5,
       "date": "September 2026",
       "text": "The communication, swiftness, and patience demonstrated by Roy is outstanding",
-      "id": "christian-b--4"
+      "id": "christian-b--11"
     },
     {
       "author": "Camilla Nodelman",
       "rating": 5,
       "date": "September 2026",
       "text": "My girlfriends and I rented a property with Roy. He was so helpful and an amazing realtor to work with, despite our many questions. He helped answer every one of them and now we’re all set for next year! I highly suggest giving Roy a call, he is amazing to work with!",
-      "id": "camilla-nodelman-5"
+      "id": "camilla-nodelman-12"
     },
     {
       "author": "bao tran",
       "rating": 5,
       "date": "September 2026",
       "text": "Roy is really helpful",
-      "id": "bao-tran-6"
+      "id": "bao-tran-13"
     },
     {
       "author": "Erika Robles",
       "rating": 5,
       "date": "September 2026",
       "text": "Roy, ah sido muy amable y con mucha paciencia con nosotros, nos ah ayudado muchísimo.",
-      "id": "erika-robles-7"
+      "id": "erika-robles-14"
     },
     {
       "author": "SLADE NELSON",
       "rating": 5,
       "date": "September 2026",
       "text": "Had a seamless transaction thanks to roy who was flexible and helpful throughout from start to end",
-      "id": "slade-nelson-8"
+      "id": "slade-nelson-15"
     },
     {
       "author": "Mili R",
       "rating": 5,
       "date": "September 2026",
       "text": "I had an excellent experience working with Roy throughout the entire leasing process. He was professional, responsive, patient, and consistently kept me updated every step of the way. He answered all my questions clearly and made securing my apartment feel smooth and stress-free. Roy truly went above and beyond, and his dedication to providing outstanding service deserves to be recognized. He is a valuable asset to the team! From look at the review here you can tell Roy is really amazing at what he does . Thank you Roy!",
-      "id": "mili-r-9"
+      "id": "mili-r-16"
     },
     {
       "author": "oliotter",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy was great with communication and answered all the questions!",
-      "id": "oliotter-10"
+      "id": "oliotter-17"
     },
     {
       "author": "David Ma",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy gave us a comprehensive tour of the place and helped us through the application process smoothly!",
-      "id": "david-ma-11"
+      "id": "david-ma-18"
     },
     {
       "author": "Micah Benemerito",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy was very helpful in the leasing process, prompt and clear communication about everything. Big fan of the flexibility with the lease and move-in process; looking forward to spending my academic year in my new apartment.",
-      "id": "micah-benemerito-12"
+      "id": "micah-benemerito-19"
     },
     {
       "author": "Bendyson Cemelus",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy provided outstanding service throughout the entire rental process. He was professional, patient, and always available to answer my questions. He made sure everything was clear and easy to understand, which made the whole experience smooth and stress-free.\n\nI truly appreciate his dedication, communication, and willingness to help. Roy went above and beyond to make sure everything was handled properly. I would definitely recommend him to anyone looking for someone reliable and professional.",
-      "id": "bendyson-cemelus-13"
+      "id": "bendyson-cemelus-20"
     },
     {
       "author": "Michael Trương",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy is very professional which makes the whole process much easier. He’s knowledgeable and responsive to our questions even on Sunday night. Huge thanks to Roy and Tverdov Housing!",
-      "id": "michael-tr-ng-14"
+      "id": "michael-tr-ng-21"
     },
     {
       "author": "Yen Tram",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy was very communicative to every questions we have and would reexplain things that weren’t clear to us",
-      "id": "yen-tram-15"
+      "id": "yen-tram-22"
     },
     {
       "author": "Juna Joseph",
       "rating": 5,
       "date": "August 2026",
       "text": "Roy exceptionally professional and amazing thoughout the entire leasing process so respectful and helpful took the time to answer all of my questions  Roy wanna say thank you 🙏🏼 for your service keep it up 👍 👏🏼👏🏼👏🏼👏🏼👏🏼 it’s was a pleasure to work with you 😘👏🏼👏🏼👏🏼👏🏼👏🏼",
-      "id": "juna-joseph-16"
+      "id": "juna-joseph-23"
     },
     {
       "author": "Matthew Ortiz",
       "rating": 5,
       "date": "August 2026",
       "text": "In less that 48 hours I was able to sign the lease and view the apartment! Roy is absolutely a great person to work with super fast to respond very knowledgeable on the unit and was ready for any of my questions. A true pleasure and professional to work with! Would recommend Roy any day of the week if you’re looking for an apartment.",
-      "id": "matthew-ortiz-17"
+      "id": "matthew-ortiz-24"
     },
     {
       "author": "Daphne Kershenblatt",
       "rating": 1,
       "date": "May 2026",
       "text": "Thanks, Roy, for helping us sign on a place, he got our back.\n\nUpdate: Currently living at tverdov, we have had a ceiling leak for weeks which is now compromising a lighting fixture and they will not answer our calls or follow up in this emergency despite us paying extra to get 24/7 help. We had to call the fire department to come since no one is helping us with this. Its difficult to get a real person to answer your calls since they apparently don’t work within their scheduled business hours. Extremely disappointed.",
-      "id": "daphne-kershenblatt-18"
+      "id": "daphne-kershenblatt-25"
     },
     {
       "author": "Dolphine Matini",
       "rating": 1,
       "date": "July 2026",
       "text": "Very disappointing experience. Before I signed the lease, I was promised by Roy that the house would be repainted, professionally cleaned, and the damaged tile repaired before my move-in date. After signing, none of those promises were honored. The property manager, Alexa, was rude and said she didn't care what the agent(ROY) had promised. Unless this is resolved or my rent and security deposit are refunded, I will pursue legal action. I did not have chance to take pictures of the the entire house since I thought they were going to fix",
-      "id": "dolphine-matini-19"
+      "id": "dolphine-matini-26"
     },
     {
       "author": "Mohamed Moustafa",
       "rating": 5,
       "date": "July 2026",
       "text": "Roy was great! Helped me out and helped me find exactly the place I needed and got me the best price possible! 10/10 service",
-      "id": "mohamed-moustafa-20"
+      "id": "mohamed-moustafa-27"
     },
     {
       "author": "Erika Campos",
       "rating": 5,
       "date": "July 2026",
       "text": "I had a great experience working with Roy.\nHe made the apartment rental process easy from start to finish and took the time to answer all of my questions.\nThank you!",
-      "id": "erika-campos-21"
+      "id": "erika-campos-28"
     },
     {
       "author": "Jojo Kobayashi",
       "rating": 5,
       "date": "July 2026",
       "text": "Roy was very helpful informative and patient about the process. Thank you!",
-      "id": "jojo-kobayashi-22"
+      "id": "jojo-kobayashi-29"
     },
     {
       "author": "cynthia collado",
       "rating": 5,
       "date": "July 2026",
       "text": "Roy has been a pleasure to work with. He made the leasing process for my apartment so easy and stress-free. He was always helpful, responsive, and professional. I truly appreciate all of his help!",
-      "id": "cynthia-collado-23"
+      "id": "cynthia-collado-30"
     },
     {
       "author": "Sophia Wang",
       "rating": 5,
       "date": "July 2026",
       "text": "It was a pleasure to work with Roy. Professional, easy to communicate, and he makes the entire process much smoother. Definitely recommend!",
-      "id": "sophia-wang-24"
+      "id": "sophia-wang-31"
     },
     {
       "author": "Behdad Gilzad",
       "rating": 5,
       "date": "June 2026",
       "text": "Roy was exceptionally professional throughout the entire leasing process. He was responsive, knowledgeable, and took the time to answer all of my questions, making what could have been a stressful experience much smoother. His guidance and support were invaluable, and I truly appreciate all the help he provided in securing this lease agreement.",
-      "id": "behdad-gilzad-25"
+      "id": "behdad-gilzad-32"
     },
     {
       "author": "Helen Perez",
       "rating": 5,
       "date": "June 2026",
       "text": "Finding the right place to live can be quite challenging but Roy was super helpful and made the process feel like a breeze.",
-      "id": "helen-perez-26"
+      "id": "helen-perez-33"
     },
     {
       "author": "Kannammai Pichappan",
       "rating": 5,
       "date": "June 2026",
       "text": "My experience with Roy was fantastic! Roy was incredibly responsive, thorough, supportive, and communicative. Grateful to have worked with Roy!",
-      "id": "kannammai-pichappan-27"
+      "id": "kannammai-pichappan-34"
     },
     {
       "author": "Julia Gunning",
       "rating": 5,
       "date": "May 2026",
       "text": "Roy is Great to work with !!!",
-      "id": "julia-gunning-28"
+      "id": "julia-gunning-35"
     },
     {
       "author": "Susan Chen",
       "rating": 5,
       "date": "May 2026",
       "text": "Roy was our agent and he was amazing. He was very responsive and patiently worked with us to secure our apartment unit!",
-      "id": "susan-chen-29"
+      "id": "susan-chen-36"
     },
     {
       "author": "Daniel Carvajal",
       "rating": 5,
       "date": "May 2026",
       "text": "⭐⭐⭐⭐⭐\nRoy was extremely helpful throughout the entire process and made everything easy and stress-free. He was professional, responsive, and always willing to answer my questions. He truly helped make the process smoother from beginning to end. Highly recommend working with Roy and the team at Tverdov Housing",
-      "id": "daniel-carvajal-30"
+      "id": "daniel-carvajal-37"
     },
     {
       "author": "luis m De La Cruz",
       "rating": 5,
       "date": "May 2026",
       "text": "Roy good job for help me get mi apartment  100 % responsability with me and good representation  tank you Roy",
-      "id": "luis-m-de-la-cruz-31"
+      "id": "luis-m-de-la-cruz-38"
     },
     {
       "author": "Jessica Mercado",
       "rating": 5,
       "date": "May 2026",
       "text": "Roy was incredibly helpful throughout the entire apartment rental process. He was professional, responsive, and made everything feel smooth and stress-free from start to finish.",
-      "id": "jessica-mercado-32"
+      "id": "jessica-mercado-39"
     },
     {
       "author": "Henry Chedid",
       "rating": 5,
       "date": "April 2026",
       "text": "Roy was very helpful and easy to work with. He answered all of our questions about the house and even pointed out things we might have missed, which was both refreshing and much appreciated",
-      "id": "henry-chedid-33"
+      "id": "henry-chedid-40"
     },
     {
       "author": "Bryan Sun",
       "rating": 5,
       "date": "April 2026",
       "text": "Our leasing agent Roy really helped a bunch through the searching process! He was also very communicative and made sure that we were taken care of. He even managed to get us a house students normally wouldn’t be able to lease, if that doesn’t speak for itself then I don’t know what will. Overall great experience, would highly recommend Roy as a leasing agent, you won’t regret it!!",
-      "id": "bryan-sun-34"
+      "id": "bryan-sun-41"
     },
     {
       "author": "Isabel Paz",
       "rating": 5,
       "date": "April 2026",
       "text": "Roy, was very nice and he gave us the right information.",
-      "id": "isabel-paz-35"
+      "id": "isabel-paz-42"
     },
     {
       "author": "Kaitlin Rogers",
       "rating": 5,
       "date": "April 2026",
       "text": "Roy has been such an amazing help through the entire process , from setting a day to view the home and being patient with rescheduling. He was very helpful answering any and all questions I had at any time of the day, regarding every part of the process. I’d recommend him to anyone lol having to work with an agent.",
-      "id": "kaitlin-rogers-36"
+      "id": "kaitlin-rogers-43"
     },
     {
       "author": "tyrone solomon",
       "rating": 5,
       "date": "January 2026",
       "text": "My experience with Tverdov housing was good and professional and was made great by the reliable and devoted help of Roy who took extra measures to ensure we found the perfect place to match our needs and budget,  he was very informative and considerate at every  step of the journey with professionalism",
-      "id": "tyrone-solomon-37"
+      "id": "tyrone-solomon-44"
     },
     {
       "author": "Calvin MacDougal",
       "rating": 5,
       "date": "December 2025",
       "text": "Super helpful guy made it really easy to get a tour and see the property and had answers to all questions we had, thank you to Roy.",
-      "id": "calvin-macdougal-38"
+      "id": "calvin-macdougal-45"
     },
     {
       "author": "Riley Conaway",
       "rating": 5,
       "date": "December 2025",
       "text": "Roy was a pleasure to work with. Very responsive, respectful and punctual. Made the whole process super easy for me and my friends.",
-      "id": "riley-conaway-39"
+      "id": "riley-conaway-46"
     },
     {
       "author": "Adrian Gonzalez",
       "rating": 5,
       "date": "December 2025",
       "text": "I am very satisfied with the experience and the understanding of agent Roy.",
-      "id": "adrian-gonzalez-40"
+      "id": "adrian-gonzalez-47"
     },
     {
       "author": "stephen adu-boahen",
       "rating": 5,
       "date": "December 2025",
       "text": "I had a fantastic experience! Everything was smooth, professional, and exactly as expected. Highly recommended. Thank you Roy.",
-      "id": "stephen-adu-boahen-41"
+      "id": "stephen-adu-boahen-48"
     },
     {
       "author": "Shyla Kohli",
       "rating": 5,
       "date": "December 2025",
       "text": "Great experience working with Roy! He provided many options and was very helpful with our questions.",
-      "id": "shyla-kohli-42"
+      "id": "shyla-kohli-49"
     },
     {
       "author": "thayna",
       "rating": 5,
       "date": "November 2025",
       "text": "Very organized house tours and great communication! Roy was very helpful and kept us updated with any relevant information while my roommates and I selected a house",
-      "id": "thayna-43"
+      "id": "thayna-50"
     },
     {
       "author": "Ayush Sathish",
       "rating": 5,
       "date": "November 2025",
       "text": "My host, Roy, was really great.  He was a very nice person who aimed at taking care of our needs as much as he could. He was very accommodating and honest with his opinions which we liked and we related to him and his experiences as he was a Rutgers student as well.  Very helpful and genuine person!",
-      "id": "ayush-sathish-44"
+      "id": "ayush-sathish-51"
     },
     {
       "author": "Ashwin Lobo",
       "rating": 5,
       "date": "November 2025",
       "text": "Roy gave a great tour of the house. Very informative and enthusiastic. Explained details of the lease very well.",
-      "id": "ashwin-lobo-45"
+      "id": "ashwin-lobo-52"
     },
     {
       "author": "Peter",
       "rating": 5,
       "date": "November 2025",
       "text": "My leasing agent was Roy. Roy was very helpful and careful in explaining the lease to me and showing me the property. Responded to all my messages quickly with sufficient answers. He was able to help smooth out the bumps in the road in signing. Very appreciative!",
-      "id": "peter-46"
+      "id": "peter-53"
     },
     {
       "author": "Rohit Grover",
       "rating": 5,
       "date": "November 2025",
       "text": "We had a great experience working with Roy!  Roy was always responsive, professional, and went above and beyond to ensure we found the right place. We’d without a doubt recommend Roy.",
-      "id": "rohit-grover-47"
+      "id": "rohit-grover-54"
     },
     {
       "author": "KARINA KITSIKOPOULOS",
       "rating": 5,
       "date": "November 2025",
       "text": "Roy was extremely helpful and we were able to sign our lease for our favorite house day of tour! Could not have asked for a more smoother experience!!- Karina",
-      "id": "karina-kitsikopoulos-48"
+      "id": "karina-kitsikopoulos-55"
     },
     {
       "author": "Victor Martin",
       "rating": 5,
       "date": "November 2025",
       "text": "Roy was a pleasure to work with. He was super helpful, responsive, and went out of his way to make sure everything went smoothly. I really appreciated his help and professionalism.",
-      "id": "victor-martin-49"
+      "id": "victor-martin-56"
     },
     {
       "author": "Ch1llz",
       "rating": 5,
       "date": "November 2025",
       "text": "Roy was amazing had a great time visiting houses and was able to find a house",
-      "id": "ch1llz-50"
+      "id": "ch1llz-57"
     },
     {
       "author": "Alana Giomi",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was so helpful and efficient with the process of finding a house. So grateful!!",
-      "id": "alana-giomi-51"
+      "id": "alana-giomi-58"
     },
     {
       "author": "Jason Zhang",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was a fantastic help in helping my friend and me find a place off campus. He was quick to respond and did an excellent job giving us a tour of the place, and was very polite.",
-      "id": "jason-zhang-52"
+      "id": "jason-zhang-59"
     },
     {
       "author": "Yubee Kim",
       "rating": 5,
       "date": "October 2025",
       "text": "Great experience with Roy Lee, he made the process finding a house very easy and listened to exactly what we were looking for!",
-      "id": "yubee-kim-53"
+      "id": "yubee-kim-60"
     },
     {
       "author": "Shaili Holden",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy Lee was extremely helpful, friendly, and understanding! I had called the number on a Tverdov, and within a few hours, he sent a list of houses within our budget, and they were the best deals we'd seen. Super easy to communicate with him, even as college students, and would definitely recommend their services!",
-      "id": "shaili-holden-54"
+      "id": "shaili-holden-61"
     },
     {
       "author": "Soorya Sastri",
       "rating": 5,
       "date": "October 2025",
       "text": "Had a great experience working with Roy and Tverdov to find a house for me and my group. They got us settled with a great property",
-      "id": "soorya-sastri-55"
+      "id": "soorya-sastri-62"
     },
     {
       "author": "Adnan Saifee",
       "rating": 5,
       "date": "October 2025",
       "text": "Had a great experience working with this guy name Roy Lee to find a house to live at. Hopefully the rest goes good as well.",
-      "id": "adnan-saifee-56"
+      "id": "adnan-saifee-63"
     },
     {
       "author": "Lingesh Ranjith",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy helped us with the touring process well and let us know all the details of the house. Tverdov has some really good prices when we looked around and all their houses are nicer than what I’ve seen before!",
-      "id": "lingesh-ranjith-57"
+      "id": "lingesh-ranjith-64"
     },
     {
       "author": "Carly Vos",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was really helpful in giving us information about the housing and taking us on tours",
-      "id": "carly-vos-58"
+      "id": "carly-vos-65"
     },
     {
       "author": "Cory Ferris",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was awesome to work with! He really knows his stuff and helped me understand everything about the properties we looked at. Super patient, easy to talk to, and always quick to respond. I felt really confident throughout the whole process thanks to him — definitely recommend!",
-      "id": "cory-ferris-59"
+      "id": "cory-ferris-66"
     },
     {
       "author": "Irfan Shihab",
       "rating": 5,
       "date": "October 2025",
       "text": "I had an incredibly pleasant experience with Tverdov Housing and Roy who helped me through the entire process. Roy was understanding and helpful throughout the process and helped us get the house that we wanted.",
-      "id": "irfan-shihab-60"
+      "id": "irfan-shihab-67"
     },
     {
       "author": "Sydney Paese",
       "rating": 4,
       "date": "October 2025",
       "text": "We had a great experience working with Roy! Even though we didn’t end up getting a house through him, he went above and beyond for us every step of the way. Roy was always responsive, professional, and genuinely cared about helping us find the right place. It’s clear he puts clients first and truly loves what he does. We’d absolutely recommend Roy to anyone looking for a dedicated and trustworthy realtor!",
-      "id": "sydney-paese-61"
+      "id": "sydney-paese-68"
     },
     {
       "author": "Ryann Iannotti",
       "rating": 4,
       "date": "October 2025",
       "text": "Every time tverdov sends me an automated message asking for my feedback on my experience with them, I think about writing to them about how neglectful and unresponsive my landlord is—like, will go a week before responding to an email and allowed our dryer to go unfixed for about 2 months kind of unresponsive. And before searching for an apartment recently, this had been my only experience with tverdov. However, the past couple of weeks I’ve had the pleasure of working with Roy Lee, a leasing agent at tverdov, who helped me and my roommates search for an apartment, provided so much information and never made me feel bad about asking a million questions, and significantly changed the negative feelings I had associated with tverdov. Seriously, he made a fairly overwhelming experience as seamless as such a process can be for someone as indecisive and inexperienced as me. He single-handedly changed this review to what it is from the 2 star review it could’ve been.",
-      "id": "ryann-iannotti-62"
+      "id": "ryann-iannotti-69"
     },
     {
       "author": "Bella Decker",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was very helpful in our hunt for housing. He was very knowledgeable and detail oriented as our group had many questions that he answered very well about different properties",
-      "id": "bella-decker-63"
+      "id": "bella-decker-70"
     },
     {
       "author": "Mahim Tamzid",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was amazing to work with. He was very patient while my group was finalizing housing details. Highly recommended.",
-      "id": "mahim-tamzid-64"
+      "id": "mahim-tamzid-71"
     },
     {
       "author": "Daniella Barros",
       "rating": 5,
       "date": "October 2025",
       "text": "I had a great experience finding my senior year home with Roy! He was very patient and knowledgeable, always ready to help.",
-      "id": "daniella-barros-65"
+      "id": "daniella-barros-72"
     },
     {
       "author": "Jake Conklin",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy was very helpful with the process of touring the units I was interested in and was always open to communicate when I had questions.",
-      "id": "jake-conklin-66"
+      "id": "jake-conklin-73"
     },
     {
       "author": "Luke Christie",
       "rating": 5,
       "date": "October 2025",
       "text": "Roy is the absolute man. He was so helpful in helping us set up tours and was always quick with replying. He even waited for us after hours to secure our lease. Could not recommend better!",
-      "id": "luke-christie-67"
+      "id": "luke-christie-74"
     },
     {
       "author": "Safwan Ahmed",
       "rating": 5,
       "date": "August 2025",
       "text": "Roy was very helpful and responded always on time. Big help and everything was a seamless process 🫡",
-      "id": "safwan-ahmed-68"
+      "id": "safwan-ahmed-75"
     },
     {
       "author": "Paula Vallejo",
       "rating": 5,
       "date": "August 2025",
       "text": "Roy provides excellent service and answered our questions promptly. Thank you very much.",
-      "id": "paula-vallejo-69"
+      "id": "paula-vallejo-76"
     },
     {
       "author": "vaibhav naik",
       "rating": 5,
       "date": "August 2025",
       "text": "Roy from Tverdov Housing was a great help in finding us a good rental home. He was professional and made the process smooth and hassle-free.",
-      "id": "vaibhav-naik-70"
+      "id": "vaibhav-naik-77"
     },
     {
       "author": "Aaditya Khode",
       "rating": 5,
       "date": "August 2025",
       "text": "Roy was extremely helpful — always available to answer our questions and walk us through the process with ease. His timely communication was outstanding — he responded super fast to every concern or doubt we had. We truly appreciated his professional, responsive, and supportive guidance in helping us secure that one property.",
-      "id": "aaditya-khode-71"
+      "id": "aaditya-khode-78"
     },
     {
       "author": "Jacob Storch",
       "rating": 5,
       "date": "July 2025",
       "text": "Very helpful and caring with the whole move-in process with Roy. The guy is nothing short of amazing.",
-      "id": "jacob-storch-72"
+      "id": "jacob-storch-79"
     },
     {
       "author": "Jeanne Hertrich",
       "rating": 5,
       "date": "July 2025",
       "text": "Roy was very prompt, professional and a very pleasant person. I would highly recommend him.",
-      "id": "jeanne-hertrich-73"
+      "id": "jeanne-hertrich-80"
     },
     {
       "author": "Palak Khurana",
       "rating": 5,
       "date": "July 2025",
       "text": "Roy was very helpful throughout the whole process!",
-      "id": "palak-khurana-74"
+      "id": "palak-khurana-81"
     },
     {
       "author": "Corinne Lamb",
       "rating": 5,
       "date": "July 2025",
       "text": "Roy is great, super helpful and always responds to any questions or concerns you have! Reach out to Roy!!",
-      "id": "corinne-lamb-75"
+      "id": "corinne-lamb-82"
     },
     {
       "author": "Jack Saad",
       "rating": 5,
       "date": "June 2025",
       "text": "I was looking to rent an apartment as a new Rutgers student and was a little worried as I was starting my search a little late. From touring the units I was interested in to signing a lease for this upcoming year, the whole process was extremely quick and Roy was a great help along the way, making sure I got the unit I was most interested in. Now I can just look forward to starting the year without any headaches about housing!",
-      "id": "jack-saad-76"
+      "id": "jack-saad-83"
     },
     {
       "author": "Luke Christie",
       "rating": 5,
       "date": "February 2024",
       "text": "Roy is the man. He helped us get convenient tours and made our lives a lot easier. He responded quickly and worked very efficiently. Would recommend to anyone.",
-      "id": "luke-christie-77"
+      "id": "luke-christie-84"
     },
     {
       "author": "Hubert Lee",
       "rating": 5,
       "date": "February 2025",
       "text": "Roy has helped me a lot and was very helpful in securing the housing and the process!",
-      "id": "hubert-lee-78"
+      "id": "hubert-lee-85"
     },
     {
       "author": "Nicole",
       "rating": 5,
       "date": "February 2025",
       "text": "Roy was such a pleasure to work with! He was very efficient and quick when it came to answering questions and getting the signing/ leasing process done!! Thank you Roy for everything, you’re awesome!!!",
-      "id": "nicole-79"
+      "id": "nicole-86"
     },
     {
       "author": "Fiona Doyle",
       "rating": 5,
       "date": "February 2025",
       "text": "Roy was very helpful and easy to work with when my friends and I were searching for a house to live in next year.",
-      "id": "fiona-doyle-80"
+      "id": "fiona-doyle-87"
     },
     {
       "author": "Ellie Kilgallen",
       "rating": 5,
       "date": "February 2025",
       "text": "I worked with Roy from Tverdov and he was super helpful throughout the process and answered any questions I had throughly and thoughtfully!",
-      "id": "ellie-kilgallen-81"
+      "id": "ellie-kilgallen-88"
     },
     {
       "author": "Lily Tews",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy was very helpful in finding a place for my roommate and I.  He was open to answering all of our questions about utilities, lease signing, and room size.  I would recommend Tverdov to any Rutgers student looking to live off campus :)",
-      "id": "lily-tews-82"
+      "id": "lily-tews-89"
     },
     {
       "author": "Travis Santana",
       "rating": 5,
       "date": "October 2024",
       "text": "Great experience working with Roy. I’ve been looking for housing in the NB area for some tine now and Roy did a great job at helping find a great place.",
-      "id": "travis-santana-83"
+      "id": "travis-santana-90"
     },
     {
       "author": "Ryleigh Lamela",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy Lee was extremely helpful and informative throughout the usually difficult process of securing a place to rent for the upcoming school year. Roy helped us get a house in one day and truly cared about my friends and I. I highly recommend him for anyone looking to rent a place!",
-      "id": "ryleigh-lamela-84"
+      "id": "ryleigh-lamela-91"
     },
     {
       "author": "Simon Kowerski",
       "rating": 5,
       "date": "October 2024",
       "text": "Working with Roy and Tverdov housing has been great.  He is quick to respond and able to answer any questions we've had to throw at him. I am grateful that he was so helpful in helping us secure a location for next year!",
-      "id": "simon-kowerski-85"
+      "id": "simon-kowerski-92"
     },
     {
       "author": "noelle lewis",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy made finding a house stress free, he was fast, reliable, and very organized. I would most definitely work with Roy again he is the best!",
-      "id": "noelle-lewis-86"
+      "id": "noelle-lewis-93"
     },
     {
       "author": "Nick DeAngelis",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy was super helpful with touring and securing housing seamlessly. Great guy to work with.",
-      "id": "nick-deangelis-87"
+      "id": "nick-deangelis-94"
     },
     {
       "author": "Yvette Mateo",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy has been a delight from day one. He's kind and friendly. I thoroughly enjoyed working alongside with him in seeking and securing our new residence.",
-      "id": "yvette-mateo-88"
+      "id": "yvette-mateo-95"
     },
     {
       "author": "Justforcomments #",
       "rating": 5,
       "date": "October 2024",
       "text": "Great communication and timing. Roy was great and helped us quickly secure the property.",
-      "id": "justforcomments--89"
+      "id": "justforcomments--96"
     },
     {
       "author": "Steven McCaffery",
       "rating": 5,
       "date": "October 2024",
       "text": "Roy our tour guide was a great help for us finding our spot. Professional, engage-able, and most of all honest.  Would definitely recommend.",
-      "id": "steven-mccaffery-90"
+      "id": "steven-mccaffery-97"
     },
     {
       "author": "demi sedereas",
       "rating": 5,
       "date": "October 2024",
       "text": "I had a great experience working with Roy! Roy was super helpful, organized, and reliable. He made the process so easy. I highly recommend Roy! He’s the best!",
-      "id": "demi-sedereas-91"
+      "id": "demi-sedereas-98"
     },
     {
       "author": "Ayla Abtahi",
       "rating": 5,
       "date": "October 2024",
       "text": "Had the best experience working with Roy. He made sure we were able to see the house we were interested in in almost no time. Definitely will use them again in the future if we need a new home!",
-      "id": "ayla-abtahi-92"
+      "id": "ayla-abtahi-99"
     },
     {
       "author": "Anya Hogan",
       "rating": 5,
       "date": "October 2024",
       "text": "My group and I just got our house for Fall 2025 and it couldn’t have been done without Roy. He was so easy to communicate with and we were able to tour and get the house in less than 24 hours! Highly appreciate Roy!",
-      "id": "anya-hogan-93"
+      "id": "anya-hogan-100"
     },
     {
       "author": "Nicholas Atwell",
       "rating": 5,
       "date": "September 2024",
       "text": "Working with Tverdov Housing was a smooth experience. Roy is very helpful and kept everyone well informed throughout the whole process.",
-      "id": "nicholas-atwell-94"
+      "id": "nicholas-atwell-101"
     },
     {
       "author": "Jackie Hong",
       "rating": 5,
       "date": "September 2024",
       "text": "I had a great experience working with Tverdov Housing and Roy when finding last second housing for the semester. Roy was always available, quick to answer questions, and transparent about the process.",
-      "id": "jackie-hong-95"
+      "id": "jackie-hong-102"
     },
     {
       "author": "Akasha Raddalgoda",
       "rating": 5,
       "date": "August 2024",
       "text": "Roy and the team at Tverdov housing were excellent with helping solve my Rutgers housing needs. Would highly recommend to a friend.",
-      "id": "akasha-raddalgoda-96"
+      "id": "akasha-raddalgoda-103"
     },
     {
-      "id": "v-97",
+      "id": "v-104",
       "author": "v",
       "rating": 5,
       "date": "December 2025",
