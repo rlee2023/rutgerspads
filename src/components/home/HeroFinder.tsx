@@ -14,16 +14,10 @@ const n = (g: number) => (g === 8 ? "8+" : String(g));
 /** A group size, or a range for groups still deciding ("5 or 6"). */
 type Size = { min: number; max: number };
 
-function whoLabel(size: Size | null, singles: boolean) {
-  const label = size
-    ? size.min === size.max
-      ? size.max === 8
-        ? "8+ people"
-        : people(size.max)
-      : `${size.min}–${n(size.max)} people`
-    : null;
-  if (label && singles) return `${label}, own rooms`;
-  return label ?? (singles ? "Own rooms" : null);
+function whoLabel(size: Size | null) {
+  if (!size) return null;
+  if (size.min !== size.max) return `${size.min}–${n(size.max)} people`;
+  return size.max === 8 ? "8+ people" : people(size.max);
 }
 
 /** Tap one number for a size; tap a second to make a range; tap again to start over. */
@@ -53,10 +47,16 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
 
   // A range has to fit its larger number, so everyone fits either way.
   const group = size?.max ?? null;
-  const filters = useMemo(() => ({ ...DEFAULT_FILTERS, group, singles, mode, max }), [group, singles, mode, max]);
+  // Someone moving in alone has their own bedroom anyway, so the choice only applies to groups.
+  const solo = size?.max === 1;
+  const ownRooms = singles && !solo;
+  const filters = useMemo(
+    () => ({ ...DEFAULT_FILTERS, group, singles: ownRooms, mode, max }),
+    [group, ownRooms, mode, max],
+  );
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
   const qs = serializeFilters(filters);
-  const suggestions = useMemo(() => priceSuggestions(rentals, mode, singles ? "singles" : "shared"), [rentals, mode, singles]);
+  const suggestions = useMemo(() => priceSuggestions(rentals, mode, ownRooms ? "singles" : "shared"), [rentals, mode, ownRooms]);
 
   // The bar sits low in the hero on laptops, so bring an opened card fully into view.
   const reveal = () =>
@@ -82,7 +82,7 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
     };
   }, [whoOpen]);
 
-  const who = whoLabel(size, singles);
+  const who = whoLabel(size);
   const count = (
     <p aria-live="polite" className="text-[13px] text-muted">
       {results.length ? (
@@ -90,7 +90,7 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
           <b className="font-semibold text-ink">{plural(results.length, "place")}</b> fit
         </>
       ) : (
-        "Nothing fits yet. Try sharing rooms or a higher budget."
+        ownRooms ? "Nothing fits yet. Try turning off Singles only, or a higher budget." : "Nothing fits yet. Try a higher budget."
       )}
     </p>
   );
@@ -110,7 +110,10 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
             aria-controls={whoPanelId}
             className={`${segment} ${whoOpen ? "bg-wash" : "hover:bg-wash"}`}
           >
-            <span className="text-xs font-semibold text-ink">Who</span>
+            {/* The bedroom choice rides on the label, so the headcount below never gets cut off. */}
+            <span className="truncate text-xs font-semibold text-ink">
+              Who{ownRooms && <span className="font-normal text-muted"> · singles</span>}
+            </span>
             <span className={`truncate text-sm ${who ? "font-semibold text-ink" : "text-muted"}`}>{who ?? "Add people"}</span>
           </button>
 
@@ -156,22 +159,25 @@ export default function HeroFinder({ rentals }: { rentals: Rental[] }) {
                     : `Places that fit at least ${n(size.max)}, so everyone fits either way.`}
               </p>
 
-              <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
-                <span>
-                  <span className="block text-sm font-semibold">Own bedrooms</span>
-                  <span className="block text-[13px] text-muted">A single for everyone; rent split by bedroom</span>
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={singles}
-                  aria-label="Own bedrooms"
-                  onClick={() => setSingles(!singles)}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${singles ? "bg-scarlet" : "bg-line"}`}
-                >
-                  <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-[left] ${singles ? "left-[22px]" : "left-0.5"}`} />
-                </button>
-              </div>
+              {/* "Singles only": the students' own term, and the same name as the switch on the rentals page. */}
+              {!solo && (
+                <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
+                  <span>
+                    <span className="block text-sm font-semibold">Singles only</span>
+                    <span className="block text-[13px] text-muted">Everyone gets their own bedroom.</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={singles}
+                    aria-label="Singles only: everyone gets their own bedroom"
+                    onClick={() => setSingles(!singles)}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${singles ? "bg-scarlet" : "bg-line"}`}
+                  >
+                    <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-[left] ${singles ? "left-[22px]" : "left-0.5"}`} />
+                  </button>
+                </div>
+              )}
 
               <div className="mt-4 border-t border-line pt-3">{count}</div>
             </div>
