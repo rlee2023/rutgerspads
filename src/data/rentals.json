@@ -1,103 +1,6 @@
 {
-  "syncedAt": "2026-10-14T23:05:27.137Z",
+  "syncedAt": "2026-10-22T16:45:22.438Z",
   "rentals": [
-    {
-      "id": "11-guilden-st-apt-1",
-      "address": "11 Guilden St",
-      "unit": "Apt 1",
-      "propertyType": "apartment",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 2,
-      "baths": 1,
-      "legalOccupancy": 3,
-      "occupancyListed": true,
-      "rent": 2374,
-      "perPerson": 791,
-      "amenities": {
-        "heat": "Forced Heat",
-        "cooling": "Central Air",
-        "laundry": true,
-        "hasDriveway": false,
-        "drivewaySpots": null,
-        "streetParking": "3 passes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": true,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.4984164,
-      "lng": -74.4520223,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/44faeac7-a98c-4d3b-aa9c-78aa563b29a7/large.jpeg",
-        "https://images.cdn.appfolio.com/tverdov/images/068abf70-108b-4e74-974a-f1eac562266d/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/eaf3b014-b4ed-4b83-ae0a-4fe58d72ba50/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/4a639c78-7476-41af-9a4f-f22989d106df/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/2e1f17e2-d736-49ff-80eb-76f5c04ca101/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/ec9a258d-b37e-4810-a91b-5a24566a0564/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/7ee164b4-ed7b-40c4-9b69-92e5eb1f13e7/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/97bb91c8-e69c-49b8-8415-122dfb3ce60f/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/86d0474e-d699-4758-b1eb-af31a80dcf58/large.jpg"
-      ],
-      "videoId": "I4i2IA4X-3E",
-      "tours": [],
-      "description": "Come check out this awesome multi-family house located seconds from Old Queens Tavern, the Verve, College Ave and more.\n\nThe apartment features 2 spacious bedrooms, 1 bath, with living room, cute kitchen and central air and forced heat.\n\nOwner handles lawn and snow. Garage is not usable for parking. Pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
-      "deposit": null,
-      "appfolioId": "5048db59-605e-4c12-8aa9-c18d926fb725",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "11-guilden-st-apt-2",
-      "address": "11 Guilden St",
-      "unit": "Apt 2",
-      "propertyType": "apartment",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 3,
-      "baths": 1,
-      "legalOccupancy": 4,
-      "occupancyListed": true,
-      "rent": 3454,
-      "perPerson": 864,
-      "amenities": {
-        "heat": "Forced Heat",
-        "cooling": "Central Air",
-        "laundry": false,
-        "hasDriveway": false,
-        "drivewaySpots": null,
-        "streetParking": "3 passes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": true,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.4983959,
-      "lng": -74.452036,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/026bd05c-458d-4d08-ada2-d44f767ea321/large.jpeg",
-        "https://images.cdn.appfolio.com/tverdov/images/16ff30ed-938a-4d19-bb85-4c1129da358e/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/aeb6eea0-d807-4a76-bcb9-f89cfb062672/large.jpeg",
-        "https://images.cdn.appfolio.com/tverdov/images/5e9eaf22-559e-44fc-a803-f524a46d6d84/large.jpeg",
-        "https://images.cdn.appfolio.com/tverdov/images/4648f3ee-f32a-451d-90fe-bb40d19a212c/large.jpeg",
-        "https://images.cdn.appfolio.com/tverdov/images/d64f46a1-fbf6-4f3e-925f-dd5d6b94b11b/large.jpeg"
-      ],
-      "videoId": "I4i2IA4X-3E",
-      "tours": [],
-      "description": "Come check out this awesome multi-family house located seconds from Old Queens Tavern, the Verve, College Ave and more.\n\nThe apartment features 3 spacious bedrooms, 1 bath, with living room, cute kitchen and central air and forced heat.\n\nOwner handles lawn and snow. Garage is not usable for parking. Pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
-      "deposit": null,
-      "appfolioId": "650bae2e-aabd-40f1-9b0c-1c1539090144",
-      "direct": false,
-      "furnished": false
-    },
     {
       "id": "115-central-ave-apt-1",
       "address": "115 Central Ave",
@@ -155,7 +58,6 @@
       "description": "Our latest luxury new construction student rental is here! This townhouse style unit features 2 floors of luxury living. 4 bedrooms 3 full baths, in-unit laundry, central air and not a detail missed to make your living situation the envy of your friends.\n\nThe first floor features an open concept with living room, dining and kitchen (complete with an island for eating and hanging out). There is a full bath and bedroom as well. The second floor features three more bedrooms, two full baths (including a jack and jill style bathroom) and in-unit laundry. With soaring ceilings, lots of natural light and plenty of greenery on the lot, this is the quiet, picturesque living you envisioned when you decided to come to Rutgers.\n\nEach unit has 1 driveway parking space and 1 street pass available as well.\n\nTenants pay all utilities, pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "004339df-c08e-4bd8-83b6-4c8b6621ec53",
-      "direct": false,
       "furnished": false
     },
     {
@@ -216,7 +118,6 @@
       "description": "Our latest luxury new construction student rental is here! This townhouse style unit features 2 floors of luxury living. 4 bedrooms 3 full baths, in-unit laundry, central air and not a detail missed to make your living situation the envy of your friends.\n\nThe first floor features an open concept with living room, dining and kitchen (complete with an island for eating and hanging out). There is a full bath and bedroom as well. The second floor features three more bedrooms, two full baths (including a jack and jill style bathroom) and in-unit laundry. With soaring ceilings, lots of natural light and plenty of greenery on the lot, this is the quiet, picturesque living you envisioned when you decided to come to Rutgers.\n\nEach unit has 1 driveway parking space and 1 street pass available as well.\n\nTenants pay all utilities, pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "8909e967-6329-4895-9961-bd717fbc83ea",
-      "direct": false,
       "furnished": false
     },
     {
@@ -269,7 +170,6 @@
       "description": "This property is a hidden gem on Easton Ave! The location is incredible as you are within a stones throw to Hansel n Griddle, Old Queens Tavern and Playa Bowls. Practically fall out of bed and onto College Ave and the Easton Ave nightlife.\n\nThe apartment itself features hardwood floors throughout. A cute living room and kitchen area and two bedrooms and one full bath on each floor of living space. The apartment is heated with steam radiators and tenants are allowed to install window AC units.\n\nIf you would like to setup a viewing please email roy@tvdhousing.com or call 732-832-3028!",
       "deposit": null,
       "appfolioId": "9a468522-a12b-4bf7-8eaa-8ada7ed3ec21",
-      "direct": false,
       "furnished": false
     },
     {
@@ -319,7 +219,6 @@
       "description": "Welcome to 129 Louis St! This 2 family house is completely updated and ready for you to call it home. This first floor apartment features 3 large bedrooms with a spacious living room and an updated kitchen that has granite countertops. There is an updated bathroom as well. High ceilings only add to the charm of this apartment and then you have shared laundry facilities in the basement.\n\nThe unit has steam radiator heat and window AC units that tenants can install. Finally, there is parking in the rear for 2 cars and 3 street passes that come with the apartment.\n\nThe location is great as you're right down the street from Joes Liquors, NAMLI and the Scarlet Deli. Meaning you have breakfast, lunch and dinner covered!\n\nPets are allowed on a case by case basis.\n\nFor a viewing and more info you must CALL 732-832-3028 or EMAIL roy@tvdhousing.com. If you would like to see virtual tours of places we have available please subscribe to our Youtube channel: Tverdov Housing and follow us on Instagram: tverdovhousing for property updates as well!",
       "deposit": null,
       "appfolioId": "dcab90fa-1e54-4c26-acf5-f4b8eedf8f64",
-      "direct": false,
       "furnished": false
     },
     {
@@ -372,7 +271,6 @@
       "description": "Tremendous location! 138 Hamilton St is seconds from all the action. Located right near the Yard, the Verve, the train station. Open the door and the energy of New Brunswick hits you immediately. This second floor apartment was recently updated and has four spacious bedrooms, two updated full baths, a nice updated kitchen and hardwood floors throughout. Tenants pay all utilities. Gas is shared with downstairs unit. For a viewing and more info email roy@tvdhousing.com or call 732-832-3028",
       "deposit": null,
       "appfolioId": "5aa63b9d-3025-451c-ad05-4ed9a3b7d08d",
-      "direct": false,
       "furnished": false
     },
     {
@@ -396,7 +294,7 @@
         "laundry": true,
         "hasDriveway": true,
         "drivewaySpots": null,
-        "streetParking": "Yes",
+        "streetParking": "3 passes",
         "utilitiesIncluded": false
       },
       "pets": {
@@ -414,7 +312,6 @@
       "description": "A huge fully updated apartment on Hartwell St just waiting for you to call home! This spacious apartment boasts 5 bedrooms 2 full baths and has all the bells and whistles you need to call it home. Lots of parking and centrally located in Ward 6, this house is 2 blocks from Easton Ave. Tenants pay all utilities. Pets allowed on a case by case basis.\n\nTo setup a tour email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "afc22509-d459-42cb-972a-ac7695b7386b",
-      "direct": false,
       "furnished": false
     },
     {
@@ -438,7 +335,7 @@
         "laundry": true,
         "hasDriveway": true,
         "drivewaySpots": null,
-        "streetParking": "Yes",
+        "streetParking": "3 passes",
         "utilitiesIncluded": false
       },
       "pets": {
@@ -463,7 +360,6 @@
       "description": "A huge fully updated apartment on Hartwell St just waiting for you to call home! This spacious apartment boasts 2 bedrooms and 1 bath and has all the bells and whistles you need to call it home. Lots of parking and centrally located in Ward 6, this house is 2 blocks from Easton Ave. Tenants pay all utilities. Pets allowed on a case by case basis.\n\nTo setup a tour email roy@tvdhousing.com or CALL 732-832-3028",
       "deposit": null,
       "appfolioId": "bd8f4956-cf6e-4b2e-be89-57021830eb39",
-      "direct": false,
       "furnished": false
     },
     {
@@ -512,7 +408,6 @@
       "description": "This is a charming and well kept home minutes away from Cook Douglass campus at Rutgers University.\n\nThis first floor apartment features soaring ceilings in every room. There is a gigantic living room area. Off the living room are two spacious bedrooms, a full bathroom, a cozy and updated kitchen and a bedroom to the rear.\n\nThere is laundry in the basement and shared driveway parking on the side of the property. The apartment is heated via steam radiators and tenants are allowed to install window AC units.\n\nIf you would like to setup a viewing for this apartment please email: roy@tvdhousing.com or call 732-832-3028!",
       "deposit": null,
       "appfolioId": "53d4343f-438f-4591-8ff7-ded141f334df",
-      "direct": false,
       "furnished": false
     },
     {
@@ -567,7 +462,6 @@
       "description": "Come check out 200 Hamilton St!\n\nThis apartment has an open concept living room and kitchen with new cabinets and soaring ceilings! There are two full bathrooms and four spacious bedrooms with lots of closet space. You have your own Central Air and Forced Heat and your own hot water system.\n\nIt's located a short walk away from Rutgers University and comes with 3 street parking passes.\n\nFor a viewing and more info please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also subscribe to our Youtube channel to see some virtual tours and follow us on Instagram for rental features: tverdovhousing.",
       "deposit": 4800,
       "appfolioId": "bf570863-6765-4330-9775-831b6f9e0f07",
-      "direct": false,
       "furnished": false
     },
     {
@@ -622,7 +516,6 @@
       "description": "Come check out 200 Hamilton St!\n\nThis apartment has an open concept living room and kitchen with new cabinets and soaring ceilings! There are two full bathrooms and four spacious bedrooms with lots of closet space. You have your own Central Air and Forced Heat and your own hot water system.\n\nIt's located a short walk away from Rutgers University and comes with 3 street parking passes.\n\nFor a viewing and more info please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also subscribe to our Youtube channel to see some virtual tours and follow us on Instagram for rental features:tverdovhousing.",
       "deposit": null,
       "appfolioId": "d8cd8551-7055-43b4-b282-098e7f1e9810",
-      "direct": false,
       "furnished": false
     },
     {
@@ -677,7 +570,6 @@
       "description": "This a multi-family house that was completely rebuilt 15 years ago! Your apartment features an open concept living room and kitchen with tons of natural light. High ceilings are featured throughout your apartment. There are 4 spacious bedrooms with lots of closet space, 2 full baths, central air and forced heat in each unit. The apartment has everything you can ask for.\n\nEach apartment comes with 3 street parking passes.\n\nIf you would like to setup a tour of this property or any others we have available, please CALL 732-832-3028 or EMAIL: roy@tvdhousing.com. Check out our Youtube channel: Tverdov housing and Instagram: tverdovhousing for other featured properties available!",
       "deposit": null,
       "appfolioId": "a332f122-4734-4fba-9d89-dfb79c076f38",
-      "direct": false,
       "furnished": false
     },
     {
@@ -727,7 +619,6 @@
       "description": "This spacious 2nd floor apartment might be what you need. The apartment has hardwood floors and features 4 bedrooms, a large living room and nice kitchen. There is parking on the street available. Tenants pay for all utilities.\n\nFor a viewing and more info please call 732-832-3028 or email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "ed5de5c0-3abc-426b-b73c-4890346423f2",
-      "direct": false,
       "furnished": false
     },
     {
@@ -769,7 +660,6 @@
       "description": "Welcome to this well kept second floor apartment that has hardwood floors throughout, 4 single bedrooms, 1 bath and a spacious living room and galley kitchen.\n\nThe apartment is heated with steam radiators and tenants can install window AC units. Laundry in the basement, driveway parking, this house has it all!\n\nFor a viewing and more info please email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "c52fd033-b322-4332-b1dd-df61e54c871c",
-      "direct": false,
       "furnished": false
     },
     {
@@ -793,7 +683,7 @@
         "laundry": true,
         "hasDriveway": true,
         "drivewaySpots": null,
-        "streetParking": "Yes",
+        "streetParking": "3 passes",
         "utilitiesIncluded": false
       },
       "pets": {
@@ -822,7 +712,6 @@
       "description": "Check out this awesome apartment at 23 Dix St! The apartment features 3 floors of living. 4 bedrooms 2 baths, open concept living room and kitchen and huge downstairs finished basement! The apartment has hardwood floors in the bedrooms and tiled floors in all the common areas.\n\nThere is an in-unit washer/dryer and the apartment has steam radiator heat throughout. Tenants can install window AC units. There is also driveway parking.\n\nFor a viewing and more info please CALL 732-832-3028 or EMAIL roy@tvdhousing.com You can also follow us on Instagram: tverdovhousing or subscribe to our Youtube channel: Tverdov Housing to see more places that we have available!",
       "deposit": null,
       "appfolioId": "26227d82-b8e8-44fe-8f16-08632ac030c6",
-      "direct": false,
       "furnished": false
     },
     {
@@ -875,7 +764,6 @@
       "description": "Welcome to 245 Hamilton St! This is a charming second floor apartment with everything you need to live comfortably. The apartment was gutted to the studs in 2025 and re-done! New windows, insulation, flooring, sheetrock, paint, new bathroom and new kitchen. Plus Central Air & Forced Heat with driveway parking for 4 cars.\n\nThere are 2 free washers and dryers in the basement. The BRUNSQUICK, a free shuttle service stops right in front of the house every 30 minutes and can take you right to the student center.\n\nFor a viewing and more info, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram: tverdovhousing or subscribe to our Youtube channel (Tverdov Housing) to see properties we have available",
       "deposit": null,
       "appfolioId": "b9750695-fcee-47fe-b5c9-dbf03debf3de",
-      "direct": false,
       "furnished": false
     },
     {
@@ -925,7 +813,6 @@
       "description": "Welcome to 245 Hamilton St! This is a charming first floor apartment with everything you need to live comfortably. The apartment was gutted to the studs in 2025 and has new windows, insulation, new flooring, new sheetrock, paint, new bathroom and new kitchen. Plus Central Air & Forced Heat with driveway parking for 4 cars.\n\nThere are 2 free washers and dryers in the basement. The BRUNSQUICK, a free shuttle service stops right in front of the house every 30 minutes and can take you right to the student center.\n\nFor a viewing and more info, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram: tverdovhousing or subscribe to our Youtube channel (Tverdov Housing) to see properties we have available",
       "deposit": null,
       "appfolioId": "2a273e70-cf5a-4a48-87e2-bf6bb40723af",
-      "direct": false,
       "furnished": false
     },
     {
@@ -976,7 +863,6 @@
       "description": "This is another cute house we have seconds from the Cook Douglass campus of Rutgers University! 27 Comstock St is a renovated house with gorgeous hardwood floors throughout. It has a renovated kitchen with granite countertops, 2 full bathrooms and 3 spacious bedrooms.\n\nThere are steam radiators in the house and window AC units that tenants can bring. The backyard is secluded and there is also driveway parking.\n\nPets allowed on a case by case basis.\n\nFor a viewing and more info, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram: tverdovhousing or subscribe to our Youtube channel (Tverdov Housing) to see properties we have available",
       "deposit": null,
       "appfolioId": "215e80e0-8699-42fb-98a0-0909ad7b42f3",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1028,75 +914,6 @@
       "description": "This house is full of character and craftsmanship! Located at 28 Dix St, the house has a great backyard and driveway parking that can fit 4 cars.\n\nOnce you walk inside you're greeted by a galley kitchen, 2 huge bedrooms and stairs leading to a spacious upstairs living space with 3 more bedrooms. All bedrooms have gorgeous hardwood floors and steam radiator heating. Tenants are allowed to install window AC units.\n\nThe basement is finished and has a large rec space for hanging out and relaxing.\n\nPets are allowed on a case by case basis.\n\nFor a viewing and more info you must CALL 732-832-3028 or EMAIL roy@tvdhousing.com. Please also follow us on Instagram @tverdovhousing and on Youtube: Tverdov Housing to see other properties that we have featured!",
       "deposit": 5520,
       "appfolioId": "ad824640-a2c8-4bf8-93eb-d3303a8f4d9b",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "286-easton-ave",
-      "address": "286 Easton Ave",
-      "unit": null,
-      "propertyType": "house",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2.5,
-      "legalOccupancy": 10,
-      "occupancyListed": true,
-      "rent": 5990,
-      "perPerson": 599,
-      "amenities": {
-        "heat": "Steam Radiator",
-        "cooling": "Window AC",
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": "Yes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": false,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.5032942,
-      "lng": -74.4633932,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/b137f10c-1ea7-418d-8767-a35d1e02e485/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/5c51077f-d33a-47d5-aa3a-50c1642ad7d7/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/518a4aac-9cb2-44b2-9c9f-128ec3c34da0/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/3e61cb2e-0181-4891-b797-431f923a825d/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/3ef661c5-644e-4045-8204-24ad7e9bb4d2/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/d6b7eefc-71b5-4464-b4ec-e9f24493c3ed/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/a53440e2-8a07-40d2-832a-c6023e895731/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/69ff4a8b-1d58-4ead-b8e8-ef5a921fd65d/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/032f1218-70b1-414b-9e40-f39535c9329b/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/615edc9e-1c85-47d4-8e8a-0709b2dc88db/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/7e4c6a78-ca87-41ad-a3f8-584168e84390/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/02fa00a3-cebe-4d3b-95c9-41b50f970f5e/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/cdeb9f48-f098-4240-b424-0555de45ae8b/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/68b7862e-a140-497f-b53e-c23bee60abda/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/f171177a-5a08-48eb-8106-eebab19efaf7/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/272ad7f9-64dd-45ec-af02-430625e1b646/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/cc13a56f-7495-478f-b54b-5b21a387ea23/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/e0bd2eac-10f5-498c-9aee-54d3f0801386/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/a103ef37-39cd-477a-bdd3-c6b88bf8b3a0/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/3a3f6532-19b1-4839-993d-6837cb550cc9/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/b70a8357-4774-4823-84da-76f94dcfff8b/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/596061bb-affa-4bc9-bc99-488e283e7ca1/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/4b552a67-6ec7-4c5c-bd18-3789681cde97/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/01f28ae6-9f76-48d2-a066-fcae135ad14b/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/ad0c95fc-5d3a-4734-86fd-71ad9cac6ffe/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/db7bf749-89be-4ee8-9cb6-8e5f7fc04b11/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/c485e45d-c3d4-4fea-b04b-47ab295cecea/large.jpeg"
-      ],
-      "videoId": null,
-      "tours": [],
-      "description": "Such a beautiful and picturesque property that is waiting for you to call it home. 286 Easton is a very well maintained and spacious 5 bed 2.5 bed house legal for up to 10 people. With a cute porch, large rear deck and serene view of the park across the street, this is suburban living in a city!\n\nThe first floor has two large bedrooms, a living room, kitchen with new cabinets, granite counters a breakfast nook and an island. The basement is finished with a full bath and even a pool table. The backyard has a green backyard and a large deck for relaxing on those cool spring and fall days.\n\nUpstairs are three more large bedrooms and another update bath. The house has steam radiator heat and window AC units that the tenants can install. You simply cannot rent a house this nice, this large, for this value. Email roy@tvdhousing.com or call 732-832-3028 to setup a tour NOW!",
-      "deposit": null,
-      "appfolioId": "23952ff9-8fa4-4e2d-8834-dafc63f7161f",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1151,7 +968,6 @@
       "description": "Welcome to 31 Dix St. This house is one of the nicest houses in New Brunswick! Nestled on a quiet street, 31 Dix St has gorgeous hardwood floors throughout the home. The main floor bathroom is completed updated with marble countertops. The kitchen is also completely updated, with granite countertops and soft close drawers. There are 5 bedrooms with lots of closet space.\n\nThere is a cozy living room area, a huge basement for hanging out and relaxing with a laundry room as well. The backyard is a finished patio space with patio furniture. Driveway parking for 4 cars, steam radiator heat in every room and wall AC units in every room of the house as well.\n\nPets are allowed on a case by case basis, this house has it all!\n\nFor a viewing and more info you must CALL 732-832-3028 or EMAIL roy@tvdhousing.com. Please also follow us on Instagram @tverdovhousing and on Youtube: Tverdov Housing to see other properties that we have featured!",
       "deposit": null,
       "appfolioId": "17061ce1-151f-4a4b-a12f-1dc7af18b4c6",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1207,7 +1023,6 @@
       "description": "Come check out this beautiful apartment at 37 Baldwin St. Located right in the heart of the Rutgers Cook/Douglass off campus community, the house features a spacious living room area, kitchen, bathroom, 3 bedrooms legal for 4 people & washer / dryer in the basement. The apartment has steam radiator heat and window AC units that tenants can install.\n\nFor a viewing and more info please email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "6c6e78d3-174e-42ed-a1a3-43e012744baf",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1258,7 +1073,6 @@
       "description": "Welcome to this newly renovated 4 bedroom, 1 bathroom apartment in the heart of New Brunswick! This apartment has everything you could need - brand new kitchen and bathroom, spacious bedrooms, natural light throughout, laundry in the basement, and two driveway parking spots. Don't miss this opportunity!\n\nTenants are responsible for all utilities. Tenants can bring window A/C units. Pets allowed on a case by case basis. For more information and to set up a tour, email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "74708f82-e8a8-4bfe-a959-e48357c8936d",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1308,7 +1122,6 @@
       "description": "Come check out this absolutely gorgeous apartment at 39 Baldwin St! Nestled in the heart of the Rutgers Cook Douglass off campus community, the house features gorgeous hardwood floors, a beautiful and renovated kitchen with new cabinets and beautiful countertops. There is a beautiful bathroom in the apartment and a very spacious living room area.\n\nOutside is a great front porch to hang out and relax on during nice days and laundry in the basement. The apartment has steam radiator heat and window AC units that tenants can install.\n\nPets are allowed on a case by case basis.\n\nFor a viewing and more info, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram: tverdovhousing or subscribe to our Youtube channel (Tverdov Housing) to see properties we have available",
       "deposit": null,
       "appfolioId": "99891b0b-5e27-4935-89ab-d12f8e1a9e4b",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1362,56 +1175,6 @@
       "description": "Simply put, it is one of the nicest houses in New Brunswick and arguably the nicest one we manage. The entire house was gut renovated in 2022. EVERYTHING is new. The layout was even changed. Beautiful, absolutely beautiful kitchen, accent wall for taking photos, living room...all open concept. The first floor shower is massive. Upstairs are 3 more bedrooms with another full bath. Hardwood floors throughout, Central Air, parking, laundry. You can't beat this place.\n\nTenants pay all utilities. Pets allowed on a case by case basis. For a viewing and more info please call 732-832-3028 or EMAIL roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "feb4b929-4309-4bab-8a69-ddc1b6b34a1b",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "48-guilden-st",
-      "address": "48 Guilden St",
-      "unit": null,
-      "propertyType": "house",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 4,
-      "baths": 2,
-      "legalOccupancy": 7,
-      "occupancyListed": true,
-      "rent": 5758,
-      "perPerson": 823,
-      "amenities": {
-        "heat": "Forced Heat",
-        "cooling": "Central Air",
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": 2,
-        "streetParking": "6 passes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": true,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.498904,
-      "lng": -74.4541381,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/8c6bfcfa-3523-4d94-9db9-18628c7bcf8e/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/4e64c45c-ac3c-4e82-a697-472da07caf40/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/ad9ee58a-c8b3-452e-bae2-910803e06278/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/050b18b4-11c5-4172-93f0-eb161b98fc6a/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/dc16aa10-51e2-4892-812c-bdd61fb4b893/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/6808c417-1446-454d-98c6-7d148c51d5bc/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/a8c47abd-0d92-496e-b612-05a690469047/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/3f4f3181-3651-4084-82db-e7a05b605296/large.jpg"
-      ],
-      "videoId": "AlGpFXhlX0A",
-      "tours": [],
-      "description": "This house was completely renovated in 2018. New siding, new windows, new roof. It has two gorgeous bathrooms, two nice sized living rooms and two kitchens. The downstairs kitchen is part of an open concept living room space and might be the nicest kitchen in New Brunswick. It features an island, granite counters and soft close drawers.\n\nThe house has laundry facilities in the rear, two zones of Central Air and Forced Heat and a nice backyard to hang out in along with a front porch as well.\n\nThere are 2 driveway parking spaces and 6 street parking passes for the house.\n\nSeconds away from all the hot spots on Easton Ave and Rutgers University, this house has it all!\n\nFor a viewing and more info please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also subscribe to our Youtube channel to see some virtual tours and follow us on Instagram for rental features: tverdovhousing.",
-      "deposit": null,
-      "appfolioId": "280d26a4-75ac-4660-bb9e-0ce3716df9f7",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1435,7 +1198,7 @@
         "laundry": null,
         "hasDriveway": true,
         "drivewaySpots": null,
-        "streetParking": "Yes",
+        "streetParking": "3 passes",
         "utilitiesIncluded": false
       },
       "pets": {
@@ -1459,7 +1222,6 @@
       "description": "Welcome to 54 Division St! This 2 bedrooms, 1 bathroom first-floor apartment has been freshly updated and includes a shared driveway. It's conveniently located near Rutgers University, RWJ hospital, and plenty of restaurants and shops to enjoy.\n\nTenants are responsible for all utilities and can bring their own window AC units. For a tour and more information, CALL 732-832-3028 or email roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "ebcc7b32-63dc-48ca-8935-eff8eed1d39b",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1509,56 +1271,6 @@
       "description": "Fully gut renovated apartment ready for you to live in! 56 Easton Ave Apt 2 features 2 beds 1 bath with new amenities throughout. This third floor walk up features two spacious bedrooms, a cute kitchen and breakfast area and one full bath. The entire apartment was re-done down to the studs. New electric, new plumbing, CENTRAL AIR. You have your own heating system, own electric, own gas. New windows, new floors. NEW NEW NEW.\n\nThe best part is walking out of your apartment and feeling the energy and hustle and bustle of Easton Ave. Sitting on top of Tacoria, this location does not get better! Tenants pay for all utilities. Pets allowed on a case by case basis. For a viewing and more info please EMAIL: roy@tvdhousing.com or call 732-832-3028",
       "deposit": null,
       "appfolioId": "a87838bf-3bac-495a-90f3-8c5fc4757d7f",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "56-easton-ave-apt-1",
-      "address": "56 Easton Ave",
-      "unit": "Apt 1",
-      "propertyType": "apartment",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 3,
-      "baths": 1.5,
-      "legalOccupancy": 4,
-      "occupancyListed": true,
-      "rent": 3706,
-      "perPerson": 927,
-      "amenities": {
-        "heat": "Forced Heat",
-        "cooling": "Central Air",
-        "laundry": false,
-        "hasDriveway": false,
-        "drivewaySpots": null,
-        "streetParking": "3 passes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": true,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.4976944,
-      "lng": -74.4489791,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/22303ecd-86ad-4cfd-b3ff-cf784b46d304/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/113599e5-df45-4cbb-980c-4ce3867b18d3/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/c98e944a-fae4-4d88-a9e9-50f5d4b7177f/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/7d0888e3-dadb-4360-9140-97d0d7b934c3/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/e9f3660e-746b-4c08-adba-dab7f2a28b1a/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/40f18f7d-1c8e-4b11-bceb-851573d809d3/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/9d44cc6e-fd43-4006-a8c5-23275cf1af56/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/ff814e9b-3cca-47d2-8b14-9e7330ad8961/large.jpg"
-      ],
-      "videoId": "lb14n06aaPE",
-      "tours": [],
-      "description": "Fully gut renovated apartment finished in 2023 ready for you to live in! 56 Easton Ave Apt 1 features 3 beds 1.5 bath with new amenities throughout. This second floor walk up features three spacious bedrooms, a large kitchen and breakfast area with gorgeous windows that bring in so much natural light and a soaring ceiling pushing 10 feet! The entire apartment was re-done down to the studs. New electric, new plumbing, CENTRAL AIR. You have your own heating system, own electric, own gas. New windows, new floors. NEW NEW NEW.\n\nThe best part is walking out of your apartment and feeling the energy and hustle and bustle of Easton Ave. Sitting on top of Tacoria, this location does not get better! Tenants pay for all utilities. Pets allowed on a case by case basis. For a viewing and more info please EMAIL: roy@tvdhousing.com or call 732-832-3028",
-      "deposit": null,
-      "appfolioId": "138d9779-acee-4d77-9e3e-88e8f554819c",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1607,7 +1319,6 @@
       "description": "This is an absolutely GORGEOUS 3 bedroom 1 bath second floor apartment in one of the best locations in New Brunswick! With an EV charging station for your apartment!\n\nThe entire apartment was gut rehabbed. New electric, new plumbing, new insulation, new flooring, paint, appliances, fixtures. The apartment features beautiful hardwood floors, a beautiful kitchen with granite counters, soft close drawers and and an island that leads into a spacious and airy living room. There are three single bedrooms and a gorgeous bathroom with tiled shower.\n\nThe entire unit has Central Air and Forced Heat. There is free laundry in the basement, off-street parking and a shared front porch. The house is seconds from Easton Ave and College Ave. It simply cannot get any better than this!\n\nFor a viewing and more info please contact us at roy@tvdhousing.com!",
       "deposit": null,
       "appfolioId": "61eb34ae-a76d-4c68-9cee-51ced01d76bf",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1656,7 +1367,6 @@
       "description": "Another beautiful turnkey rental unit is available in New Brunswick and brought to you by Tverdov Housing! Featuring a modern layout, this three bedroom 1 bath first floor apartment has everything you could want. EVERYTHING inside is new. New plumbing, new electric, central air, forced heat. New flooring, walls, windows, siding and appliances. The basement has shared laundry. No details were missed in updating this property. Come live in a fantastic home a short walk from Robert Wood Johnson Hospital and a few minutes from Rutgers University.\n\nTenants pay all utilities, pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com or call 732-832-3028",
       "deposit": null,
       "appfolioId": "394d7648-d90e-4594-a7c2-df1170c3dfdf",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1698,7 +1408,6 @@
       "description": "Welcome to this awesome property at 66 Huntington St. This apartment features 2 spacious bedrooms legal for 4 people with 2 full baths, a living room, kitchen and nice backyard!\n\nThere is steam radiator heat in the apartment and window AC units that tenants can bring. Landlord takes care of the snow removal and lawn care. All you need to do is unpack and enjoy your time here!\n\nPets allowed on a case by case basis. For a viewing and more info please email us: roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "7ec3493d-ce2d-48c4-b97f-2873caad9762",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1748,7 +1457,6 @@
       "description": "You will want to check out these 1 bedroom apartments at 74 Wyckoff St. These spacious apartments have everything you will need! Hardwood floors throughout, they feature a nice living room, kitchen, full bath, spacious bedroom and off-street parking for one car. The apartments are heated with Forced Heat and cooled with Central Air. Landlord takes care of lawn, snow and putting trash to the curb.\n\nPets are allowed on a case by case basis. Laundry facilities are in the basement. Tenants pay all utilities.\n\nFor a viewing and more info you must EMAIL roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "36d89f88-0ae2-48e9-9810-4b23d50ae553",
-      "direct": false,
       "furnished": false
     },
     {
@@ -1798,289 +1506,6 @@
       "description": "You will want to check out these 1 bedroom apartments at 74 Wyckoff St. These spacious apartments have everything you will need! Hardwood floors throughout, they feature a nice living room, kitchen, full bath, spacious bedroom and off-street parking for one car. The apartments are heated with Forced Heat and cooled with Central Air.  Landlord takes care of lawn, snow and putting trash to the curb.\n\nPets are allowed on a case by case basis. Laundry facilities are in the basement. Tenants pay all utilities.\n\nFor a viewing and more info you must EMAIL roy@tvdhousing.com",
       "deposit": null,
       "appfolioId": "97d806e5-0dcc-4e2d-9872-7f23d01f21db",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "47-ray-st-unit-a",
-      "address": "47 Ray St",
-      "unit": "Unit A",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 5,
-      "occupancyListed": true,
-      "rent": 6375,
-      "perPerson": 1275,
-      "amenities": {
-        "heat": null,
-        "cooling": null,
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": null,
-        "utilitiesIncluded": false
-      },
-      "pets": null,
-      "available": "2027-06-15",
-      "lat": 40.5019858,
-      "lng": -74.4547562,
-      "photos": [
-        "/images/listings/47-ray-st/rendering.jpg",
-        "/images/listings/47-ray-st/floor-plan-1.jpg",
-        "/images/listings/47-ray-st/floor-plan-2.jpg",
-        "/images/listings/47-ray-st/floor-plan-3.jpg"
-      ],
-      "videoId": null,
-      "tours": [
-        {
-          "label": "360° tour of Unit A",
-          "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
-        }
-      ],
-      "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nFurniture is included.\n\nFor more information call or text 732-832-3028 or email roy@tvdhousing.com.",
-      "deposit": null,
-      "appfolioId": null,
-      "direct": true,
-      "furnished": true
-    },
-    {
-      "id": "47-ray-st-unit-b",
-      "address": "47 Ray St",
-      "unit": "Unit B",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 5,
-      "occupancyListed": true,
-      "rent": 6375,
-      "perPerson": 1275,
-      "amenities": {
-        "heat": null,
-        "cooling": null,
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": null,
-        "utilitiesIncluded": false
-      },
-      "pets": null,
-      "available": "2027-06-15",
-      "lat": 40.5019858,
-      "lng": -74.4547562,
-      "photos": [
-        "/images/listings/47-ray-st/rendering.jpg",
-        "/images/listings/47-ray-st/floor-plan-1.jpg",
-        "/images/listings/47-ray-st/floor-plan-2.jpg",
-        "/images/listings/47-ray-st/floor-plan-3.jpg"
-      ],
-      "videoId": null,
-      "tours": [
-        {
-          "label": "360° tour of Unit A (Unit B's mirror image)",
-          "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
-        }
-      ],
-      "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nFurniture is included.\n\nFor more information call or text 732-832-3028 or email roy@tvdhousing.com.",
-      "deposit": null,
-      "appfolioId": null,
-      "direct": true,
-      "furnished": true
-    },
-    {
-      "id": "47-ray-st-unit-c",
-      "address": "47 Ray St",
-      "unit": "Unit C",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 5,
-      "occupancyListed": true,
-      "rent": 6375,
-      "perPerson": 1275,
-      "amenities": {
-        "heat": null,
-        "cooling": null,
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": null,
-        "utilitiesIncluded": false
-      },
-      "pets": null,
-      "available": "2027-06-15",
-      "lat": 40.5019858,
-      "lng": -74.4547562,
-      "photos": [
-        "/images/listings/47-ray-st/rendering.jpg",
-        "/images/listings/47-ray-st/floor-plan-1.jpg",
-        "/images/listings/47-ray-st/floor-plan-2.jpg",
-        "/images/listings/47-ray-st/floor-plan-3.jpg"
-      ],
-      "videoId": null,
-      "tours": [
-        {
-          "label": "360° tour of Unit C",
-          "url": "https://kuula.co/share/collection/7Tzns?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
-        }
-      ],
-      "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nFurniture is included.\n\nFor more information call or text 732-832-3028 or email roy@tvdhousing.com.",
-      "deposit": null,
-      "appfolioId": null,
-      "direct": true,
-      "furnished": true
-    },
-    {
-      "id": "47-ray-st-unit-d",
-      "address": "47 Ray St",
-      "unit": "Unit D",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 5,
-      "occupancyListed": true,
-      "rent": 6375,
-      "perPerson": 1275,
-      "amenities": {
-        "heat": null,
-        "cooling": null,
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": null,
-        "utilitiesIncluded": false
-      },
-      "pets": null,
-      "available": "2027-06-15",
-      "lat": 40.5019858,
-      "lng": -74.4547562,
-      "photos": [
-        "/images/listings/47-ray-st/rendering.jpg",
-        "/images/listings/47-ray-st/floor-plan-1.jpg",
-        "/images/listings/47-ray-st/floor-plan-2.jpg",
-        "/images/listings/47-ray-st/floor-plan-3.jpg"
-      ],
-      "videoId": null,
-      "tours": [
-        {
-          "label": "360° tour of Unit C (Unit D's mirror image)",
-          "url": "https://kuula.co/share/collection/7Tzns?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
-        }
-      ],
-      "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nFurniture is included.\n\nFor more information call or text 732-832-3028 or email roy@tvdhousing.com.",
-      "deposit": null,
-      "appfolioId": null,
-      "direct": true,
-      "furnished": true
-    },
-    {
-      "id": "74-sicard-st-apt-1",
-      "address": "74 Sicard St",
-      "unit": "Apt 1",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 6,
-      "occupancyListed": true,
-      "rent": 7762,
-      "perPerson": 1294,
-      "amenities": null,
-      "pets": null,
-      "available": "2027-06-07",
-      "lat": 40.5034356,
-      "lng": -74.4550242,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/8f260edb-7ffe-4526-b6fd-36126f39e165/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/d0b1182f-3826-4ba1-b000-b1aa22b8fac8/large.png",
-        "https://images.cdn.appfolio.com/tverdov/images/46e5e3ee-d7af-484c-be67-2ee8e6cce036/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/09fd9c49-b27e-448b-96a1-64c79c5795eb/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/a7225be9-d545-4f9e-bade-e76ffb819c00/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/bfd5be91-f173-4ff6-a8f4-deaf5a29ee42/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/fa072edd-2aa7-4c9f-885c-5dd87fc89bd4/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/08d9251c-8abb-4241-93f9-7705888d8a8d/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/c446e6db-c229-4805-8755-112a6e2572bd/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/f9876c45-e409-43ce-9d99-60787410825f/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/f34224be-f752-40d2-acc0-6b7739857f6f/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/a0402288-b46d-4303-bd17-2c1c0c10dfb2/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/1af5ba64-1501-42a7-a696-a6d7f9591e3a/large.jpg"
-      ],
-      "videoId": "z8YInxBGIYg",
-      "tours": [],
-      "description": "Our latest luxury student rental is here and the bar has been raised! A gorgeous house with not a detail missed, 74 Sicard St is simply the best house in the city. 5 large bedrooms, 2 full baths and a living room/kitchen combo with tons of natural light, high ceilings and space that will be the envy of every person who visits you. Central air, in-unit laundry, oh, did we mention the massive parking lot in the back? This is luxury living in New Brunswick and it's only reserved for the best of the best. Are you ready to elevate your experience at Rutgers by living at 74 Sicard?\n\nTenants pay all utilities, pets allowed on a case by case basis. For a viewing and more info please email roy@tvdhousing.com",
-      "deposit": null,
-      "appfolioId": "de648990-0c16-459c-a01e-44fb17f49530",
-      "direct": false,
-      "furnished": false
-    },
-    {
-      "id": "168-hamilton-st-apt-3",
-      "address": "168 Hamilton St",
-      "unit": "Apt 3",
-      "propertyType": "apartment",
-      "luxury": false,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 4,
-      "baths": 2,
-      "legalOccupancy": 4,
-      "occupancyListed": true,
-      "rent": 3457,
-      "perPerson": 864,
-      "amenities": {
-        "heat": "Baseboard Heat",
-        "cooling": "Window AC",
-        "laundry": false,
-        "hasDriveway": false,
-        "drivewaySpots": null,
-        "streetParking": "3 passes",
-        "utilitiesIncluded": false
-      },
-      "pets": {
-        "cats": true,
-        "dogs": "none"
-      },
-      "available": "2027-06-07",
-      "lat": 40.4975215,
-      "lng": -74.4520587,
-      "photos": [
-        "https://images.cdn.appfolio.com/tverdov/images/c68fced1-254b-472f-a52f-3c00a9d34546/large.jpg",
-        "https://images.cdn.appfolio.com/tverdov/images/d3d4f750-492e-4122-939d-17e26a3f5ad9/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/57f6451b-f0b8-4474-8bdc-5f02e6872f20/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/e617fae6-8774-44dd-ad34-512b8a850bff/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/99de2aed-4e17-4e85-87fa-d1bf8d68aba6/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/bf3cd77d-64f2-4712-893f-98d46a04cef4/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/f9146a9c-8375-4187-a4b9-f50124b12b5d/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/dbda595c-b05f-4de0-b123-8536a0ebc0ca/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/a36afbb0-a30c-4649-ba14-406f7538b8f4/large.",
-        "https://images.cdn.appfolio.com/tverdov/images/67772edc-62a4-44c3-a837-85dd20630774/large."
-      ],
-      "videoId": "Y7gIirF9eUw",
-      "tours": [],
-      "description": "This is the top floor apartment at 168 Hamilton St! A rare apartment with 4 nice sized single bedrooms all with laminate hardwood floors, a living, kitchen with an island, full bathroom and a short walk to the Rutgers University College Ave campus and New Brunswick train station.\n\nThere is baseboard heat and window AC units that tenants can bring. Pets allowed on a case by case basis.\n\nFor a viewing and more info you must CALL 732-832-3028 or EMAIL roy@tvdhousing.com. To see some other featured properties you can subscribe to our Youtube channel: Tverdov Housing and follow us on Instagram: tverdovhousing.",
-      "deposit": null,
-      "appfolioId": "d51a3720-56fa-4e11-aee8-9ba3e6c2aaa5",
-      "direct": false,
       "furnished": false
     },
     {
@@ -2104,7 +1529,7 @@
         "laundry": true,
         "hasDriveway": false,
         "drivewaySpots": null,
-        "streetParking": "Yes",
+        "streetParking": "3 passes",
         "utilitiesIncluded": false
       },
       "pets": {
@@ -2130,7 +1555,6 @@
       "description": "Welcome to 226 Hamilton St! This spacious 2 bedroom, 1 bathroom apartment has a large kitchen, central AC, laundry in the basement, and a front porch to enjoy.\n\nFor a viewing and more information, please CALL 732-832-3028 or EMAIL roy@tvdhousing.com. You can also follow us on Instagram @tverdovhousing or subscribe to our YouTube channel (Tverdov Housing) to see properties we have available.",
       "deposit": null,
       "appfolioId": "5f664b54-e8aa-4401-aceb-da59cd156f0e",
-      "direct": false,
       "furnished": false
     }
   ]

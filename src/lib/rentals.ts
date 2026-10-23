@@ -47,8 +47,6 @@ export interface Rental {
   description: string | null;
   deposit: number | null;
   appfolioId: string | null;
-  /** Listed on RUEasy directly from data/direct.json, not synced from tvdhousing.com. */
-  direct: boolean;
   /** Furniture included (set in data/direct.json). */
   furnished: boolean;
 }
@@ -58,8 +56,8 @@ export interface Tour {
   url: string;
 }
 
-/** Has a real listing (on tvdhousing.com or entered directly), as opposed to "coming soon". */
-export const isListed = (r: Rental) => Boolean(r.appfolioId) || r.direct;
+/** Posted on tvdhousing.com. (Everything the sync shows is; a stale saved copy might not be.) */
+export const isListed = (r: Rental) => Boolean(r.appfolioId);
 
 // Contact details live in landlord.json so the listings import uses the same ones.
 export const LANDLORD = {
