@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+/** The site's one address; the others send visitors (and search engines) here, path and all. */
+const HOME = "rurenteasy.co";
+const OLD_HOSTS = ["www.rurenteasy.co", "rueasy.vercel.app"];
+
 const nextConfig: NextConfig = {
   // The listings sync reads these at runtime, so they ship with the server bundle.
   outputFileTracingIncludes: {
@@ -10,7 +14,15 @@ const nextConfig: NextConfig = {
   expireTime: 6 * 60 * 60,
   // 115 Central Ave was listed as 119 Central Ave until the October 2026 table; keep old links working.
   async redirects() {
-    return [{ source: "/rental/119-central-ave-:unit", destination: "/rental/115-central-ave-:unit", permanent: true }];
+    return [
+      ...OLD_HOSTS.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `https://${HOME}/:path*`,
+        permanent: true,
+      })),
+      { source: "/rental/119-central-ave-:unit", destination: "/rental/115-central-ave-:unit", permanent: true },
+    ];
   },
 };
 
