@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 /** The site's one address; the others send visitors (and search engines) here, path and all. */
 const HOME = "rurenteasy.co";
-const OLD_HOSTS = ["www.rurenteasy.co", "rueasy.vercel.app"];
+// rueasy.vercel.app joins this list once rurenteasy.co resolves (its DNS was still propagating).
+const OLD_HOSTS = ["www.rurenteasy.co"];
 
 const nextConfig: NextConfig = {
   // The listings sync reads these at runtime, so they ship with the server bundle.
