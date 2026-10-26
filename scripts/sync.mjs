@@ -41,12 +41,13 @@ const updated = lines.map((line) => {
 if (pinned.length) writeFileSync(file("data/units.tsv"), [header, ...updated].join("\n") + "\n");
 
 console.log(
-  `${rentals.length} units · ${report.posted} from data/units.tsv with a tvdhousing.com listing · ${report.added.length} new June 1 listings · ${report.notPosted.length} in the table but not posted`,
+  `${rentals.length} units · ${report.posted} from data/units.tsv with a tvdhousing.com listing · ${report.added.length} new June 1 listings · ${report.direct.length} listed directly · ${report.notPosted.length} in the table but not posted`,
 );
 const section = (title, items) => items.length && console.log(`\n${title} (${items.length})\n${items.map((i) => `  • ${i}`).join("\n")}`);
 section("Added since last sync", added.map(name));
 section("Removed since last sync", removed.map(name));
 section("Rent changed", repriced.map((r) => `${name(r)}: $${before.get(r.id).rent} → $${r.rent}`));
+section("Listed directly from data/direct.json (the exception: not on tvdhousing.com)", report.direct);
 section("In data/units.tsv but not on tvdhousing.com (left off RUEasy until posted)", report.notPosted);
 section("Taken down on tvdhousing.com (removed from RUEasy)", report.takenDown);
 section("New listing ids recorded in data/units.tsv", pinned);

@@ -13,9 +13,11 @@
 // utilities always come from the table. Map coordinates come from the AppFolio portal
 // that feeds tvdhousing.com.
 //
-// No exceptions: a unit that isn't on tvdhousing.com isn't available. data/direct.json can still add
-// to a posted listing — 360° tours, a furnished flag, its own move-in date — keyed by the row's
-// address (and unit).
+// The one exception (Roy's call): a unit listed directly. data/direct.json gives it a description,
+// photos, move-in date, location and 360° tours, keyed by the row's address (and unit) — 47 Ray St,
+// which isn't on tvdhousing.com. If tvdhousing.com later posts it, that listing takes over and only
+// the tours, furnished flag and move-in date carry on; once that listing is taken down, the unit
+// comes off RUEasy like any other.
 // Buildings with no AppFolio map pin take their position from data/locations.json.
 //
 // data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com;
@@ -40,6 +42,8 @@ export interface SyncReport {
   posted: number;
   /** Units from units.tsv with no tvdhousing.com listing — left off RUEasy until one is posted. */
   notPosted: string[];
+  /** Units listed directly from data/direct.json because tvdhousing.com doesn't have them. */
+  direct: string[];
   /** Units known to have been listed that are no longer on tvdhousing.com — removed from RUEasy. */
   takenDown: string[];
   /** New Brunswick listings with a June 1 move-in that aren't in units.tsv — added to RUEasy. */
@@ -375,6 +379,7 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
   const report: SyncReport = {
     posted: 0,
     notPosted: [],
+    direct: [],
     takenDown: [],
     added: [],
     notOnList: [],
@@ -471,39 +476,43 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
     ids.add(id);
 
     const prev = prevById.get(id);
-    // Not on tvdhousing.com: not available, so not on RUEasy. (Listed before means pinned in the
-    // table or live at the last saved sync; the report tells a takedown from a unit never posted.)
+    // Not on tvdhousing.com: not available, so not on RUEasy — unless it's listed directly and has
+    // never been posted. (Listed before means pinned in the table or live at the last saved sync.)
     const direct = directFor(directs, row);
     const wasListed = (Boolean(row.appfolio_id) && row.appfolio_id !== "-") || Boolean(prev?.appfolioId);
-    if (!card) {
+    if (!card && (wasListed || !direct)) {
       (wasListed ? report.takenDown : report.notPosted).push(label);
       continue;
     }
-    const detail = details.get(card.lid) ?? null;
+    const detail = card ? (details.get(card.lid) ?? null) : null;
     // If this listing's detail page failed to load, keep what the last sync got from it.
-    const stale = !detail && prev?.appfolioId === card.lid ? prev : null;
+    const stale = card && !detail && prev?.appfolioId === card.lid ? prev : null;
 
-    const { beds, rent } = card;
+    const beds = card?.beds ?? Number(row.beds);
+    const rent = card?.rent ?? Number(row.rent);
     const tableLegal = Number(row.legal_occ) || null;
     const siteLegal = detail?.legalFor ?? (stale?.occupancyListed ? stale.legalOccupancy : null);
     const legalOccupancy = siteLegal ?? tableLegal ?? Math.max(1, beds);
 
     if (siteLegal == null && tableLegal == null) report.occupancyMissing.push(label);
-    const diff = (what: string, site: string | number, table: string | number) =>
-      String(site) !== String(table) && report.overridden.push(`${label} — ${what}: site ${site}, table ${table}`);
-    diff("rent", card.rent, Number(row.rent));
-    diff("beds", card.beds, Number(row.beds));
-    diff("baths", card.baths, Number(row.baths));
-    if (siteLegal != null && tableLegal != null) diff("legal occupancy", siteLegal, tableLegal);
-    const tablePets = petsFromTable(row.pets ?? "");
-    if (detail?.pets && tablePets && petsText(detail.pets) !== petsText(tablePets))
-      report.overridden.push(`${label} — pets: site ${petsText(detail.pets)}, table "${row.pets}"`);
+    if (!card) report.direct.push(label);
+    else {
+      const diff = (what: string, site: string | number, table: string | number) =>
+        String(site) !== String(table) && report.overridden.push(`${label} — ${what}: site ${site}, table ${table}`);
+      diff("rent", card.rent, Number(row.rent));
+      diff("beds", card.beds, Number(row.beds));
+      diff("baths", card.baths, Number(row.baths));
+      if (siteLegal != null && tableLegal != null) diff("legal occupancy", siteLegal, tableLegal);
+      const tablePets = petsFromTable(row.pets ?? "");
+      if (detail?.pets && tablePets && petsText(detail.pets) !== petsText(tablePets))
+        report.overridden.push(`${label} — pets: site ${petsText(detail.pets)}, table "${row.pets}"`);
+    }
 
     // A listing without a usable AppFolio pin borrows its building's from another listing at the same
     // address — including listings AppFolio posted without a street (their pin is just "New Brunswick").
     const street = normStreet(row.address);
     const marker =
-      (!card.streetFromCopy && markers.find((m) => m.lid === card.lid)) ||
+      (card && !card.streetFromCopy && markers.find((m) => m.lid === card.lid)) ||
       markers.find((m) => m.lid === cards.find((c) => !c.streetFromCopy && normStreet(c.street) === street)?.lid) ||
       markers.find((m) => m.street === street);
 
@@ -520,24 +529,25 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
       luxury: yesNo(row.luxury ?? "") === true,
       town: "New Brunswick",
       state: "NJ",
-      zip: card.zip,
+      zip: card?.zip ?? direct?.zip ?? "08901",
       beds,
-      baths: card.baths,
+      baths: card?.baths ?? Number(row.baths),
       legalOccupancy,
       occupancyListed: siteLegal != null || tableLegal != null,
       rent,
       perPerson: Math.round(rent / legalOccupancy),
       amenities: amenitiesFrom(row),
       pets: detail?.pets ?? stale?.pets ?? petsFromTable(row.pets ?? ""),
-      available: direct?.available ?? moveIn ?? card.available ?? null,
+      available: direct?.available ?? moveIn ?? card?.available ?? null,
       lat: marker?.lat ?? locations[row.address]?.[0] ?? prev?.lat ?? null,
       lng: marker?.lng ?? locations[row.address]?.[1] ?? prev?.lng ?? null,
-      photos: detail?.photos ?? stale?.photos ?? [],
-      videoId: detail?.videoId ?? stale?.videoId ?? null,
+      photos: detail?.photos ?? stale?.photos ?? (card ? [] : (direct?.photos ?? [])),
+      videoId: detail?.videoId ?? stale?.videoId ?? (card ? null : (direct?.videoId ?? null)),
       tours: direct?.tours ?? [],
       description,
       deposit: detail?.deposit ?? stale?.deposit ?? null,
-      appfolioId: card.lid,
+      appfolioId: card?.lid ?? null,
+      direct: !card && Boolean(direct),
       furnished: direct?.furnished ?? false,
     });
   }

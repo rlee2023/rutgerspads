@@ -71,7 +71,7 @@ const cachedListings = unstable_cache(
       throw err;
     }
   },
-  ["tvd-rentals-v9", tableVersion()],
+  ["tvd-rentals-v10", tableVersion()],
   { revalidate: 900, tags: ["rentals"] },
 );
 
