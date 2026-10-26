@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import Icon from "@/components/Icon";
+import SectionHeader, { SeeAll } from "./SectionHeader";
 
 // Wikimedia Commons photos, self-hosted at 1600px. Attribution is required for the CC BY ones.
 const VIEWS = [
@@ -38,13 +37,8 @@ const VIEWS = [
 
 export default function NewBrunswick() {
   return (
-    <section className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Around New Brunswick</h2>
-        <Link href="/rentals" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:text-scarlet">
-          See the map <Icon name="chevronRight" className="size-4" />
-        </Link>
-      </div>
+    <section aria-labelledby="nb-title" className="space-y-6">
+      <SectionHeader id="nb-title" title="Around New Brunswick" action={<SeeAll href="/rentals">See the map</SeeAll>} />
       {/* The skyline leads; on wide screens the other two stack beside it. */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {VIEWS.map((v, i) => (

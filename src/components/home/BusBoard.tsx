@@ -6,50 +6,43 @@ import Icon from "@/components/Icon";
 import { Photo } from "@/components/Photo";
 import { BUS_NEAR_MAX, usd } from "@/lib/rentals";
 import type { BoardStop } from "@/lib/busBoard";
+import SectionHeader, { SeeAll } from "./SectionHeader";
 
 /**
  * "Closest to a bus stop" as a departure board: pick a stop, read the walk times down the left,
  * and see the closest home beside it.
  */
-export default function BusBoard({ stops }: { stops: BoardStop[] }) {
+export default function BusBoard({ stops, total }: { stops: BoardStop[]; /** Homes near any Rutgers stop, for "See all". */ total: number }) {
   const [activeId, setActiveId] = useState(stops[0]?.id);
   const stop = stops.find((s) => s.id === activeId) ?? stops[0];
   if (!stop) return null;
   const closest = stop.closest;
 
   return (
-    <section aria-labelledby="bus-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="bus-title" className="text-xl font-bold tracking-tight sm:text-2xl">
-            Closest to a bus stop
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Bus stop">
-            {stops.map((s) => {
-              const on = s.id === stop.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setActiveId(s.id)}
-                  aria-pressed={on}
-                  title={`${s.within} homes within a ${BUS_NEAR_MAX}-minute walk of ${s.name}`}
-                  className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                    on ? "border-ink bg-ink text-white" : "border-line bg-white text-body hover:border-ink"
-                  }`}
-                >
-                  <Icon name="bus" className="size-4" strokeWidth={1.8} />
-                  {s.label}
-                  <span className={`font-medium ${on ? "text-white/70" : "text-muted"}`}>{s.within}</span>
-                </button>
-              );
-            })}
-          </div>
+    <section aria-labelledby="bus-title" className="space-y-6">
+      <SectionHeader id="bus-title" title="Closest to a bus stop" action={<SeeAll href="/rentals?bus=1&sort=walk_asc">See all {total}</SeeAll>}>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Bus stop">
+          {stops.map((s) => {
+            const on = s.id === stop.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setActiveId(s.id)}
+                aria-pressed={on}
+                title={`${s.within} homes within a ${BUS_NEAR_MAX}-minute walk of ${s.name}`}
+                className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                  on ? "border-ink bg-ink text-white" : "border-line bg-white text-body hover:border-ink"
+                }`}
+              >
+                <Icon name="bus" className="size-4" strokeWidth={1.8} />
+                {s.label}
+                <span className={`font-medium ${on ? "text-white/70" : "text-muted"}`}>{s.within}</span>
+              </button>
+            );
+          })}
         </div>
-        <Link href="/rentals?bus=1&sort=walk_asc" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:text-scarlet">
-          See all <Icon name="chevronRight" className="size-4" />
-        </Link>
-      </div>
+      </SectionHeader>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-7">
         <ol className="overflow-hidden rounded-2xl border border-line" aria-label={`Walk times to ${stop.name}`}>

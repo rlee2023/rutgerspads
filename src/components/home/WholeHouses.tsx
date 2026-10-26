@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Icon from "@/components/Icon";
 import { Photo } from "@/components/Photo";
 import SaveButton from "@/components/SaveButton";
 import TourBadge from "@/components/TourBadge";
+import SectionHeader, { SeeAll } from "./SectionHeader";
 import { bathsLabel, bedsLabel, mediumPhoto, usd, type Rental } from "@/lib/rentals";
 
 const fits = (r: Rental) => (r.occupancyListed ? `Fits ${r.legalOccupancy}` : bedsLabel(r.beds));
@@ -20,21 +20,13 @@ export default function WholeHouses({ rentals }: { rentals: Rental[] }) {
   const [least, most] = [Math.min(...sizes), Math.max(...sizes)];
 
   return (
-    <section aria-labelledby="houses-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="houses-title" className="text-xl font-bold tracking-tight sm:text-2xl">
-            Whole houses for big groups
-          </h2>
-          <p className="mt-1 text-sm text-body sm:text-[15px]">
-            {houses.length} {houses.length === 1 ? "house" : "houses"} for groups of {least === most ? most : `${least} to ${most}`}, with
-            no other tenants in the building.
-          </p>
-        </div>
-        <Link href="/rentals?house=1" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold hover:text-scarlet">
-          See all {houses.length} houses <Icon name="chevronRight" className="size-4" />
-        </Link>
-      </div>
+    <section aria-labelledby="houses-title" className="space-y-6">
+      <SectionHeader
+        id="houses-title"
+        title="Whole houses for big groups"
+        subtitle={`${houses.length} ${houses.length === 1 ? "house" : "houses"} for groups of ${least === most ? most : `${least} to ${most}`}, with no other tenants in the building.`}
+        action={<SeeAll href="/rentals?house=1">See all {houses.length}</SeeAll>}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-6">
         <article className="group relative aspect-[4/3] overflow-hidden rounded-[18px] bg-ink sm:aspect-[16/10] lg:aspect-auto lg:min-h-[470px]">
@@ -56,7 +48,7 @@ export default function WholeHouses({ rentals }: { rentals: Rental[] }) {
               <b>{usd(feature.rent)}</b>/mo · <b>{usd(feature.perPerson)}</b>/person
             </p>
           </div>
-          <TourBadge rental={feature} className="bottom-5 right-5 z-10" />
+          <TourBadge rental={feature} className="right-16 top-[22px] z-10" />
         </article>
 
         <div className="grid gap-5 lg:grid-rows-2 lg:gap-6">

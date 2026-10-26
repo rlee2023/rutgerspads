@@ -19,7 +19,7 @@ export const revalidate = 300;
 
 /** What every listing here comes with, listed under the headline. */
 const HERO_POINTS: { icon: IconName; label: string }[] = [
-  { icon: "camera", label: "Up to date photos" },
+  { icon: "camera", label: "Up-to-date photos" },
   { icon: "play", label: "Video tours" },
   { icon: "users", label: "Rent per person" },
   { icon: "walk", label: "Walk estimate to the Rutgers buses" },
@@ -56,7 +56,8 @@ export default async function Home() {
             <p className="mt-5 max-w-xl text-balance text-lg text-body sm:text-xl">
               Rutgers New Brunswick apartments and houses{moveInLabel ? ` for ${moveInLabel} move\u2011in` : ""}.
             </p>
-            <ul className="mt-5 grid max-w-xl gap-x-8 gap-y-2.5 text-[15px] text-body sm:grid-cols-[max-content_1fr]">
+            {/* On phones the search comes right after the headline; what every listing includes follows it. */}
+            <ul className="order-last mt-8 grid max-w-xl gap-x-8 gap-y-2.5 text-[15px] text-body sm:grid-cols-[max-content_1fr] lg:order-none lg:mt-5">
               {HERO_POINTS.map((p) => (
                 <li key={p.label} className="flex items-center gap-2.5">
                   <Icon name={p.icon} className="size-[18px] shrink-0 text-muted" strokeWidth={1.8} />
@@ -84,33 +85,38 @@ export default async function Home() {
 
       <QuickSearches rentals={rentals} />
 
-      <div className="mx-auto max-w-[1200px] space-y-14 px-4 pt-12 sm:px-6">
+      {/* Sections breathe more as the screen widens. */}
+      <div className="mx-auto max-w-[1200px] space-y-16 px-4 pt-14 sm:px-6 lg:space-y-24 lg:pt-20">
         <ValueCarousel rentals={pick(cards, { sort: "pp_asc" }, 10)} total={rentals.length} usual={usual} />
         <Reviews />
-        <BusBoard stops={busBoard(rentals)} />
+        <BusBoard stops={busBoard(rentals)} total={applyFilters(rentals, { ...DEFAULT_FILTERS, bus: true }).length} />
         <NewBrunswick />
       </div>
 
       {/* A gray band gives the big-group section its own room. */}
-      <section className="mt-14 bg-wash py-14">
+      <section className="mt-16 bg-wash py-16 lg:mt-24 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <WholeHouses rentals={cards} />
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
-        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-wash px-6 py-8 sm:flex-row sm:items-center sm:px-10">
+      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:py-24">
+        {/* White on white after the gray band, held by a hairline; pills like the search button up top. */}
+        <section className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-white px-6 py-8 ring-1 ring-line sm:flex-row sm:items-center sm:px-10 sm:py-10">
           <div>
-            <h2 className="text-xl font-bold tracking-tight">Want to see a place in person?</h2>
-            <p className="mt-1 text-body">Showings are by appointment with {LANDLORD.name}.</p>
+            <h2 className="font-display text-[24px] font-semibold leading-tight tracking-[-0.02em] sm:text-[28px]">Want to see a place in person?</h2>
+            <p className="mt-1.5 text-body">Showings are by appointment with {LANDLORD.name}.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={LANDLORD.phoneHref} className="rounded-lg bg-scarlet px-5 py-3 text-sm font-semibold text-white hover:bg-scarlet-dark">
+            <a
+              href={LANDLORD.phoneHref}
+              className="inline-flex h-12 items-center rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition-colors hover:bg-scarlet-dark"
+            >
               Call {LANDLORD.phone}
             </a>
             <a
               href={`mailto:${LANDLORD.email}`}
-              className="rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold hover:border-ink"
+              className="inline-flex h-12 items-center rounded-full bg-white px-6 text-sm font-semibold ring-1 ring-line transition hover:ring-ink"
             >
               Email us
             </a>

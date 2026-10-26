@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
+import SectionHeader, { SeeAll } from "./SectionHeader";
 import type { Rental } from "@/lib/rentals";
 
 /**
@@ -58,24 +58,21 @@ export default function ValueCarousel({
   );
 
   return (
-    <section aria-labelledby="value-title" className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 id="value-title" className="text-xl font-bold tracking-tight sm:text-2xl">
-            Best value per person
-          </h2>
-          <p className="mt-1 text-sm text-body sm:text-[15px]">Sorted by rent per person when every legal bed is filled.</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-4">
-          <Link href="/rentals?sort=pp_asc" className="text-sm font-semibold hover:text-scarlet">
-            See all {total}
-          </Link>
-          <div className="hidden gap-2 sm:flex">
-            {arrow(-1, atStart, "Previous homes")}
-            {arrow(1, atEnd, "More homes")}
-          </div>
-        </div>
-      </div>
+    <section aria-labelledby="value-title" className="space-y-6">
+      <SectionHeader
+        id="value-title"
+        title="Best value per person"
+        subtitle="Sorted by rent per person when every legal bed is filled."
+        action={
+          <>
+            <SeeAll href="/rentals?sort=pp_asc">See all {total}</SeeAll>
+            <div className="hidden gap-2 sm:flex">
+              {arrow(-1, atStart, "Previous homes")}
+              {arrow(1, atEnd, "More homes")}
+            </div>
+          </>
+        }
+      />
       {/* The 4px of padding (offset by the negative margin) keeps the cards' outlines from being clipped. */}
       <div ref={track} onScroll={measure} className="no-scrollbar -m-1 flex snap-x snap-mandatory scroll-px-1 gap-5 overflow-x-auto scroll-smooth p-1">
         {rentals.map((r) => (

@@ -111,7 +111,7 @@ export default function Reviews() {
       className="grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12"
     >
       <div>
-        <h2 id="reviews-title" className="text-xl font-bold tracking-tight sm:text-2xl">
+        <h2 id="reviews-title" className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-balance sm:text-[32px]">
           What renters say about {LANDLORD.agent}
         </h2>
         <div className="mt-4 flex items-center gap-3">
