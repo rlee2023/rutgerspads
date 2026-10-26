@@ -133,7 +133,11 @@ export interface Place {
   lng: number;
 }
 
-/** Rutgers bus stops on College Ave (positions from OpenStreetMap). */
+/**
+ * Rutgers bus stops near the listings. College Ave positions are from OpenStreetMap. The Cook/Douglass
+ * stops and positions are from Rutgers' live bus system (Passio GO), checked against OpenStreetMap's
+ * Rutgers campus bus network (October 2026).
+ */
 export const BUS_STOPS: Place[] = [
   { id: "yard", name: "The Yard", label: "The Yard", kind: "bus", lat: 40.499556, lng: -74.448343 },
   {
@@ -144,7 +148,16 @@ export const BUS_STOPS: Place[] = [
     lat: 40.503286,
     lng: -74.452097,
   },
+  { id: "college-hall", name: "College Hall", label: "College Hall", kind: "bus", lat: 40.485509, lng: -74.437198 },
+  { id: "red-oak-lane", name: "Red Oak Lane", label: "Red Oak Lane", kind: "bus", lat: 40.482987, lng: -74.437535 },
+  { id: "lipman-hall", name: "Lipman Hall", label: "Lipman Hall", kind: "bus", lat: 40.481294, lng: -74.436266 },
+  { id: "biel-road", name: "Biel Road", label: "Biel Road", kind: "bus", lat: 40.48, lng: -74.432522 },
+  { id: "gibbons", name: "Gibbons", label: "Gibbons", kind: "bus", lat: 40.48523, lng: -74.43194 },
+  { id: "henderson", name: "Henderson", label: "Henderson", kind: "bus", lat: 40.48095, lng: -74.42872 },
 ];
+
+/** The College Ave stops the home page's "Closest to a bus stop" board has a tab for. */
+export const BOARD_STOP_IDS = ["yard", "casc"];
 
 export const OTHER_PLACES: Place[] = [
   { id: "train", name: "New Brunswick Station (NJ Transit)", label: "NB Station", kind: "train", lat: 40.49684, lng: -74.44619 },
@@ -158,8 +171,13 @@ export const CAMPUS_WALK_MAX = 20;
 
 /** The campus areas students filter by: College Ave by its bus stops, Cook/Douglass by its two student centers. */
 export const CAMPUSES = [
-  { id: "ca", label: "College Ave", places: ["yard", "casc"] },
-  { id: "cd", label: "Cook/Douglass", places: ["douglass", "cook"] },
+  { id: "ca", label: "College Ave", places: ["yard", "casc"], stops: ["yard", "casc"] },
+  {
+    id: "cd",
+    label: "Cook/Douglass",
+    places: ["douglass", "cook"],
+    stops: ["college-hall", "red-oak-lane", "lipman-hall", "biel-road", "gibbons", "henderson"],
+  },
 ] as const;
 
 export type CampusId = (typeof CAMPUSES)[number]["id"];
@@ -197,7 +215,7 @@ export function walkTo(r: Pick<Rental, "lat" | "lng">, place: Pick<Place, "lat" 
   return { minutes: Math.max(1, Math.round(m / 80)), miles: m / 1609.34 };
 }
 
-/** The closer of the two College Ave bus stops. */
+/** The nearest Rutgers bus stop (College Ave or Cook/Douglass). */
 export function nearestBusStop(r: Pick<Rental, "lat" | "lng">) {
   let best: { stop: Place; minutes: number; miles: number } | null = null;
   for (const stop of BUS_STOPS) {
@@ -213,26 +231,16 @@ export function walkableBusStop(r: Pick<Rental, "lat" | "lng">) {
   return near && near.minutes <= BUS_WALK_MAX ? near : null;
 }
 
-/** For homes no bus stop is near: the closest Cook/Douglass student center, when it's a realistic walk. */
-export function walkableCampusCenter(r: Pick<Rental, "lat" | "lng">) {
-  return (
-    OTHER_PLACES.filter((p) => p.kind === "campus")
-      .map((place) => ({ place, minutes: walkTo(r, place)?.minutes ?? Infinity }))
-      .filter((x) => x.minutes <= BUS_WALK_MAX)
-      .sort((a, b) => a.minutes - b.minutes)[0] ?? null
-  );
-}
-
 /**
- * What's worth listing under "Getting to campus": every bus stop and station within a
- * 20-minute walk, closest first — or just the closest place when nothing is that near.
+ * What's worth listing under "Getting to campus": the closest few bus stops, stations and student
+ * centers within a 20-minute walk — or just the closest place when nothing is that near.
  */
 export function commutePlaces(r: Rental) {
   const all = [...BUS_STOPS, ...OTHER_PLACES]
     .map((place) => ({ place, walk: walkTo(r, place) }))
     .filter((x): x is { place: Place; walk: { minutes: number; miles: number } } => x.walk != null)
     .sort((a, b) => a.walk.minutes - b.walk.minutes);
-  const near = all.filter((x) => x.walk.minutes <= 20);
+  const near = all.filter((x) => x.walk.minutes <= 20).slice(0, 4);
   return near.length ? near : all.slice(0, 1);
 }
 

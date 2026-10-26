@@ -10,6 +10,8 @@ import type { Map as LibreMap } from "maplibre-gl";
 import { iconSvg } from "@/components/Icon";
 import {
   BUS_STOPS,
+  BUS_WALK_MAX,
+  CAMPUSES,
   bedsLabel,
   fullAddress,
   isListed,
@@ -18,6 +20,7 @@ import {
   plural,
   usd,
   walkableBusStop,
+  walkTo,
   type Place,
   type Rental,
 } from "@/lib/rentals";
@@ -70,8 +73,9 @@ export interface LeafletMapProps {
   previews?: boolean;
 }
 
-// Vector basemap from OpenFreeMap: free, keyless, commercial use allowed. Swap with NEXT_PUBLIC_MAP_STYLE_URL.
-const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/positron";
+// Vector basemap from OpenFreeMap (its "Liberty" style: building footprints, clear streets): free,
+// keyless, commercial use allowed. Swap with NEXT_PUBLIC_MAP_STYLE_URL.
+const STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/liberty";
 const VECTOR_ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
 // Fallback for devices without WebGL.
@@ -87,23 +91,17 @@ function webglSupported() {
   }
 }
 
-/** A touch of color so New Brunswick reads at a glance: blue river, green parks, Rutgers' campus tinted. */
-function tintBasemap(lib: LibreMap) {
+/**
+ * Calm the basemap so the price pins lead: a softer river, hospital and school grounds in the same quiet
+ * neutral as everything else (the style paints them pink and yellow, which read as meaningful).
+ * Campuses are named by labels instead of a tint, which OpenStreetMap only fills in on College Ave.
+ */
+function calmBasemap(lib: LibreMap) {
   if (lib.getLayer("water")) lib.setPaintProperty("water", "fill-color", "#cddfee");
-  if (lib.getLayer("park")) lib.setPaintProperty("park", "fill-color", "#deedd8");
-  if (lib.getLayer("rue-campus")) return;
-  const firstLabel = lib.getStyle().layers.find((l) => l.type === "symbol")?.id;
-  lib.addLayer(
-    {
-      id: "rue-campus",
-      type: "fill",
-      source: "openmaptiles",
-      "source-layer": "landuse",
-      filter: ["in", ["get", "class"], ["literal", ["university", "college"]]],
-      paint: { "fill-color": "#f4e1e5", "fill-opacity": 0.5 },
-    },
-    firstLabel,
-  );
+  for (const id of ["landuse_hospital", "landuse_school"])
+    if (lib.getLayer(id)) lib.setPaintProperty(id, "fill-color", "hsl(35, 12%, 92%)");
+  // RUEasy draws the Rutgers bus stops itself; the style's own bus icons would show each one twice.
+  if (lib.getLayer("poi_transit")) lib.setFilter("poi_transit", ["match", ["get", "class"], ["airport", "rail"], true, false]);
 }
 
 function addBasemap(map: L.Map) {
@@ -115,7 +113,7 @@ function addBasemap(map: L.Map) {
   const gl = L.maplibreGL({ style: STYLE_URL, attributionControl: false }).addTo(map);
   map.attributionControl.addAttribution(VECTOR_ATTRIBUTION);
   const lib = gl.getMaplibreMap();
-  lib.on("load", () => tintBasemap(lib));
+  lib.on("load", () => calmBasemap(lib));
 }
 
 function placeIcon(place: Place) {
@@ -175,11 +173,30 @@ function fitView(map: L.Map, { pts, zoom, all }: { pts: L.LatLng[]; zoom?: numbe
   const size = map.getSize();
   if (!pts.length || !size.x || !size.y) return;
   if (zoom && pts.length === 1) return map.setView(pts[0], zoom);
-  const bounds = L.latLngBounds(all ? pts : corePoints(pts));
-  // On the search map the bus stops are what people orient by, so its opening view includes
-  // them. (A listing page frames only the places it connects to.)
-  if (!all) for (const s of BUS_STOPS) bounds.extend([s.lat, s.lng]);
+  const core = all ? pts : corePoints(pts);
+  const bounds = L.latLngBounds(core);
+  // On the search map people orient by the bus stops, so the view takes in the ones these homes walk
+  // to — only those, so narrowing to Cook/Douglass zooms there instead of keeping College Ave in frame.
+  // (A listing page frames only the places it connects to.)
+  if (!all)
+    for (const s of BUS_STOPS)
+      if (core.some((p) => (walkTo({ lat: p.lat, lng: p.lng }, s)?.minutes ?? Infinity) <= BUS_WALK_MAX)) bounds.extend([s.lat, s.lng]);
   map.fitBounds(bounds.pad(0.1), { maxZoom: 17 });
+}
+
+/** Campus names, set where each campus's bus stops cluster, so the map reads as Rutgers at a glance. */
+function campusLabels(layer: L.LayerGroup) {
+  for (const c of CAMPUSES) {
+    const stops = BUS_STOPS.filter((s) => (c.stops as readonly string[]).includes(s.id));
+    if (!stops.length) continue;
+    const lat = stops.reduce((sum, s) => sum + s.lat, 0) / stops.length;
+    const lng = stops.reduce((sum, s) => sum + s.lng, 0) / stops.length;
+    L.marker([lat, lng], {
+      icon: L.divIcon({ className: "rue-campus-label", html: `<div>${esc(c.label)}</div>`, iconSize: [0, 0] }),
+      interactive: false,
+      zIndexOffset: -1000,
+    }).addTo(layer);
+  }
 }
 
 function groupByBuilding(rentals: Rental[]) {
@@ -276,28 +293,94 @@ function popupHtml(units: Rental[], basis: SplitBasis) {
   return `<div style="padding:10px 12px;font-size:13px;font-weight:700;color:#16181d">${units.length} units at ${esc(units[0].address)}</div><div style="max-height:280px;overflow:auto">${rows}</div>`;
 }
 
+type Rect = { x1: number; y1: number; x2: number; y2: number };
+
+const grow = (r: Rect, d: number): Rect => ({ x1: r.x1 - d, y1: r.y1 - d, x2: r.x2 + d, y2: r.y2 + d });
+const overlaps = (a: Rect, b: Rect) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+
+/** Whether the segment a→b passes through r (Liang–Barsky clipping). */
+function crosses(a: L.Point, b: L.Point, r: Rect) {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  for (const [p, q] of [[-dx, a.x - r.x1], [dx, r.x2 - a.x], [-dy, a.y - r.y1], [dy, r.y2 - a.y]]) {
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return false;
+      t0 = Math.max(t0, t);
+    } else {
+      if (t < t0) return false;
+      t1 = Math.min(t1, t);
+    }
+  }
+  return true;
+}
+
 /**
- * Keep the preview card on-screen, and off the walking line: it opens on the side away
- * from the bus stop when there's room, otherwise above (or below near the top edge).
+ * Place the preview card where it never covers the walk to the nearest bus stop — the dashed line,
+ * its minutes, or the stop itself — and stays on-screen, preferring the side away from the stop.
+ * Every side is tried, centered and slid along it (a slid card hides its arrow, which would point past the pin).
  */
-function placeCard(map: L.Map, marker: L.Marker, tooltip: L.Tooltip, avoid?: L.LatLng) {
+function placeCard(map: L.Map, marker: L.Marker, tooltip: L.Tooltip, stop?: Place) {
   const p = map.latLngToContainerPoint(marker.getLatLng());
   const size = map.getSize();
-  const roomAbove = p.y + BUBBLE_TOP - CARD.height - 16 > 0;
-  const roomBelow = p.y + CARD.height + 24 < size.y;
-  let below = !roomAbove;
-  if (avoid) {
-    const stopIsAbove = map.latLngToContainerPoint(avoid).y < p.y;
-    if (stopIsAbove && roomBelow) below = true;
-    else if (!stopIsAbove && roomAbove) below = false;
-  }
-  let direction: L.Direction = below ? "bottom" : "top";
-  let offset = below ? L.point(0, 8) : L.point(0, BUBBLE_TOP - 4);
-  if (p.x < CARD.width / 2 + 12) [direction, offset] = ["right", L.point(48, -20)];
-  else if (p.x > size.x - CARD.width / 2 - 12) [direction, offset] = ["left", L.point(-48, -20)];
-  tooltip.options.direction = direction;
-  tooltip.options.offset = offset;
+  const el = tooltip.getElement();
+  const w = el?.offsetWidth || CARD.width;
+  const h = el?.offsetHeight || CARD.height;
+  const s = stop ? map.latLngToContainerPoint([stop.lat, stop.lng]) : null;
+  // The walk as drawn, minus the stretch under the pin's own bubble (every placement touches that).
+  const leaves = s ? p.add(s.subtract(p).multiplyBy(Math.min(1, 28 / Math.max(1, p.distanceTo(s))))) : null;
+  // The stop's chip: icon at the stop, its name running right (see .rue-place).
+  const chip: Rect | null = s && stop ? { x1: s.x - 12, y1: s.y - 13, x2: s.x + 14 + stop.label.length * 6.6, y2: s.y + 13 } : null;
+
+  // Where Leaflet puts the card for a direction and offset; its arrow adds 6px on the pin's side.
+  const rectFor = (direction: L.Direction, offset: L.Point): Rect => {
+    const x = p.x + offset.x;
+    const y = p.y + offset.y;
+    if (direction === "top") return { x1: x - w / 2, y1: y - 6 - h, x2: x + w / 2, y2: y - 6 };
+    if (direction === "bottom") return { x1: x - w / 2, y1: y + 6, x2: x + w / 2, y2: y + 6 + h };
+    if (direction === "right") return { x1: x + 6, y1: y - h / 2, x2: x + 6 + w, y2: y + h / 2 };
+    return { x1: x - 6 - w, y1: y - h / 2, x2: x - 6, y2: y + h / 2 };
+  };
+  const offscreen = (r: Rect, m = 8) =>
+    Math.max(0, m - r.x1) + Math.max(0, r.x2 - (size.x - m)) + Math.max(0, m - r.y1) + Math.max(0, r.y2 - (size.y - m));
+
+  // Above and below slide sideways, left and right slide up and down — in steps, and also just far
+  // enough to meet the map's edge — so some spot is usually both clear of the walk and fully on-screen.
+  const sides: [L.Direction, L.Point][] = [
+    ["top", L.point(0, BUBBLE_TOP - 4)],
+    ["bottom", L.point(0, 8)],
+    ["right", L.point(48, -20)],
+    ["left", L.point(-48, -20)],
+  ];
+  const candidates = sides.flatMap(([direction, offset], order) => {
+    const level = direction === "top" || direction === "bottom";
+    const range = level ? w / 2 - 28 : h / 2 - 24;
+    const r = rectFor(direction, offset);
+    const toEdge = level
+      ? Math.max(0, 8 - r.x1) - Math.max(0, r.x2 - (size.x - 8))
+      : Math.max(0, 8 - r.y1) - Math.max(0, r.y2 - (size.y - 8));
+    const shifts = [0, -range / 2, range / 2, -range, range, ...(Math.abs(toEdge) <= range ? [toEdge] : [])];
+    return shifts.map((d) => ({ direction, offset: offset.add(level ? [d, 0] : [0, d]), order, slid: d !== 0 }));
+  });
+
+  const score = (c: (typeof candidates)[number]) => {
+    const r = rectFor(c.direction, c.offset);
+    const blocks = s && leaves ? crosses(leaves, s, grow(r, 6)) || (chip != null && overlaps(grow(r, 6), chip)) : false;
+    const away = s ? Math.hypot((r.x1 + r.x2) / 2 - s.x, (r.y1 + r.y2) / 2 - s.y) / 100 : 0;
+    return (blocks ? 1e6 : 0) + offscreen(r) * 1000 + (c.slid ? 10 : 0) + c.order - away;
+  };
+  const best = candidates.reduce((a, b) => (score(b) < score(a) ? b : a));
+
+  tooltip.options.direction = best.direction;
+  tooltip.options.offset = best.offset;
   tooltip.update();
+  el?.classList.toggle("is-slid", best.slid);
 }
 
 export default function LeafletMap({
@@ -408,8 +491,8 @@ export default function LeafletMap({
             // The full unit list replaces the preview while it's open.
             if (marker.isPopupOpen()) marker.closeTooltip();
             else {
-              const bus = single ? walkableBusStop(units[0]) : null;
-              placeCard(map, marker, e.tooltip, bus ? L.latLng(bus.stop.lat, bus.stop.lng) : undefined);
+              // Every unit in a building shares its walk, which is drawn for whichever one is hovered.
+              placeCard(map, marker, e.tooltip, walkableBusStop(units[0])?.stop);
             }
           });
           marker.on("popupopen", () => marker.closeTooltip());
@@ -421,7 +504,8 @@ export default function LeafletMap({
       markersRef.current.push({ marker, ids: units.map((u) => u.id) });
     }
 
-    // The College Ave bus stops are always on the map; a listing page adds its station and walking lines.
+    // The Rutgers bus stops and campus names are always on the map; a listing page adds its station and walking lines.
+    campusLabels(layer);
     const shown = new Map<string, Place>(BUS_STOPS.map((s) => [s.id, s]));
     for (const { place } of places) shown.set(place.id, place);
     for (const place of shown.values())

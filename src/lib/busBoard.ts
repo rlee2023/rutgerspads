@@ -1,4 +1,4 @@
-import { BUS_NEAR_MAX, BUS_STOPS, bedsLabel, bathsLabel, fullAddress, isListed, walkTo, type Rental } from "./rentals";
+import { BOARD_STOP_IDS, BUS_NEAR_MAX, BUS_STOPS, bedsLabel, bathsLabel, fullAddress, isListed, walkTo, type Rental } from "./rentals";
 
 export interface BoardRow {
   id: string;
@@ -35,7 +35,7 @@ const fullFacts = (r: Rental) => [bedsLabel(r.beds), bathsLabel(r.baths), fits(r
 
 /** For each Rutgers bus stop: the nearest homes by walk (one row per building) and the closest one with photos. */
 export function busBoard(rentals: Rental[], rowsPerStop = 5): BoardStop[] {
-  return BUS_STOPS.map((stop) => {
+  return BUS_STOPS.filter((s) => BOARD_STOP_IDS.includes(s.id)).map((stop) => {
     const near = rentals
       .filter(isListed)
       .flatMap((r) => {

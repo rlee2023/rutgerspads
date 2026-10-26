@@ -249,3 +249,29 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Campus names on the map: quiet, letter-spaced, under the pins and stops. */
+.rue-campus-label {
+  background: none !important;
+  border: none !important;
+  pointer-events: none;
+}
+
+.rue-campus-label > div {
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: rgb(22 24 29 / 0.5);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 6px #fff;
+}
+
+/* A card slid in from the map's edge no longer sits centered on its pin, so its arrow would point at nothing. */
+.leaflet-tooltip.rue-tip.is-slid::before {
+  display: none;
+}

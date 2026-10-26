@@ -22,7 +22,7 @@ export interface Filters {
   dogs: boolean;
   house: boolean;
   luxury: boolean;
-  /** Within BUS_NEAR_MAX minutes' walk of a College Ave bus stop. */
+  /** Within BUS_NEAR_MAX minutes' walk of a Rutgers bus stop. */
   bus: boolean;
   /** Near any of these campus areas; empty = anywhere. Not either/or: both can be on. */
   campus: CampusId[];
