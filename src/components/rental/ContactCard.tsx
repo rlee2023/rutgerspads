@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import Icon from "@/components/Icon";
 import Stars from "@/components/Stars";
 import SaveButton from "@/components/SaveButton";
 import { LANDLORD, availableLabel, fullAddress, usd, type Rental } from "@/lib/rentals";
 import { REVIEW_AVERAGE, REVIEW_COUNT } from "@/lib/reviews";
-import { isAllSingles, singlesPerPerson } from "@/lib/singles";
+import { PerPersonSummary, SummaryLine } from "@/components/rental/PerPersonSplit";
 
 export function tourHref(r: Rental) {
   const subject = `Tour request: ${fullAddress(r)}, ${r.town}`;
@@ -22,22 +23,9 @@ export default function ContactCard({ rental: r }: { rental: Rental }) {
         </p>
         <SaveButton id={r.id} variant="outline" />
       </div>
-      <p className="mt-0.5 text-sm text-muted">
-        {!r.occupancyListed ? (
-          <>
-            <b className="text-scarlet">{usd(singlesPerPerson(r))}/person</b> · per bedroom
-          </>
-        ) : isAllSingles(r) ? (
-          <>
-            <b className="text-scarlet">{usd(r.perPerson)}/person</b> · all singles
-          </>
-        ) : (
-          <>
-            <b className="text-scarlet">{usd(r.perPerson)}</b> shared · <b className="text-scarlet">{usd(singlesPerPerson(r))}</b>{" "}
-            singles, per person
-          </>
-        )}
-      </p>
+      <Suspense fallback={<SummaryLine rental={r} />}>
+        <PerPersonSummary rental={r} />
+      </Suspense>
       {availableLabel(r, "long") && <p className="mt-3 text-sm text-body">{availableLabel(r, "long")}</p>}
 
       <a

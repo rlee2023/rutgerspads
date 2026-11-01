@@ -6,7 +6,7 @@ A StreetEasy-style rental search for Tverdov Housing's New Brunswick units, live
 npm install
 npm run dev          # http://localhost:3000
 npm run sync         # pull from tvdhousing.com now and see what changed
-npm test             # the sync rules and Group match, against a fake tvdhousing.com
+npm test             # the sync rules (against a fake tvdhousing.com), the search filters and Group match
 ```
 
 ## Listings sync from tvdhousing.com
@@ -35,8 +35,10 @@ npm test             # the sync rules and Group match, against a fake tvdhousing
 
 ## Notes
 
-- Per-person rent = monthly rent ÷ legal occupancy.
-- "Singles only" (`?singles=1`) splits rent one person per bedroom instead: rent ÷ bedrooms, capped at legal occupancy. Group size then counts bedrooms. The math is in `src/lib/singles.ts`.
+- **Per-person rent:** with a group size set (Who, `?group=5`), it's rent ÷ the group, what each of them actually pays, and homes must legally fit everyone. A range (`?group=5-6`, for groups still deciding) needs homes that fit 6 and is priced for 5, so the price holds if the sixth never joins; cards also show the price with 6. Without a group, rent is split to legal occupancy. Moving in alone (`?group=1`) shows the whole rent.
+- **Singles only** (`?singles=1`): with a group, homes need a bedroom each; without one, rent is split one person per bedroom (capped at legal occupancy). The math is in `src/lib/singles.ts`; the filters in `src/lib/filters.ts`.
+- **The group follows you to the listing:** cards and map pins link with the search's group (`/rental/28-dix?group=5`), so the listing page prices it the same way. A plain link shows the shared and singles splits.
+- **Close matches:** under the results, homes that miss exactly one filter by a little (10% over budget, one bedroom short under Singles only, a 30-minute walk to the campus picked) are shown with what they miss. With few results and no close matches, each filter holding results back is offered with how many homes there'd be without it. A group's legal fit is never one of them.
 - Walk times are straight-line distance × 1.3 at 80 m/min, so they're estimates. Stop positions and the 15/12/20-minute thresholds live in `src/lib/rentals.ts`.
 - **Campus filter:** a home is near College Ave or Cook/Douglass within a 20-minute walk of that campus's points (The Yard or the College Ave Student Center; the Douglass or Cook student centers). Every listing is near one or the other. Both can be picked.
 - **Group match** (`/group`): everyone enters a name and the most they can pay per month. Homes must fit the whole group (legally, or with a bedroom each under Singles only) and come in under the combined budget. Each home shows how to split it: evenly when that's within every budget, otherwise an even split capped at each budget — the lowest budgets pay their max and the rest split what's left evenly. Homes up to 10% over come back as "Just over budget". The group lives in the link (`?p=Name:900&…`), so sharing it shows everyone the same results. The logic is in `src/lib/groupMatch.ts`.

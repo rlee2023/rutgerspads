@@ -14,7 +14,6 @@ import {
   CAMPUSES,
   bedsLabel,
   fullAddress,
-  isListed,
   kindLabel,
   mediumPhoto,
   plural,
@@ -24,7 +23,8 @@ import {
   type Place,
   type Rental,
 } from "@/lib/rentals";
-import { headcount, perPerson, type SplitBasis } from "@/lib/singles";
+import { rentalHref } from "@/lib/filters";
+import { UNIT_SPLIT, headcount, isSolo, splitRent, type Split } from "@/lib/singles";
 
 /*
  * @maplibre/maplibre-gl-leaflet (0.1.4, the latest) redraws after every zoom animation and resize
@@ -65,7 +65,10 @@ export interface LeafletMapProps {
   activeId?: string | null;
   onHover?: (id: string | null) => void;
   priceMode?: "pp" | "total";
-  basis?: SplitBasis;
+  /** How rent is split per person; by the unit's own occupancy unless a group size is set. */
+  split?: Split;
+  /** Close matches shown alongside the results, drawn lighter. */
+  nearIds?: ReadonlySet<string>;
   /** Places to connect to a single listing with walking lines (the listing page). */
   places?: { place: Place; walk: { minutes: number } }[];
   zoom?: number;
@@ -159,6 +162,9 @@ const compact = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(1).replace(/\
  * Most units sit in a few blocks around College Ave, and one far-off unit would zoom the
  * map out until every bubble piles up. Frame the main cluster; outliers are a scroll away.
  */
+/** What the map frames: every point (`all`), or the main cluster plus anything in `keep`. */
+type View = { pts: L.LatLng[]; keep?: L.LatLng[]; zoom?: number; all?: boolean };
+
 function corePoints(pts: L.LatLng[]) {
   if (pts.length < 5) return pts;
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -169,11 +175,11 @@ function corePoints(pts: L.LatLng[]) {
   return core.length >= pts.length * 0.6 ? core : pts;
 }
 
-function fitView(map: L.Map, { pts, zoom, all }: { pts: L.LatLng[]; zoom?: number; all?: boolean }) {
+function fitView(map: L.Map, { pts, keep = [], zoom, all }: View) {
   const size = map.getSize();
   if (!pts.length || !size.x || !size.y) return;
   if (zoom && pts.length === 1) return map.setView(pts[0], zoom);
-  const core = all ? pts : corePoints(pts);
+  const core = all ? pts : [...corePoints(pts), ...keep];
   const bounds = L.latLngBounds(core);
   // On the search map people orient by the bus stops, so the view takes in the ones these homes walk
   // to — only those, so narrowing to Cook/Douglass zooms there instead of keeping College Ave in frame.
@@ -209,10 +215,24 @@ function groupByBuilding(rentals: Rental[]) {
   return [...groups.values()];
 }
 
-function pinHtml(units: Rental[], mode: "pp" | "total", basis: SplitBasis) {
+function pinHtml(units: Rental[], mode: "pp" | "total", split: Split) {
   if (units.length > 1) return `<div>${iconSvg("building", 13, 2)}<span>${units.length} units</span></div>`;
   const u = units[0];
-  return mode === "pp" ? `<div>${usd(perPerson(u, basis))}<small>/pp</small></div>` : `<div>${compact(u.rent)}</div>`;
+  return mode === "pp" ? `<div>${usd(splitRent(u, split))}<small>/pp</small></div>` : `<div>${compact(u.rent)}</div>`;
+}
+
+/** Per-person rent for a preview, or nothing when one person pays it all. */
+function ppLine(units: Rental[], split: Split, prefix = "") {
+  if (isSolo(split)) return "";
+  const pp = Math.min(...units.map((x) => splitRent(x, split)));
+  const note = split.basis === "singles" ? "/person · own room" : "/person";
+  return `<div style="font-size:13px;font-weight:600;color:#cc0033">${prefix}${usd(pp)}${note}</div>`;
+}
+
+/** "3 singles" or "Fits 6", after beds and baths. */
+function fitsText(u: Rental, split: Split) {
+  if (split.basis === "singles") return plural(headcount(u, split.basis), "single");
+  return u.occupancyListed ? `Fits ${u.legalOccupancy}` : "";
 }
 
 const range = (values: number[], fmt: (n: number) => string) => {
@@ -231,7 +251,7 @@ const tourTag = (label: string) =>
   `<span style="position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px 3px 3px;border-radius:999px;background:rgba(13,14,16,.68);color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em"><span style="display:grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#cc0033"><svg viewBox="0 0 24 24" width="8" height="8" fill="#fff" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg></span>${label}</span>`;
 
 /** StreetEasy-style preview: photo on the left, the essentials on the right. */
-function cardHtml(units: Rental[], basis: SplitBasis) {
+function cardHtml(units: Rental[], split: Split) {
   const u = units[0];
   const multi = units.length > 1;
   const cover = units.find((x) => x.photos[0])?.photos[0];
@@ -239,8 +259,7 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
     ? `<img src="${esc(mediumPhoto(cover))}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />`
     : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7079;font-size:11px;font-weight:500;text-align:center">${iconSvg("camera", 22, 1.5)}Photos<br/>coming soon</div>`;
   const tour = units.some((x) => x.videoId) ? tourTag("Video") : units.some((x) => x.tours.length) ? tourTag("360°") : "";
-  const pp = units.map((x) => perPerson(x, basis));
-  const ppNote = basis === "singles" ? "/person · own room" : "/person";
+  const fits = fitsText(u, split);
   const bus = walkableBusStop(u);
   const busLine = bus ? `${iconSvg("bus", 12, 2)}${bus.minutes} min walk to ${esc(bus.stop.name)} bus stop` : "";
 
@@ -248,7 +267,7 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
     ? `<div style="font-size:12px;color:#6b7079">${units.every((x) => x.luxury) ? luxuryTag : ""}${units.length} units in this building</div>
        <div style="font-size:15px;font-weight:700;color:#16181d;margin-top:2px;${ellipsis}">${esc(u.address)}</div>
        <div style="margin-top:6px;font-size:17px;font-weight:700;color:#16181d">${range(units.map((x) => x.rent), usd)}<span style="font-size:13px;font-weight:500;color:#6b7079"> /mo</span></div>
-       <div style="font-size:13px;font-weight:600;color:#cc0033">from ${usd(Math.min(...pp))}${ppNote}</div>
+       ${ppLine(units, split, "from ")}
        <div style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#3b3f47">
          ${fact("bed", `${range(units.map((x) => x.beds), String)} bd`)}${divider}${fact("building", plural(units.length, "unit"))}
        </div>
@@ -256,36 +275,28 @@ function cardHtml(units: Rental[], basis: SplitBasis) {
     : `<div style="font-size:12px;color:#6b7079">${u.luxury ? luxuryTag : ""}${kindLabel(u)} in ${esc(u.town)}</div>
        <div style="font-size:15px;font-weight:700;color:#16181d;margin-top:2px;${ellipsis}">${esc(fullAddress(u))}</div>
        <div style="margin-top:6px;font-size:17px;font-weight:700;color:#16181d">${usd(u.rent)}<span style="font-size:13px;font-weight:500;color:#6b7079"> /mo</span></div>
-       <div style="font-size:13px;font-weight:600;color:#cc0033">${usd(pp[0])}${ppNote}</div>
+       ${ppLine(units, split)}
        <div style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#3b3f47">
-         ${fact("bed", shortBeds(u.beds))}${divider}${fact("bath", `${u.baths} ba`)}${
-           basis === "singles"
-             ? `${divider}${fact("users", plural(headcount(u, basis), "single"))}`
-             : u.occupancyListed
-               ? `${divider}${fact("users", `Fits ${u.legalOccupancy}`)}`
-               : ""
-         }
+         ${fact("bed", shortBeds(u.beds))}${divider}${fact("bath", `${u.baths} ba`)}${fits ? `${divider}${fact("users", fits)}` : ""}
        </div>
-       <div style="margin-top:7px;font-size:11px;color:#6b7079;display:flex;align-items:center;gap:4px">${
-         isListed(u) ? busLine : "Listing coming soon"
-       }</div>`;
+       <div style="margin-top:7px;font-size:11px;color:#6b7079;display:flex;align-items:center;gap:4px">${busLine}</div>`;
 
   return `<div class="rue-card"><div style="position:relative;flex:none;width:124px;background:#f5f6f8">${photo}${tour}</div><div style="min-width:0;flex:1;padding:12px 14px 12px">${body}</div></div>`;
 }
 
 /** The full unit list for a building (click a multi-unit bubble). */
-function popupHtml(units: Rental[], basis: SplitBasis) {
+function popupHtml(units: Rental[], split: Split) {
   const rows = units
     .map((u) => {
       const img = u.photos[0]
         ? `<img src="${esc(mediumPhoto(u.photos[0]))}" alt="" style="width:100%;height:100%;object-fit:cover" />`
         : `<div style="display:grid;place-items:center;height:100%;font-size:10px;color:#6b7079">Coming soon</div>`;
-      return `<a href="/rental/${esc(u.id)}" data-nav style="display:flex;gap:10px;padding:10px 12px;text-decoration:none;color:inherit;border-top:1px solid #e3e5e9">
+      return `<a href="${esc(rentalHref(u.id, split))}" data-nav style="display:flex;gap:10px;padding:10px 12px;text-decoration:none;color:inherit;border-top:1px solid #e3e5e9">
         <div style="flex:none;width:64px;height:52px;border-radius:6px;overflow:hidden;background:#f5f6f8">${img}</div>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:13px;color:#16181d;${ellipsis}">${esc(fullAddress(u))}</div>
-          <div style="font-size:13px;margin-top:2px"><b>${usd(u.rent)}</b> <span style="color:#cc0033;font-weight:600">${usd(perPerson(u, basis))}/pp</span></div>
-          <div style="font-size:12px;color:#6b7079;margin-top:1px">${bedsLabel(u.beds)} · ${u.baths} ba${basis === "singles" ? ` · ${plural(headcount(u, basis), "single")}` : u.occupancyListed ? ` · Fits ${u.legalOccupancy}` : ""}</div>
+          <div style="font-size:13px;margin-top:2px"><b>${usd(u.rent)}</b>${isSolo(split) ? "" : ` <span style="color:#cc0033;font-weight:600">${usd(splitRent(u, split))}/pp</span>`}</div>
+          <div style="font-size:12px;color:#6b7079;margin-top:1px">${bedsLabel(u.beds)} · ${u.baths} ba${fitsText(u, split) ? ` · ${fitsText(u, split)}` : ""}</div>
         </div>
       </a>`;
     })
@@ -388,7 +399,8 @@ export default function LeafletMap({
   activeId = null,
   onHover,
   priceMode = "pp",
-  basis = "shared",
+  split = UNIT_SPLIT,
+  nearIds,
   places = NO_PLACES,
   zoom,
   previews = true,
@@ -399,7 +411,7 @@ export default function LeafletMap({
   const layerRef = useRef<L.LayerGroup | null>(null);
   const routeRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<{ marker: L.Marker; ids: string[] }[]>([]);
-  const viewRef = useRef<{ pts: L.LatLng[]; zoom?: number; all?: boolean }>({ pts: [] });
+  const viewRef = useRef<View>({ pts: [] });
   const hoverRef = useRef(onHover);
   const routerRef = useRef(router);
   useEffect(() => {
@@ -469,24 +481,28 @@ export default function LeafletMap({
 
     for (const units of groups) {
       const marker = L.marker([units[0].lat!, units[0].lng!], {
-        icon: L.divIcon({ className: "rue-pin", html: pinHtml(units, priceMode, basis), iconSize: [0, 0] }),
+        icon: L.divIcon({
+          className: units.every((u) => nearIds?.has(u.id)) ? "rue-pin is-near" : "rue-pin",
+          html: pinHtml(units, priceMode, split),
+          iconSize: [0, 0],
+        }),
         riseOnHover: true,
         interactive: previews,
       });
 
       if (previews) {
         const single = units.length === 1;
-        if (!single) marker.bindPopup(popupHtml(units, basis), { offset: [0, BUBBLE_TOP], autoPanPadding: [24, 24] });
-        else if (canHover) marker.on("click", () => routerRef.current.push(`/rental/${units[0].id}`));
+        if (!single) marker.bindPopup(popupHtml(units, split), { offset: [0, BUBBLE_TOP], autoPanPadding: [24, 24] });
+        else if (canHover) marker.on("click", () => routerRef.current.push(rentalHref(units[0].id, split)));
         else
-          marker.bindPopup(`<a href="/rental/${esc(units[0].id)}" data-nav style="text-decoration:none;color:inherit">${cardHtml(units, basis)}</a>`, {
+          marker.bindPopup(`<a href="${esc(rentalHref(units[0].id, split))}" data-nav style="text-decoration:none;color:inherit">${cardHtml(units, split)}</a>`, {
             offset: [0, BUBBLE_TOP],
             autoPanPadding: [16, 16],
             className: "rue-card-popup",
           });
 
         if (canHover) {
-          marker.bindTooltip(cardHtml(units, basis), { direction: "top", opacity: 1, className: "rue-tip" });
+          marker.bindTooltip(cardHtml(units, split), { direction: "top", opacity: 1, className: "rue-tip" });
           marker.on("tooltipopen", (e) => {
             // The full unit list replaces the preview while it's open.
             if (marker.isPopupOpen()) marker.closeTooltip();
@@ -519,9 +535,11 @@ export default function LeafletMap({
     const pts = groups.map((g) => L.latLng(g[0].lat!, g[0].lng!));
     // On a listing page, frame the unit together with the places it connects to.
     if (places.length) pts.push(...places.map(({ place }) => L.latLng(place.lat, place.lng)));
-    viewRef.current = { pts, zoom, all: places.length > 0 };
+    // The results themselves are never trimmed as outliers — only close matches can be.
+    const keep = groups.filter((g) => !g.every((u) => nearIds?.has(u.id))).map((g) => L.latLng(g[0].lat!, g[0].lng!));
+    viewRef.current = { pts, keep: nearIds?.size ? keep : [], zoom, all: places.length > 0 };
     fitView(map, viewRef.current);
-  }, [groups, priceMode, basis, places, zoom, previews]);
+  }, [groups, priceMode, split, nearIds, places, zoom, previews]);
 
   // Highlight the active listing's bubble; hovering a card in the list also opens its preview,
   // and a dashed line shows the walk to its nearest bus stop (when that's a realistic walk).

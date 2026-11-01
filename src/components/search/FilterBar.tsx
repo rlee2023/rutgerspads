@@ -1,66 +1,56 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import Icon from "@/components/Icon";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import Icon, { type IconName } from "@/components/Icon";
 import MoneyInput from "./MoneyInput";
+import WhoPicker from "./WhoPicker";
 import {
-  AMENITY_FILTERS,
   BATH_OPTIONS,
   BED_OPTIONS,
   DEFAULT_FILTERS,
-  GROUP_OPTIONS,
+  FLAGS,
+  MORE_FILTERS,
+  MUST_HAVES,
   activeFilterCount,
+  applyFilters,
+  bedsBathsLabel,
+  budgetLabel,
+  countMatches,
+  priceModeOf,
+  priceRange,
+  priceSuggestions,
+  refineCount,
+  splitOf,
+  whereLabel,
+  whoLabel,
   type Filters,
 } from "@/lib/filters";
-import { CAMPUSES, CAMPUS_WALK_MAX, plural, usd, type CampusId } from "@/lib/rentals";
+import { CAMPUSES, CAMPUS_WALK_MAX, plural, usd, type Rental } from "@/lib/rentals";
+import { isSolo } from "@/lib/singles";
 
-type Panel = "campus" | "price" | "beds" | "group" | "more";
+type Panel = "where" | "who" | "budget" | "beds" | "more";
+type Update = (patch: Partial<Filters>) => void;
 
-/** How many homes are near each campus, for the campus panel. */
-export type CampusStats = Record<CampusId, { homes: number }>;
+const MUST_HAVE_ICONS: Record<(typeof MUST_HAVES)[number], IconName> = { laundry: "washer", driveway: "car", pets: "paw" };
 
-function campusLabel(f: Filters) {
-  if (f.campus.length === CAMPUSES.length) return "Both campuses";
-  return CAMPUSES.find((c) => c.id === f.campus[0])?.label ?? "Campus";
-}
+/** What each panel's Clear resets. */
+const PANEL_CLEAR: Record<Panel, Partial<Filters>> = {
+  where: { campus: [] },
+  who: { group: null },
+  budget: { min: null, max: null },
+  beds: { beds: [], baths: null },
+  more: Object.fromEntries(MORE_FILTERS.map((k) => [k, false])),
+};
 
-function priceLabel(f: Filters) {
-  const unit = f.mode === "pp" ? "/pp" : "";
-  if (f.min && f.max) return `${usd(f.min)}–${usd(f.max)}${unit}`;
-  if (f.max) return `Under ${usd(f.max)}${unit}`;
-  if (f.min) return `${usd(f.min)}+${unit}`;
-  return "Price";
-}
+const hasAny = (f: Filters, patch: Partial<Filters>) =>
+  Object.entries(patch).some(([k, v]) => JSON.stringify(f[k as keyof Filters]) !== JSON.stringify(v));
 
-function bedsLabel(f: Filters) {
-  const sorted = [...f.beds].sort();
-  const counts = sorted.filter((b) => b > 0).map((b) => (b === 5 ? "5+" : String(b)));
-  const beds = [sorted.includes(0) && "Studio", counts.length && `${counts.join(", ")} bd`].filter(Boolean).join(", ");
-  const parts = [beds || null, f.baths ? `${f.baths}+ ba` : null].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Beds & baths";
-}
-
-/** A mode switch rather than a filter: it changes how every per-person price is split. */
-function SinglesSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={onToggle}
-      title="Everyone gets their own bedroom — rent is split one person per bedroom"
-      className={`inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full border pl-2.5 pr-4 text-sm font-semibold transition ${
-        on ? "border-scarlet bg-scarlet-tint text-scarlet" : "border-line bg-white hover:border-ink"
-      }`}
-    >
-      <span className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-scarlet" : "bg-line"}`}>
-        <span
-          className={`absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-[left] ${on ? "left-[18px]" : "left-0.5"}`}
-        />
-      </span>
-      Singles only
-    </button>
-  );
+/** The button that closes a panel or the sheet; filters already apply as they change. */
+function showLabel(results: number, close: number) {
+  if (results) return `Show ${plural(results, "home")}`;
+  if (close) return `See ${close} close ${close === 1 ? "match" : "matches"}`;
+  return "No exact matches";
 }
 
 function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
@@ -78,26 +68,315 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
   );
 }
 
+/** A checkbox row with how many homes there'd be with it on, given everything else that's set. */
+function CountedCheck({ checked, onChange, label, count }: { checked: boolean; onChange: () => void; label: string; count: number }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-wash">
+      <input type="checkbox" checked={checked} onChange={onChange} className="size-[18px] shrink-0 accent-scarlet" />
+      <span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
+      <span className={`shrink-0 text-[13px] tabular-nums ${count ? "text-muted" : "text-muted/60"}`}>{plural(count, "home")}</span>
+    </label>
+  );
+}
+
+/** Laundry, Parking, Pets OK: one tap each, like StreetEasy's must-haves. In the bar, icons only once there's room. */
+function MustHaves({ f, set, inBar = false }: { f: Filters; set: Update; inBar?: boolean }) {
+  return (
+    <>
+      {MUST_HAVES.map((k) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={f[k]}
+          onClick={() => set({ [k]: !f[k] })}
+          className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${inBar ? "lg:max-xl:px-3.5" : ""} ${
+            f[k] ? "border-scarlet bg-scarlet-tint text-scarlet" : "border-line bg-white hover:border-ink"
+          }`}
+        >
+          <Icon
+            name={f[k] ? "check" : MUST_HAVE_ICONS[k]}
+            className={`size-4 ${inBar && !f[k] ? "hidden xl:block" : ""}`}
+            strokeWidth={f[k] ? 2.5 : 1.8}
+          />
+          {FLAGS[k].label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+function WhereOptions({ f, set, rentals }: { f: Filters; set: Update; rentals: Rental[] }) {
+  return (
+    <div>
+      {/* Checkboxes, not a choice of one: either or both. */}
+      {CAMPUSES.map((c) => {
+        const on = f.campus.includes(c.id);
+        return (
+          <CountedCheck
+            key={c.id}
+            checked={on}
+            onChange={() => set({ campus: on ? f.campus.filter((x) => x !== c.id) : [...f.campus, c.id] })}
+            label={c.label}
+            count={countMatches(rentals, { ...f, campus: [c.id] })}
+          />
+        );
+      })}
+      <p className="px-2 pt-2 text-xs text-muted">Homes within a {CAMPUS_WALK_MAX}-minute walk of each campus. Pick one or both.</p>
+    </div>
+  );
+}
+
+function BudgetOptions({ f, set, rentals, autoFocus }: { f: Filters; set: Update; rentals: Rental[]; autoFocus?: boolean }) {
+  const mode = priceModeOf(f);
+  const split = splitOf(f);
+  const solo = isSolo(split);
+  const { suggestions, range } = useMemo(() => {
+    const m = priceModeOf(f);
+    const s = splitOf(f);
+    // What the rest of the search allows, so the guide and suggested amounts move with the other filters.
+    const others = applyFilters(rentals, { ...f, min: null, max: null });
+    return { suggestions: priceSuggestions(others.length ? others : rentals, m, s), range: priceRange(others, m, s) };
+  }, [rentals, f]);
+  const who = split.people && !solo ? `split ${split.people} ways` : null;
+
+  return (
+    <div className="space-y-4">
+      {/* Split one way, per person and total are the same number. */}
+      {!solo && (
+        <div className="grid grid-cols-2 rounded-lg bg-wash p-1 text-sm font-semibold">
+          {(["pp", "total"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={f.mode === m}
+              // Typed amounts stay: switching after typing usually means "I meant total".
+              onClick={() => set({ mode: m })}
+              className={`rounded-md py-1.5 ${f.mode === m ? "bg-white shadow-sm" : "text-muted"}`}
+            >
+              {m === "pp" ? "Per person" : "Total rent"}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        {(["min", "max"] as const).map((k) => (
+          <label key={k} className="block cursor-text space-y-1 text-xs font-semibold text-muted">
+            {k === "min" ? "Minimum" : "Maximum"}
+            <MoneyInput
+              value={f[k]}
+              onChange={(v) => set({ [k]: v })}
+              placeholder={`No ${k}`}
+              anyLabel={`No ${k}`}
+              // A minimum below the maximum, and a maximum above the minimum.
+              suggestions={suggestions.filter((v) => (k === "min" ? !f.max || v < f.max : !f.min || v > f.min))}
+              suffix={mode === "pp" ? "/person" : "/mo"}
+              autoFocus={autoFocus && k === "max"}
+              className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-medium leading-10 text-ink focus-within:border-ink"
+            />
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">
+        {mode === "total"
+          ? "Total monthly rent for the whole place."
+          : who
+            ? `What each of you pays: rent ${who}.`
+            : split.basis === "singles"
+              ? "Singles only: rent split one person per bedroom."
+              : "Add who's moving in to see what each of you pays."}
+        {range &&
+          (range[0] === range[1]
+            ? ` Matching homes are ${usd(range[0])}${mode === "pp" ? " per person" : ""}.`
+            : ` Matching homes run ${usd(range[0])} to ${usd(range[1])}${mode === "pp" ? " per person" : ""}.`)}
+      </p>
+    </div>
+  );
+}
+
+function BedsBathsOptions({ f, set }: { f: Filters; set: Update }) {
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <p className="text-sm font-semibold">Bedrooms</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!f.beds.length} onClick={() => set({ beds: [] })}>
+            Any
+          </Chip>
+          {BED_OPTIONS.map((b) => (
+            <Chip
+              key={b}
+              selected={f.beds.includes(b)}
+              onClick={() => set({ beds: f.beds.includes(b) ? f.beds.filter((x) => x !== b) : [...f.beds, b] })}
+            >
+              {b === 0 ? "Studio" : b === 5 ? "5+" : b}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold">Bathrooms</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={!f.baths} onClick={() => set({ baths: null })}>
+            Any
+          </Chip>
+          {BATH_OPTIONS.map((b) => (
+            <Chip key={b} selected={f.baths === b} onClick={() => set({ baths: b })}>
+              {b}+
+            </Chip>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MoreOptions({ f, set, rentals }: { f: Filters; set: Update; rentals: Rental[] }) {
+  return (
+    <div className="grid gap-0.5">
+      {MORE_FILTERS.map((k) => (
+        <CountedCheck
+          key={k}
+          checked={f[k]}
+          onChange={() => set({ [k]: !f[k] })}
+          label={FLAGS[k].label}
+          count={countMatches(rentals, { ...f, [k]: true })}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Phones: every filter on one full-screen sheet, with the result count always in reach. */
+function FilterSheet({
+  f,
+  set,
+  rentals,
+  onClear,
+  onClose,
+  done,
+}: {
+  f: Filters;
+  set: Update;
+  rentals: Rental[];
+  onClear: () => void;
+  onClose: () => void;
+  done: string;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const latestClose = useRef(onClose);
+  useEffect(() => {
+    latestClose.current = onClose;
+  });
+  useEffect(() => {
+    closeRef.current?.focus();
+    // The page behind stays put while the sheet scrolls.
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    const close = () => latestClose.current();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && close();
+    // Widened to desktop, where the bar shows every filter: the sheet isn't needed.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    document.addEventListener("keydown", onKey);
+    wide.addEventListener("change", close);
+    return () => {
+      html.style.overflow = before;
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", close);
+    };
+  }, []);
+
+  const section = (title: string, body: ReactNode) => (
+    <section className="border-b border-line py-6 last:border-b-0">
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">{title}</h2>
+      {body}
+    </section>
+  );
+
+  // Outside the sticky bar, whose stacking context would keep the sheet under the site header.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Filters" className="fixed inset-0 z-[1300] flex flex-col bg-white lg:hidden">
+      <div className="grid h-14 shrink-0 grid-cols-[2.5rem_1fr_2.5rem] items-center border-b border-line px-3">
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close filters"
+          className="grid size-10 place-items-center rounded-full hover:bg-wash"
+        >
+          <Icon name="close" className="size-5" strokeWidth={2} />
+        </button>
+        <p className="text-center text-base font-semibold">Filters</p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto overscroll-contain px-5">
+        {section("Where", <WhereOptions f={f} set={set} rentals={rentals} />)}
+        {section(
+          "Who",
+          <WhoPicker
+            size={f.group}
+            onSize={(group) => set({ group })}
+            singles={f.singles}
+            onSingles={(singles) => set({ singles })}
+          />,
+        )}
+        {section("Budget", <BudgetOptions f={f} set={set} rentals={rentals} />)}
+        {section("Bedrooms & bathrooms", <BedsBathsOptions f={f} set={set} />)}
+        {section(
+          "Must-haves",
+          <div className="flex flex-wrap gap-2">
+            <MustHaves f={f} set={set} />
+          </div>,
+        )}
+        {section("More", <MoreOptions f={f} set={set} rentals={rentals} />)}
+      </div>
+
+      <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        <button
+          type="button"
+          onClick={onClear}
+          disabled={!activeFilterCount(f)}
+          className="text-sm font-semibold underline underline-offset-2 disabled:text-muted disabled:no-underline"
+        >
+          Clear all
+        </button>
+        <button type="button" onClick={onClose} className="h-12 rounded-xl bg-ink px-6 text-base font-semibold text-white">
+          {done}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export default function FilterBar({
   filters: f,
   onChange,
-  range,
-  suggestions,
-  campusStats,
+  rentals,
+  resultCount,
+  closeCount,
 }: {
   filters: Filters;
   onChange: (next: Filters) => void;
-  /** Cheapest and priciest listing in the current price mode. */
-  range: [number, number] | null;
-  /** Amounts listed under the price inputs. */
-  suggestions: number[];
-  campusStats: CampusStats;
+  /** Every listing, for the counts in each panel. */
+  rentals: Rental[];
+  resultCount: number;
+  closeCount: number;
 }) {
   const [open, setOpen] = useState<Panel | null>(null);
+  const [sheet, setSheet] = useState(false);
   const [panelLeft, setPanelLeft] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
-  const set = (patch: Partial<Filters>) => onChange({ ...f, ...patch });
-  const moreCount = AMENITY_FILTERS.filter((a) => f[a.key]).length;
+  const set: Update = (patch) => onChange({ ...f, ...patch });
+  const clearAll = () => onChange({ ...DEFAULT_FILTERS, sort: f.sort, mode: f.mode });
+  const done = showLabel(resultCount, closeCount);
+
+  const where = whereLabel(f);
+  const who = whoLabel(f.group);
+  const whoText = who && f.singles && f.group?.max !== 1 ? `${who} · singles` : who;
+  const budget = budgetLabel(f);
+  const refine = refineCount(f);
+  const moreCount = MORE_FILTERS.filter((k) => f[k]).length;
 
   useEffect(() => {
     if (!open) return;
@@ -116,14 +395,27 @@ export default function FilterBar({
 
   function toggle(panel: Panel, e: React.MouseEvent<HTMLButtonElement>) {
     if (open === panel) return setOpen(null);
-    // Panels live outside the horizontally-scrolling pill row so they aren't clipped.
     const bar = barRef.current!.getBoundingClientRect();
     const btn = e.currentTarget.getBoundingClientRect();
-    setPanelLeft(Math.max(0, Math.min(btn.left - bar.left, bar.width - 340)));
+    setPanelLeft(Math.max(0, Math.min(btn.left - bar.left, bar.width - 360)));
     setOpen(panel);
   }
 
-  const pill = (panel: Panel, label: string, active: boolean) => (
+  /** One part of the Where · Who · Budget summary, editable in place. */
+  const segment = (panel: Panel, value: string | null, placeholder: string) => (
+    <button
+      type="button"
+      onClick={(e) => toggle(panel, e)}
+      aria-expanded={open === panel}
+      className={`h-9 max-w-56 shrink-0 truncate rounded-full px-4 text-sm transition-colors lg:max-xl:px-3.5 ${open === panel ? "bg-wash" : "hover:bg-wash"} ${
+        value ? "font-semibold text-ink" : "text-muted"
+      }`}
+    >
+      {value ?? placeholder}
+    </button>
+  );
+
+  const pill = (panel: Panel, label: ReactNode, active: boolean) => (
     <button
       type="button"
       onClick={(e) => toggle(panel, e)}
@@ -137,21 +429,74 @@ export default function FilterBar({
     </button>
   );
 
+  const divider = <span aria-hidden className="h-5 w-px shrink-0 bg-line" />;
+
   return (
     <div ref={barRef} className="relative">
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-3">
-        <SinglesSwitch on={f.singles} onToggle={() => set({ singles: !f.singles })} />
+      {/* Phones and tablets: the search at a glance, and one button for every filter. */}
+      <div className="flex h-16 items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setSheet(true)}
+          className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-white pl-4 pr-5 text-left shadow-[0_2px_10px_rgb(22_24_29/0.08)] ring-1 ring-line"
+        >
+          <Icon name="search" className="size-[18px] shrink-0 text-scarlet" strokeWidth={2.25} />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{where ?? "Any campus"}</span>
+            <span className="block truncate text-xs text-muted">
+              {whoText ?? "Add people"} · {budget ?? "Add budget"}
+            </span>
+          </span>
+        </button>
+        {/* Just the icon on phones, so the summary beside it has room for the budget. */}
+        <button
+          type="button"
+          onClick={() => setSheet(true)}
+          aria-label={refine ? `Filters, ${refine} on` : "Filters"}
+          className={`relative inline-flex size-12 shrink-0 items-center justify-center gap-2 rounded-full border text-sm font-semibold sm:w-auto sm:px-4 ${
+            refine ? "border-ink" : "border-line"
+          }`}
+        >
+          <Icon name="sliders" className="size-[18px]" strokeWidth={2} />
+          <span className="hidden sm:inline">Filters</span>
+          {refine > 0 && (
+            <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-white ring-2 ring-white sm:static sm:ring-0">
+              {refine}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Desktop: Where · Who · Budget like the home search, then beds and baths, then must-haves you tap once. */}
+      {/* Scrolls sideways only if a long budget crowds a narrow laptop; panels sit outside it, so they're never clipped. */}
+      <div className="no-scrollbar hidden h-16 items-center gap-2 overflow-x-auto lg:flex lg:max-xl:gap-1.5">
+        <div
+          role="group"
+          aria-label="Your search"
+          className="flex h-11 shrink-0 items-center gap-0.5 rounded-full bg-white p-1 shadow-[0_2px_10px_rgb(22_24_29/0.07)] ring-1 ring-line"
+        >
+          {segment("where", where, "Any campus")}
+          {divider}
+          {segment("who", whoText, "Add people")}
+          {divider}
+          {segment("budget", budget, "Add budget")}
+        </div>
         <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-line" />
-        {/* Where comes first, as in every search: one quiet pill like the rest, opening a pick-any panel. */}
-        {pill("campus", campusLabel(f), f.campus.length > 0)}
-        {pill("price", priceLabel(f), Boolean(f.min || f.max))}
-        {pill("beds", bedsLabel(f), Boolean(f.beds.length || f.baths))}
-        {pill("group", f.group ? (f.singles ? `${f.group}+ singles` : `Fits ${f.group}+`) : "Group size", Boolean(f.group))}
+        {pill(
+          "beds",
+          bedsBathsLabel(f) ?? (
+            <>
+              Beds<span className="hidden xl:inline">&nbsp;&amp; baths</span>
+            </>
+          ),
+          Boolean(f.beds.length || f.baths),
+        )}
+        <MustHaves f={f} set={set} inBar />
         {pill("more", moreCount ? `More (${moreCount})` : "More", moreCount > 0)}
         {activeFilterCount(f) > 0 && (
           <button
             type="button"
-            onClick={() => onChange({ ...DEFAULT_FILTERS, sort: f.sort, mode: f.mode, singles: f.singles })}
+            onClick={clearAll}
             className="shrink-0 px-2 text-sm font-semibold text-muted underline-offset-2 hover:text-ink hover:underline"
           >
             Clear all
@@ -163,154 +508,38 @@ export default function FilterBar({
         <div
           role="dialog"
           style={{ left: panelLeft }}
-          className="absolute top-full z-[1200] -mt-1 w-[340px] max-w-[calc(100vw-32px)] rounded-xl border border-line bg-white p-5 shadow-[0_12px_40px_rgb(22_24_29/0.18)]"
+          className="absolute top-full z-[1200] -mt-1 hidden w-[360px] rounded-xl border border-line bg-white p-5 shadow-[0_12px_40px_rgb(22_24_29/0.18)] lg:block"
         >
-          {open === "campus" && (
-            <div className="space-y-1">
+          {open === "where" && (
+            <>
               <p className="px-2 pb-1 text-sm font-semibold">Near which campus?</p>
-              {/* Checkboxes, not a choice of one: either or both. */}
-              {CAMPUSES.map((c) => {
-                const on = f.campus.includes(c.id);
-                const s = campusStats[c.id];
-                return (
-                  <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-wash">
-                    <input
-                      type="checkbox"
-                      checked={on}
-                      onChange={() => set({ campus: on ? f.campus.filter((x) => x !== c.id) : [...f.campus, c.id] })}
-                      className="size-[18px] accent-scarlet"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{c.label}</span>
-                      <span className="block text-[13px] text-muted">{s.homes ? plural(s.homes, "home") : "No homes nearby yet"}</span>
-                    </span>
-                  </label>
-                );
-              })}
-              <p className="px-2 pt-2 text-xs text-muted">
-                Homes within a {CAMPUS_WALK_MAX}-minute walk of each campus. Pick one or both.
-              </p>
-            </div>
+              <WhereOptions f={f} set={set} rentals={rentals} />
+            </>
           )}
+          {open === "who" && (
+            <WhoPicker size={f.group} onSize={(group) => set({ group })} singles={f.singles} onSingles={(singles) => set({ singles })} />
+          )}
+          {open === "budget" && <BudgetOptions f={f} set={set} rentals={rentals} autoFocus />}
+          {open === "beds" && <BedsBathsOptions f={f} set={set} />}
+          {open === "more" && <MoreOptions f={f} set={set} rentals={rentals} />}
 
-          {open === "price" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 rounded-lg bg-wash p-1 text-sm font-semibold">
-                {(["pp", "total"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    // Typed amounts stay: switching after typing usually means "I meant total".
-                    onClick={() => set({ mode: m })}
-                    className={`rounded-md py-1.5 ${f.mode === m ? "bg-white shadow-sm" : "text-muted"}`}
-                  >
-                    {m === "pp" ? "Per person" : "Total rent"}
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {(["min", "max"] as const).map((k) => (
-                  <label key={k} className="block cursor-text space-y-1 text-xs font-semibold text-muted">
-                    {k === "min" ? "Minimum" : "Maximum"}
-                    <MoneyInput
-                      value={f[k]}
-                      onChange={(v) => set({ [k]: v })}
-                      placeholder={`No ${k}`}
-                      anyLabel={`No ${k}`}
-                      // A minimum below the maximum, and a maximum above the minimum.
-                      suggestions={suggestions.filter((v) => (k === "min" ? !f.max || v < f.max : !f.min || v > f.min))}
-                      suffix={f.mode === "pp" ? "/person" : "/mo"}
-                      autoFocus={k === "max"}
-                      className="h-10 rounded-lg border border-line bg-white px-3 text-sm font-medium leading-10 text-ink focus-within:border-ink"
-                    />
-                  </label>
-                ))}
-              </div>
-              <p className="text-xs text-muted">
-                {f.mode === "total"
-                  ? "Total monthly rent for the whole unit."
-                  : f.singles
-                    ? "Singles only: rent split one person per bedroom."
-                    : "Per person = monthly rent split across the legal occupancy."}
-                {range && ` Listings run ${usd(range[0])} to ${usd(range[1])}${f.mode === "pp" ? " per person" : ""}.`}
-              </p>
-            </div>
-          )}
-
-          {open === "beds" && (
-            <div className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-sm font-semibold">Bedrooms</p>
-                <div className="flex flex-wrap gap-2">
-                  <Chip selected={!f.beds.length} onClick={() => set({ beds: [] })}>
-                    Any
-                  </Chip>
-                  {BED_OPTIONS.map((b) => (
-                    <Chip
-                      key={b}
-                      selected={f.beds.includes(b)}
-                      onClick={() => set({ beds: f.beds.includes(b) ? f.beds.filter((x) => x !== b) : [...f.beds, b] })}
-                    >
-                      {b === 0 ? "Studio" : b === 5 ? "5+" : b}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-2">
-                <p className="text-sm font-semibold">Bathrooms</p>
-                <div className="flex flex-wrap gap-2">
-                  <Chip selected={!f.baths} onClick={() => set({ baths: null })}>
-                    Any
-                  </Chip>
-                  {BATH_OPTIONS.map((b) => (
-                    <Chip key={b} selected={f.baths === b} onClick={() => set({ baths: b })}>
-                      {b}+
-                    </Chip>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {open === "group" && (
-            <div className="space-y-3">
-              <p className="text-sm font-semibold">How many people are moving in?</p>
-              <div className="flex flex-wrap gap-2">
-                <Chip selected={!f.group} onClick={() => set({ group: null })}>
-                  Any
-                </Chip>
-                {GROUP_OPTIONS.map((g) => (
-                  <Chip key={g} selected={f.group === g} onClick={() => set({ group: g })}>
-                    {g === 8 ? "8+" : g}
-                  </Chip>
-                ))}
-              </div>
-              <p className="text-xs text-muted">
-                {f.singles
-                  ? "Singles only: shows places with a bedroom for each of you."
-                  : "Shows places where at least that many people can legally live."}{" "}
-                Not sure if you&apos;ll be 5 or 6? Pick 6.
-              </p>
-            </div>
-          )}
-
-          {open === "more" && (
-            <div className="grid gap-1">
-              {AMENITY_FILTERS.map((a) => (
-                <label key={a.key} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-wash">
-                  <input
-                    type="checkbox"
-                    checked={f[a.key]}
-                    onChange={(e) => set({ [a.key]: e.target.checked })}
-                    className="size-[18px] accent-scarlet"
-                  />
-                  <span className="text-sm font-medium">{a.label}</span>
-                </label>
-              ))}
-            </div>
-          )}
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+            {/* Who has its own Clear, as on the home page. */}
+            {open !== "who" && hasAny(f, PANEL_CLEAR[open]) ? (
+              <button type="button" onClick={() => set(PANEL_CLEAR[open])} className="text-sm font-semibold underline underline-offset-2">
+                Clear
+              </button>
+            ) : (
+              <span />
+            )}
+            <button type="button" onClick={() => setOpen(null)} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white">
+              {done}
+            </button>
+          </div>
         </div>
       )}
+
+      {sheet && <FilterSheet f={f} set={set} rentals={rentals} onClear={clearAll} onClose={() => setSheet(false)} done={done} />}
     </div>
   );
 }

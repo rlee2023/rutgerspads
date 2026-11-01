@@ -58,9 +58,6 @@ export interface Tour {
   url: string;
 }
 
-/** Has a real listing (on tvdhousing.com or entered directly), as opposed to "coming soon". */
-export const isListed = (r: Rental) => Boolean(r.appfolioId) || r.direct;
-
 // Contact details live in landlord.json so the listings import uses the same ones.
 export const LANDLORD = {
   ...landlord,
@@ -193,8 +190,6 @@ export function campusWalk(r: Pick<Rental, "lat" | "lng">, id: CampusId) {
     .filter((m): m is number => m != null);
   return minutes.length ? Math.min(...minutes) : null;
 }
-
-export const nearCampus = (r: Pick<Rental, "lat" | "lng">, id: CampusId) => (campusWalk(r, id) ?? Infinity) <= CAMPUS_WALK_MAX;
 
 /** Bus-stop distances only show where the stop is a realistic walk. */
 export const BUS_WALK_MAX = 15;

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import { NoPhoto, Photo } from "@/components/Photo";
+import { rentalHref } from "@/lib/filters";
 import { matchGroup, type GroupHome, type Member } from "@/lib/groupMatch";
 import { bathsLabel, bedsLabel, fullAddress, mediumPhoto, people as peopleLabel, plural, usd, type Rental } from "@/lib/rentals";
 
@@ -24,11 +25,12 @@ function writeUrl(members: Member[], ownRooms: boolean) {
   const q = new URLSearchParams();
   for (const m of members) if (m.name.trim() || m.budget) q.append("p", `${m.name.trim()}:${m.budget ?? ""}`);
   if (ownRooms) q.set("own", "1");
-  const qs = q.toString();
+  // Colons are safe in a query; leaving them readable keeps the shared link legible (`p=Roy:800`).
+  const qs = q.toString().replace(/%3A/gi, ":");
   window.history.replaceState(null, "", qs ? `/group?${qs}` : "/group");
 }
 
-function HomeCard({ home: h, groupSize }: { home: GroupHome; groupSize: number }) {
+function HomeCard({ home: h, groupSize, ownRooms }: { home: GroupHome; groupSize: number; ownRooms: boolean }) {
   const r = h.rental;
   const evenWorks = h.overEven.length === 0 && h.leftover >= 0;
   return (
@@ -38,7 +40,9 @@ function HomeCard({ home: h, groupSize }: { home: GroupHome; groupSize: number }
       </div>
       <div className="min-w-0 py-1 pr-1">
         <h3 className="truncate text-[15px] font-semibold sm:text-base">
-          <Link href={`/rental/${r.id}`} className="after:absolute after:inset-0 group-hover:underline">
+          <Link
+            href={rentalHref(r.id, { basis: ownRooms ? "singles" : "shared", people: groupSize, upTo: null })}
+            className="after:absolute after:inset-0 group-hover:underline">
             {fullAddress(r)}
           </Link>
         </h3>
@@ -225,7 +229,7 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
               )}
               <div className="mt-4 space-y-3">
                 {result.matches.map((h) => (
-                  <HomeCard key={h.rental.id} home={h} groupSize={n} />
+                  <HomeCard key={h.rental.id} home={h} groupSize={n} ownRooms={ownRooms} />
                 ))}
               </div>
               {result.close.length > 0 && (
@@ -234,7 +238,7 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
                   <p className="mt-1 text-sm text-muted">Within 10% of what you can pay together.</p>
                   <div className="mt-4 space-y-3">
                     {result.close.map((h) => (
-                      <HomeCard key={h.rental.id} home={h} groupSize={n} />
+                      <HomeCard key={h.rental.id} home={h} groupSize={n} ownRooms={ownRooms} />
                     ))}
                   </div>
                 </>

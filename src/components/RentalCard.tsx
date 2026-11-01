@@ -12,46 +12,51 @@ import {
   bathsLabel,
   bedsLabel,
   fullAddress,
-  isListed,
   mediumPhoto,
   plural,
   usd,
   walkableBusStop,
   type Rental,
 } from "@/lib/rentals";
-import { perPerson, singlesHeadcount, type SplitBasis } from "@/lib/singles";
+import { rentalHref, sizeLabel } from "@/lib/filters";
+import { UNIT_SPLIT, isSolo, singlesHeadcount, splitRent, type Split } from "@/lib/singles";
 
 /** Cards preview the first photos; the listing page has the full gallery. */
 const MAX_CARD_PHOTOS = 12;
 
 export default function RentalCard({
   rental: r,
-  basis = "shared",
+  split = UNIT_SPLIT,
   usualAvailable = null,
   active = false,
   lead = "rent",
+  miss,
   onHover,
 }: {
   rental: Rental;
-  basis?: SplitBasis;
+  /** How the search splits rent; by the unit's own occupancy unless a group size is set. */
+  split?: Split;
   /** "perPerson" leads with rent per person, for rows sorted by it. */
   lead?: "rent" | "perPerson";
   /** The move-in date most units share — cards only call out dates that differ. */
   usualAvailable?: string | null;
   active?: boolean;
+  /** For a close match: the one thing it misses, e.g. "$20 over budget". */
+  miss?: string;
   onHover?: (id: string | null) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [seen, setSeen] = useState(0);
   const photos = r.photos.slice(0, MAX_CARD_PHOTOS);
-  const href = `/rental/${r.id}`;
+  const href = rentalHref(r.id, split);
   const bus = walkableBusStop(r);
-  const availability = !isListed(r)
-    ? "Listing coming soon"
-    : r.available && r.available !== usualAvailable
-      ? availableLabel(r)
-      : null;
+  const pp = splitRent(r, split);
+  // One person pays the whole rent, so there's no separate per-person figure.
+  const solo = isSolo(split);
+  // "5 or 6": priced for 5, with what it comes to once the sixth joins.
+  const filled = split.upTo ? `${usd(splitRent(r, split, split.upTo))}/person with ${sizeLabel(split.upTo)}` : null;
+  const availability = r.available && r.available !== usualAvailable ? availableLabel(r) : null;
 
   // Photos swipe natively on touch screens; on desktop the arrows scroll the same strip.
   const go = (d: number) => {
@@ -131,13 +136,16 @@ export default function RentalCard({
         <div className="absolute right-2.5 top-2.5">
           <SaveButton id={r.id} />
         </div>
-        <TourBadge rental={r} className="bottom-2 left-2" />
+        <TourBadge rental={r} href={href} className="bottom-2 left-2" />
       </div>
 
       <div className="space-y-1 p-3.5">
+        {miss && (
+          <p className="mb-1.5 inline-flex rounded-full bg-scarlet-tint px-2.5 py-0.5 text-xs font-semibold text-scarlet">{miss}</p>
+        )}
         {lead === "perPerson" && (
           <p className="flex items-baseline gap-1.5">
-            <span className="font-display text-2xl font-semibold tracking-[-0.02em]">{usd(perPerson(r, basis))}</span>
+            <span className="font-display text-2xl font-semibold tracking-[-0.02em]">{usd(pp)}</span>
             <span className="text-sm text-muted">/person</span>
           </p>
         )}
@@ -149,18 +157,23 @@ export default function RentalCard({
         {lead === "rent" && (
           <p className="flex items-baseline gap-2">
             <span className="text-xl font-bold tracking-tight">{usd(r.rent)}</span>
-            <span className="text-sm font-semibold text-scarlet">{usd(perPerson(r, basis))}/person</span>
+            {solo ? (
+              <span className="text-sm text-muted">/mo</span>
+            ) : (
+              <span className="text-sm font-semibold text-scarlet">{usd(pp)}/person</span>
+            )}
           </p>
         )}
         <p className="text-sm text-body">
           {bedsLabel(r.beds)} · {bathsLabel(r.baths)}
-          {basis === "singles"
+          {split.basis === "singles"
             ? ` · ${plural(singlesHeadcount(r), "single")}`
             : r.occupancyListed && ` · Fits ${r.legalOccupancy}`}
         </p>
-        {(bus || availability || lead === "perPerson") && (
+        {(bus || availability || filled || lead === "perPerson") && (
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
             {lead === "perPerson" && <span>{usd(r.rent)}/mo total</span>}
+            {filled && <span>{filled}</span>}
             {bus && (
               <span className="inline-flex min-w-0 items-center gap-1.5" title={`${bus.minutes} min walk to the ${bus.stop.name} bus stop`}>
                 <Icon name="bus" className="size-3.5 shrink-0 text-ink" />

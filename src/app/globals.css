@@ -172,6 +172,12 @@ body {
   box-shadow: none;
 }
 
+/* A close match: it misses one thing, so it reads quieter than the results until it's hovered. */
+.rue-pin.is-near:not(.is-active) > div {
+  color: var(--color-muted);
+  background: #f5f6f8;
+}
+
 /* Hover preview card (a Leaflet tooltip — it never takes pointer events, so it can't flicker). */
 .leaflet-tooltip.rue-tip {
   padding: 0;

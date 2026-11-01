@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import Icon, { type IconName } from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
 import MapView from "@/components/map/MapView";
 import Gallery from "@/components/rental/Gallery";
 import Description from "@/components/rental/Description";
 import ContactCard, { tourHref } from "@/components/rental/ContactCard";
-import PerPersonSplit from "@/components/rental/PerPersonSplit";
+import PerPersonSplit, { PerPersonLine, SplitRows } from "@/components/rental/PerPersonSplit";
 import LuxuryBadge from "@/components/LuxuryBadge";
 import BackToResults from "@/components/rental/BackToResults";
-import { isAllSingles, singlesHeadcount, singlesPerPerson } from "@/lib/singles";
 import { getRental, getRentals } from "@/lib/data";
 import {
   LANDLORD,
@@ -19,7 +19,6 @@ import {
   buildingUnits,
   commutePlaces,
   fullAddress,
-  isListed,
   kindLabel,
   drivewayLabel,
   petsLabel,
@@ -116,24 +115,11 @@ export default async function RentalPage({ params }: Props) {
     ...(r.furnished ? ([{ icon: "sofa", label: "Furniture", value: "Included" }] as const) : []),
   ];
 
-  const perPersonTerms: [string, string][] = !r.occupancyListed
-    ? [["Per person", `${usd(singlesPerPerson(r))} (per bedroom)`]]
-    : isAllSingles(r)
-      ? [["Per person", `${usd(r.perPerson)} (split ${r.legalOccupancy} ways)`]]
-      : [
-          ["Per person, shared", `${usd(r.perPerson)} (split ${r.legalOccupancy} ways)`],
-          ["Per person, singles", `${usd(singlesPerPerson(r))} (split ${singlesHeadcount(r)} ways)`],
-        ];
-
   const terms: [string, string][] = [
     ["Monthly rent", usd(r.rent)],
-    ...perPersonTerms,
     ["Legal occupancy", r.occupancyListed ? `${r.legalOccupancy} people` : "Not listed"],
     ...(r.deposit ? ([["Security deposit", usd(r.deposit)]] as [string, string][]) : []),
-    [
-      "Availability",
-      isListed(r) ? (availableLabel(r, "long")?.replace(/^Available /, "") ?? "Contact for date") : "Coming soon",
-    ],
+    ["Availability", availableLabel(r, "long")?.replace(/^Available /, "") ?? "Contact for date"],
   ];
 
   return (
@@ -162,7 +148,10 @@ export default async function RentalPage({ params }: Props) {
             </p>
             {availableLabel(r, "long") && <p className="mt-1 text-sm text-body">{availableLabel(r, "long")}</p>}
 
-            <PerPersonSplit rental={r} />
+            {/* Static pages can't read the address; the group's price fills in on the client. */}
+            <Suspense fallback={<SplitRows rental={r} />}>
+              <PerPersonSplit rental={r} />
+            </Suspense>
 
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Fact icon="bed" value={bedsLabel(r.beds)} label="Bedrooms" />
@@ -204,8 +193,8 @@ export default async function RentalPage({ params }: Props) {
                   <Description text={r.description} />
                 ) : (
                   <p className="text-[15px] leading-7 text-body">
-                    Listing coming soon — photos and the full description will appear here once it&apos;s posted on
-                    tvdhousing.com. Call {LANDLORD.phone} or email {LANDLORD.email} for details or a showing.
+                    The full description isn&apos;t in yet. Call {LANDLORD.phone} or email {LANDLORD.email} for details or a
+                    showing.
                   </p>
                 )}
               </Section>
@@ -306,7 +295,9 @@ export default async function RentalPage({ params }: Props) {
       <div className="fixed inset-x-0 bottom-0 z-[1050] flex items-center justify-between gap-4 border-t border-line bg-white px-4 py-3 lg:hidden">
         <div className="leading-tight">
           <p className="font-bold">{usd(r.rent)}/mo</p>
-          <p className="text-sm font-semibold text-scarlet">{usd(r.perPerson)}/person</p>
+          <Suspense fallback={<p className="text-sm font-semibold text-scarlet">{usd(r.perPerson)}/person</p>}>
+            <PerPersonLine rental={r} />
+          </Suspense>
         </div>
         <a href={tourHref(r)} className="rounded-lg bg-scarlet px-5 py-3 text-sm font-semibold text-white">
           Request a tour

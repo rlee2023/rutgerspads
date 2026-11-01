@@ -6,20 +6,23 @@ import { useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RentalCard from "@/components/RentalCard";
 import MapView from "@/components/map/MapView";
-import FilterBar, { type CampusStats } from "./FilterBar";
+import FilterBar from "./FilterBar";
 import {
   DEFAULT_FILTERS,
   SORT_OPTIONS,
   applyFilters,
-  basisOf,
-  priceRange,
-  priceSuggestions,
+  closeMatches,
+  loosenings,
   parseFilters,
+  priceModeOf,
   serializeFilters,
+  sizeLabel,
+  splitOf,
   type Filters,
   type SortKey,
 } from "@/lib/filters";
-import { CAMPUSES, nearCampus, plural, usualAvailable, type Rental } from "@/lib/rentals";
+import { plural, usualAvailable, type Rental } from "@/lib/rentals";
+import { isSolo, type Split } from "@/lib/singles";
 
 // Formatted in New Jersey time so the server and browser render the same text.
 const syncTime = (iso: string) =>
@@ -34,24 +37,60 @@ const syncTime = (iso: string) =>
 const moveIn = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
+/** Close matches only show once results run this thin. */
+const FEW_RESULTS = 3;
+
+/** How the prices on this page are worked out, in a line. */
+function splitNote(split: Split) {
+  if (isSolo(split)) return split.upTo ? `Priced for you alone; homes fit ${split.upTo}.` : "Prices are the whole rent.";
+  if (split.people)
+    return split.upTo
+      ? `What each of you pays if you're ${split.people}; homes fit ${sizeLabel(split.upTo)}.`
+      : `What each of you pays, split ${split.people} ways.`;
+  if (split.basis === "singles") return "Singles only: rent split one person per bedroom.";
+  return "Add who's moving in to see what each of you pays.";
+}
+
+/** Filters to take off, each with how many homes there'd be without it. */
+function Loosen({ options, onPick }: { options: ReturnType<typeof loosenings>; onPick: (next: Filters) => void }) {
+  return (
+    <>
+      <p className="mt-1 text-sm text-muted">Take one of these off to see more:</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {options.map((l) => (
+          <button
+            key={l.label}
+            type="button"
+            onClick={() => onPick(l.next)}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink"
+          >
+            <Icon name="close" className="size-3.5 text-muted" strokeWidth={2.5} />
+            {l.label}
+            <span className="font-normal text-muted">· {plural(l.count, "home")}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[]; syncedAt: string }) {
   // The URL is the source of truth, so searches are shareable and header links just work.
   const params = useSearchParams();
   const filters = useMemo(() => parseFilters(Object.fromEntries(params.entries())), [params]);
   const results = useMemo(() => applyFilters(rentals, filters), [rentals, filters]);
-  const basis = basisOf(filters);
-  const usual = useMemo(() => usualAvailable(rentals), [rentals]);
-  const range = useMemo(() => priceRange(rentals, filters.mode, basis), [rentals, filters.mode, basis]);
-  const suggestions = useMemo(() => priceSuggestions(rentals, filters.mode, basis), [rentals, filters.mode, basis]);
-  const campusStats = useMemo(
-    () =>
-      Object.fromEntries(
-        CAMPUSES.map((c) => {
-          return [c.id, { homes: rentals.filter((r) => nearCampus(r, c.id)).length }];
-        }),
-      ) as CampusStats,
-    [rentals],
+  const split = useMemo(() => splitOf(filters), [filters]);
+  const priceMode = priceModeOf(filters);
+  // Never a dead end: when results run thin, show what misses by just one thing.
+  const close = useMemo(() => (results.length <= FEW_RESULTS ? closeMatches(rentals, filters) : []), [rentals, filters, results]);
+  // Few results and nothing close: the filters worth taking off, by how much each opens up.
+  const loosen = useMemo(
+    () => (results.length <= FEW_RESULTS && !close.length ? loosenings(rentals, filters).slice(0, 4) : []),
+    [rentals, filters, results, close],
   );
+  const nearIds = useMemo(() => new Set(close.map((c) => c.rental.id)), [close]);
+  const onMap = useMemo(() => [...results, ...close.map((c) => c.rental)], [results, close]);
+  const usual = useMemo(() => usualAvailable(rentals), [rentals]);
 
   // Remember this search so a listing's "Back to results" returns here, filters intact.
   useEffect(() => {
@@ -74,7 +113,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
     <div>
       <div className="sticky top-16 z-[1050] border-b border-line bg-white">
         <div className="px-4 sm:px-6">
-          <FilterBar filters={filters} onChange={setFilters} range={range} suggestions={suggestions} campusStats={campusStats} />
+          <FilterBar filters={filters} onChange={setFilters} rentals={rentals} resultCount={results.length} closeCount={close.length} />
         </div>
       </div>
 
@@ -87,9 +126,7 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
                 {plural(results.length, "rental")} <span className="font-normal text-muted">in New Brunswick, NJ</span>
               </h1>
               <p className="mt-0.5 text-xs text-muted">
-                {filters.singles
-                  ? "Singles only: rent split one person per bedroom."
-                  : "Per-person rent assumes the unit is filled to its legal occupancy."}
+                {splitNote(split)}
                 {usual && ` Move-in ${moveIn(usual)} unless noted.`}
               </p>
             </div>
@@ -109,31 +146,64 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
             </label>
           </div>
 
-          {results.length ? (
+          {results.length > 0 && (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {results.map((r) => (
                 <RentalCard
                   key={r.id}
                   rental={r}
-                  basis={basis}
+                  split={split}
                   usualAvailable={usual}
                   active={activeId === r.id}
                   onHover={setActiveId}
                 />
               ))}
             </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-line px-6 py-16 text-center">
+          )}
+
+          {!results.length && !close.length && (
+            <div className="rounded-xl border border-dashed border-line px-6 py-10 text-center">
               <p className="font-semibold">No rentals match these filters.</p>
-              <p className="mt-1 text-sm text-muted">Try widening your price range or removing an amenity.</p>
+              {loosen.length > 0 && <Loosen options={loosen} onPick={setFilters} />}
               <button
                 type="button"
-                onClick={() => setFilters({ ...DEFAULT_FILTERS, sort: filters.sort, singles: filters.singles })}
-                className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white"
+                onClick={() => setFilters({ ...DEFAULT_FILTERS, sort: filters.sort, mode: filters.mode })}
+                className="mt-5 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white"
               >
                 Clear filters
               </button>
             </div>
+          )}
+
+          {results.length > 0 && loosen.length > 0 && (
+            <div className="mt-8 rounded-xl bg-wash px-5 py-5 text-center">
+              <p className="font-semibold">Want more options?</p>
+              <Loosen options={loosen} onPick={setFilters} />
+            </div>
+          )}
+
+          {close.length > 0 && (
+            <section aria-labelledby="close-title" className={results.length ? "mt-10" : ""}>
+              <h2 id="close-title" className="text-lg font-bold tracking-tight">
+                Close matches
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">
+                {results.length ? "" : "Nothing matches everything yet. "}Each of these misses one thing you asked for.
+              </p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                {close.map(({ rental: r, miss }) => (
+                  <RentalCard
+                    key={r.id}
+                    rental={r}
+                    split={split}
+                    usualAvailable={usual}
+                    miss={miss}
+                    active={activeId === r.id}
+                    onHover={setActiveId}
+                  />
+                ))}
+              </div>
+            </section>
           )}
 
           <p className="mt-8 text-center text-xs text-muted">
@@ -146,7 +216,14 @@ export default function RentalSearch({ rentals, syncedAt }: { rentals: Rental[];
             mobileMap ? "fixed inset-x-0 bottom-0 top-[129px] z-[1000]" : "hidden"
           } lg:sticky lg:top-[129px] lg:block lg:h-[calc(100vh-129px)] lg:border-l lg:border-line`}
         >
-          <MapView rentals={results} activeId={activeId} onHover={setActiveId} priceMode={filters.mode} basis={basis} />
+          <MapView
+            rentals={onMap}
+            nearIds={nearIds}
+            activeId={activeId}
+            onHover={setActiveId}
+            priceMode={priceMode}
+            split={split}
+          />
         </aside>
       </div>
 

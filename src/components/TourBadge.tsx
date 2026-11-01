@@ -9,14 +9,17 @@ export function tourOf(r: Rental) {
   return null;
 }
 
-/** The badge on a listing photo; it opens the listing straight into the tour. Position it with `className`. */
-export default function TourBadge({ rental: r, className = "" }: { rental: Rental; className?: string }) {
+/**
+ * The badge on a listing photo; it opens the listing straight into the tour. Position it with `className`;
+ * `href` is the listing's link when it carries a search's group.
+ */
+export default function TourBadge({ rental: r, href = `/rental/${r.id}`, className = "" }: { rental: Rental; href?: string; className?: string }) {
   const tour = tourOf(r);
   if (!tour) return null;
   const play = tour.icon === "play";
   return (
     <Link
-      href={`/rental/${r.id}#${tour.hash}`}
+      href={`${href}#${tour.hash}`}
       aria-label={`${tour.label} of ${fullAddress(r)}`}
       className={`absolute inline-flex items-center gap-1.5 rounded-full bg-black/65 py-1 pl-1 pr-2.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/85 ${className}`}
     >

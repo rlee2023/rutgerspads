@@ -9,6 +9,8 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "sw
 const display = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
+  // Resolves listing photos and other relative links in link previews.
+  metadataBase: new URL("https://rurenteasy.co"),
   title: { default: "RUEasy — Rentals near Rutgers", template: "%s · RUEasy" },
   description:
     "Search New Brunswick rentals near Rutgers: real photos, rent per person, legal occupancy, and walk times to College Ave.",

@@ -29,3 +29,25 @@ export function headcount(r: Rental, basis: SplitBasis) {
 export function perPerson(r: Rental, basis: SplitBasis) {
   return basis === "singles" ? singlesPerPerson(r) : r.perPerson;
 }
+
+/**
+ * How a search splits rent. Once a group size is set, rent is split between that many people —
+ * what each of them actually pays. Without one, it's split by the unit (legal occupancy, or a bedroom each).
+ */
+export interface Split {
+  basis: SplitBasis;
+  /** The group's size; for "5 or 6" the smaller number, so the price holds if the sixth never joins. */
+  people: number | null;
+  /** The larger number of a range ("5 or 6" → 6); null for a set size. */
+  upTo: number | null;
+}
+
+export const UNIT_SPLIT: Split = { basis: "shared", people: null, upTo: null };
+
+/** Rent per person under a search's split. */
+export function splitRent(r: Rental, s: Split, people = s.people) {
+  return people ? Math.round(r.rent / people) : perPerson(r, s.basis);
+}
+
+/** Priced for one person (alone, or "1 or 2"): their share is the whole rent. */
+export const isSolo = (s: Split) => s.people === 1;
