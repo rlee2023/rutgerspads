@@ -1,29 +1,24 @@
-// Syncs RUEasy's listings from tvdhousing.com.
+// Syncs RUEasy's listings from tvdhousing.com (fed by Tverdov's AppFolio portal).
 //
-// data/units.tsv is the list: RUEasy shows those units, plus any New Brunswick listing on
-// tvdhousing.com with a June 1 move-in (a new listing for next year) that isn't in the table yet.
-// Those come in with only what the site publishes — no heat, cooling, laundry, parking or
-// utilities until the unit gets a row in the table, which then takes over. (A row can leave all
-// of those columns blank — e.g. just to mark it luxury — and they still show as unknown.) Each unit
-// posted on tvdhousing.com takes everything the site publishes — rent, beds, baths,
-// availability, legal occupancy, pets, photos, video tour, description and deposit —
-// and the site wins where it disagrees with the table. tvdhousing.com decides availability:
-// a unit shows only while it's posted there, so one that's taken down (rented) disappears, and
-// one that isn't posted yet appears on its own once it is. Heat, cooling, laundry, parking and
-// utilities always come from the table. Map coordinates come from the AppFolio portal
-// that feeds tvdhousing.com.
+// What shows:
+// - A unit shows only while it's posted on tvdhousing.com: taken down (rented) means gone, and a
+//   unit in data/units.tsv that isn't posted yet appears on its own once it is.
+// - New Brunswick listings with a June 1 move-in (next year's new listings) show even before they
+//   have a table row, with only what the site publishes — no heat, cooling, laundry, parking or
+//   utilities until a row adds them.
+// - The one exception (Roy's call): units listed directly in data/direct.json — 47 Ray St — show
+//   without a tvdhousing.com listing. If tvdhousing.com posts one, that listing takes over (the
+//   tours, furnished flag and move-in date carry on), and a later takedown removes it like any other.
 //
-// The one exception (Roy's call): a unit listed directly. data/direct.json gives it a description,
-// photos, move-in date, location and 360° tours, keyed by the row's address (and unit) — 47 Ray St,
-// which isn't on tvdhousing.com. If tvdhousing.com later posts it, that listing takes over and only
-// the tours, furnished flag and move-in date carry on; once that listing is taken down, the unit
-// comes off RUEasy like any other.
-// Buildings with no AppFolio map pin take their position from data/locations.json.
+// Where the details come from:
+// - tvdhousing.com wins on rent, beds, baths, legal occupancy, pets, photos, video tour, description
+//   and deposit. The table gives heat, cooling, laundry, parking, utilities and the luxury tag; a row
+//   with every amenity column blank shows them as unknown.
+// - data/settings.json's `moveIn` sets every unit's move-in date; a direct listing's own `available` wins.
+// - Map positions come from AppFolio's pins, else another listing in the same building, else
+//   data/locations.json.
 //
-// data/settings.json can set one move-in date (`moveIn`) for every unit, overriding tvdhousing.com;
-// a building in data/direct.json with its own `available` date keeps that instead.
-//
-// Plain TypeScript with type-only imports, so `node scripts/sync.mjs` can run it directly.
+// Plain TypeScript with type-only imports, so scripts/sync.mjs and the tests run it directly.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
