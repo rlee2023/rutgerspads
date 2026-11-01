@@ -48,7 +48,7 @@ export default async function Home() {
     <div>
       {/* Words on a calm surface, the city beside them: nothing has to be read over the film. */}
       <section className="bg-wash">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 sm:px-6 lg:min-h-[min(760px,calc(100svh-4rem))] lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] lg:gap-12 lg:py-10">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 sm:px-6 lg:min-h-[min(760px,calc(100svh-4rem))] lg:grid-cols-2 xl:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] lg:gap-12 lg:py-10">
           <div className="flex flex-col justify-center lg:py-4 lg:pl-4 xl:pl-8">
             <h1 className="font-display text-[44px] font-medium leading-none tracking-[-0.03em] text-ink sm:text-[64px] xl:text-[76px]">
               Rutgers housing,<br className="hidden sm:inline" /> made easy.

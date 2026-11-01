@@ -62,6 +62,7 @@ export default function MoneyInput({
   const [typing, setTyping] = useState(false);
   const [active, setActive] = useState(-1);
   const pending = useRef<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The latest onChange, so a delayed apply never writes over filters changed in the meantime.
   const latest = useRef(onChange);
@@ -113,6 +114,11 @@ export default function MoneyInput({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list opens or the highlight moves
   }, [listOpen, active]);
 
+  // Opened low on a screen (the last field on a phone sheet), the list scrolls up into view.
+  useEffect(() => {
+    if (panelOpen) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }, [panelOpen]);
+
   const shown = focused ? draft : format(parse(draft));
 
   return (
@@ -124,70 +130,80 @@ export default function MoneyInput({
             $
           </span>
         )}
-        <input
-          id={id}
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          autoFocus={autoFocus}
-          aria-label={ariaLabel}
-          placeholder={placeholder}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={listOpen}
-          aria-controls={listId}
-          aria-activedescendant={listOpen && active >= 0 ? `${listId}-${active}` : undefined}
-          value={shown}
-          onFocus={() => {
-            onFocusChange?.(true);
-            setFocused(true);
-            setOpen(true);
-            setTyping(false);
-            setActive(-1);
-          }}
-          onChange={(e) => {
-            const typed = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 5);
-            setDraft(typed);
-            setOpen(true);
-            setTyping(Boolean(typed));
-            setActive(-1);
-            pending.current = typed;
-            clearTimeout(timer.current);
-            timer.current = setTimeout(apply, 600);
-          }}
-          onBlur={() => {
-            onFocusChange?.(false);
-            setFocused(false);
-            setOpen(false);
-            apply();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
+        {/* Sized to the amount, so the suffix sits right after it: an invisible copy of the amount
+            shares the input's grid cell and sets its width exactly (plus room for the caret). Empty, it spans the field for the placeholder. */}
+        <span className={shown ? "inline-grid min-w-0" : "contents"}>
+          {shown && (
+            <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre pr-0.5 tabular-nums">
+              {shown}
+            </span>
+          )}
+          <input
+            id={id}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            autoFocus={autoFocus}
+            aria-label={ariaLabel}
+            placeholder={placeholder}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={listOpen}
+            aria-controls={listId}
+            aria-activedescendant={listOpen && active >= 0 ? `${listId}-${active}` : undefined}
+            value={shown}
+            onFocus={() => {
+              onFocusChange?.(true);
+              setFocused(true);
               setOpen(true);
-              const last = options.length - 1;
-              setActive((i) => (e.key === "ArrowDown" ? Math.min(i + 1, last) : Math.max(i - 1, 0)));
-            } else if (e.key === "Enter") {
-              if (listOpen && active >= 0) pick(options[active].value);
-              else {
-                apply();
+              setTyping(false);
+              setActive(-1);
+            }}
+            onChange={(e) => {
+              const typed = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 5);
+              setDraft(typed);
+              setOpen(true);
+              setTyping(Boolean(typed));
+              setActive(-1);
+              pending.current = typed;
+              clearTimeout(timer.current);
+              timer.current = setTimeout(apply, 600);
+            }}
+            onBlur={() => {
+              onFocusChange?.(false);
+              setFocused(false);
+              setOpen(false);
+              apply();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setOpen(true);
+                const last = options.length - 1;
+                setActive((i) => (e.key === "ArrowDown" ? Math.min(i + 1, last) : Math.max(i - 1, 0)));
+              } else if (e.key === "Enter") {
+                if (listOpen && active >= 0) pick(options[active].value);
+                else {
+                  apply();
+                  setOpen(false);
+                }
+              } else if (e.key === "Escape" && listOpen) {
+                // Close just the list; a panel around it skips Escapes that were already handled.
+                e.preventDefault();
                 setOpen(false);
               }
-            } else if (e.key === "Escape" && listOpen) {
-              // Close just the list; a panel around it skips Escapes that were already handled.
-              e.preventDefault();
-              setOpen(false);
-            }
-          }}
-          // Sized to the amount, so the suffix sits right after it.
-          style={shown ? { width: `${shown.replace(/,/g, "").length + (shown.match(/,/g)?.length ?? 0) * 0.4 + 0.1}ch` } : undefined}
-          className={`min-w-0 bg-transparent tabular-nums outline-none placeholder:font-medium placeholder:text-muted ${shown ? "" : "w-full"}`}
-        />
+            }}
+            className={`min-w-0 bg-transparent tabular-nums outline-none placeholder:font-medium placeholder:text-muted ${
+              shown ? "col-start-1 row-start-1 w-full" : "w-full"
+            }`}
+          />
+        </span>
         {suffix && shown && <span className="ml-1 shrink-0 text-sm font-medium text-muted">{suffix}</span>}
       </span>
 
       {panelOpen && (
         <div
+          ref={panel}
           // Clicks inside keep focus in the field, so they land before it blurs.
           onMouseDown={(e) => e.preventDefault()}
           className={`absolute z-30 overflow-hidden border border-line bg-white text-sm font-medium leading-normal text-ink shadow-[0_12px_32px_rgb(22_24_29/0.16)] ${panelClassName}`}
