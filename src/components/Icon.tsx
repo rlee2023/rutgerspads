@@ -21,6 +21,8 @@ export const ICON_PATHS = {
   chevronRight: "M9 5l7 7-7 7",
   chevronDown: "M5 9l7 7 7-7",
   close: "M6 6l12 12M18 6 6 18",
+  plus: "M12 5v14M5 12h14",
+  link: "M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33",
   grid: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z",
   play: "M8 5.5v13l10.5-6.5L8 5.5Z",
   walk: "M13 4.5a1.5 1.5 0 1 0 0-.01M10 21l2.5-6.5L15 17v4m-5-12.5L7.5 10v3.5M10 8.5l3.5-1 2 3.5 3 1.5M10 8.5l1.5 5",
