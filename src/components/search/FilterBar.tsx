@@ -415,7 +415,8 @@ export default function FilterBar({
     </button>
   );
 
-  const pill = (panel: Panel, label: ReactNode, active: boolean) => (
+  // An icon here matches the must-have chips beside it: same size and stroke, shown once there's room.
+  const pill = (panel: Panel, label: ReactNode, active: boolean, icon?: IconName) => (
     <button
       type="button"
       onClick={(e) => toggle(panel, e)}
@@ -424,6 +425,7 @@ export default function FilterBar({
         active ? "border-scarlet bg-scarlet-tint text-scarlet" : "border-line bg-white hover:border-ink"
       }`}
     >
+      {icon && <Icon name={icon} className="mr-0.5 hidden size-4 xl:block" strokeWidth={1.8} />}
       {label}
       <Icon name="chevronDown" className={`size-4 transition ${open === panel ? "rotate-180" : ""}`} strokeWidth={2} />
     </button>
@@ -485,11 +487,13 @@ export default function FilterBar({
         {pill(
           "beds",
           bedsBathsLabel(f) ?? (
-            <>
+            // One span, so the pill's flex gap doesn't add a second space before "& baths".
+            <span>
               Beds<span className="hidden xl:inline">&nbsp;&amp; baths</span>
-            </>
+            </span>
           ),
           Boolean(f.beds.length || f.baths),
+          "bed",
         )}
         <MustHaves f={f} set={set} inBar />
         {pill("more", moreCount ? `More (${moreCount})` : "More", moreCount > 0)}
