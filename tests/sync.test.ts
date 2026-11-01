@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { syncFromTvd, type SyncResult } from "../src/lib/sync/tvd.ts";
+import { syncFromTvd, type SyncResult } from "../src/lib/sync/tvd";
 
 // One sync against a fake tvdhousing.com and a test table, covering every listing rule:
 // live units, takedowns, never-posted units, the direct-listing exception (47 Ray), June 1

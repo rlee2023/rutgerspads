@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchGroup } from "../src/lib/groupMatch.ts";
-import type { Rental } from "../src/lib/rentals.ts";
+import { matchGroup } from "../src/lib/groupMatch";
+import type { Rental } from "../src/lib/rentals";
 
 const home = (id: string, rent: number, beds: number, legalOccupancy: number) =>
   ({ id, rent, beds, legalOccupancy, photos: [] }) as unknown as Rental;
