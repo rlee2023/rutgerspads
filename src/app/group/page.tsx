@@ -5,7 +5,7 @@ import { forCards, getRentals } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Match your group",
-  description: "Add everyone's budget and see the Rutgers rentals that fit your whole group, with how to split the rent.",
+  description: "Add everyone's budget and who needs their own room, and see every way your group can make a Rutgers rental work: who sleeps where and what each of you pays.",
 };
 export const revalidate = 300;
 
