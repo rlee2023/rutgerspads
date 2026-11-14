@@ -10,12 +10,15 @@ import {
   DEFAULT_SHARE_RATE,
   OVER_LIMIT,
   SHARE_RATES,
+  SPLIT_FROM,
+  SPLIT_WALK_MAX,
   TRADEOFFS,
   matchGroup,
   type Member,
   type Placement,
   type Scenario,
   type ShareRate,
+  type Split,
   type Tradeoff,
 } from "@/lib/groupMatch";
 import { CAMPUSES, bathsLabel, bedsLabel, fullAddress, mediumPhoto, people as peopleLabel, plural, usd, type CampusId, type Rental } from "@/lib/rentals";
@@ -41,8 +44,13 @@ const TRADEOFF_COPY: Record<Tradeoff, { title: string; detail: string }> = {
   over: { title: "Stretch a budget", detail: `Someone pays up to ${OVER_LIMIT * 100}% over their max` },
 };
 
-/** Tradeoffs the group switched on or off itself; the rest follow `allowedByDefault`. */
-type Choices = Partial<Record<Tradeoff, boolean>>;
+/** The tradeoffs, and for big groups splitting between two homes. */
+type Choice = Tradeoff | "split";
+const CHOICES: Choice[] = [...TRADEOFFS, "split"];
+/** What the group switched on or off itself; the rest follow `allowedByDefault`. */
+type Choices = Partial<Record<Choice, boolean>>;
+/** Two-home options shown before "Show more". */
+const SPLITS_SHOWN = 6;
 
 /** Everything's on for a group. Someone looking alone came for a place of their own, so finding roommates starts off. */
 const allowedByDefault = (t: Tradeoff, alone: boolean) => !(t === "add" && alone);
@@ -70,7 +78,7 @@ function readUrl(q: URLSearchParams): State {
   return {
     members: members.length ? members : [EMPTY, EMPTY],
     rate: SHARE_RATES.some((s) => s.id === q.get("rate")) ? (q.get("rate") as ShareRate) : DEFAULT_SHARE_RATE,
-    choices: Object.fromEntries(TRADEOFFS.flatMap((t): [Tradeoff, boolean][] => (off.includes(t) ? [[t, false]] : on.includes(t) ? [[t, true]] : []))),
+    choices: Object.fromEntries(CHOICES.flatMap((t): [Choice, boolean][] => (off.includes(t) ? [[t, false]] : on.includes(t) ? [[t, true]] : []))),
     musts: { campus: f.campus, laundry: f.laundry, driveway: f.driveway, pets: f.pets, house: f.house, luxury: f.luxury, bus: f.bus },
   };
 }
@@ -79,8 +87,8 @@ function writeUrl({ members, rate, choices, musts }: State) {
   const q = new URLSearchParams(serializeFilters({ ...DEFAULT_FILTERS, ...musts }));
   for (const m of members) if (m.name.trim() || m.budget) q.append("p", `${m.name.trim().replace(/:/g, "")}:${m.budget ?? ""}:${m.room}`);
   if (rate !== DEFAULT_SHARE_RATE) q.set("rate", rate);
-  const off = TRADEOFFS.filter((t) => choices[t] === false);
-  const on = TRADEOFFS.filter((t) => choices[t] === true);
+  const off = CHOICES.filter((t) => choices[t] === false);
+  const on = CHOICES.filter((t) => choices[t] === true);
   if (off.length) q.set("no", off.join(","));
   if (on.length) q.set("yes", on.join(","));
   // Colons and commas are safe in a query; leaving them readable keeps the shared link legible.
@@ -164,13 +172,49 @@ function Rooms({ s }: { s: Scenario }) {
 
 const names = (xs: string[]) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
+/** What a home (or two) asks of the group, or that it works exactly as asked. */
+function Tradeoffs({ homes }: { homes: Scenario[] }) {
+  const people = homes.flatMap((h) => h.people);
+  const gaveUp = people.filter((p) => p.gaveUpSingle).map((p) => p.name);
+  // Two who wanted singles may end up in the same room: "Tom and Jack would share a room".
+  const gaveUpRooms = homes.reduce((n, h) => n + new Set(h.people.flatMap((p, i) => (p.gaveUpSingle ? [Math.min(i, p.partner!)] : []))).size, 0);
+  const over = people.filter((p) => p.over > 0);
+  const added = people.filter((p) => p.added);
+  // Name a few; past that, "Everyone $26–$61 over" reads better than eight names.
+  const [least, most] = [Math.min(...over.map((p) => p.over)), Math.max(...over.map((p) => p.over))];
+  const range = least === most ? usd(least) : `${usd(least)}–${usd(most)}`;
+  const overText =
+    over.length <= 3
+      ? `${over.map((p) => `${p.name} +${usd(p.over)}`).join(", ")} over budget`
+      : `${over.length === people.length - added.length ? "Everyone" : `${over.length} of you`} ${range} over budget`;
+  return (
+    <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-semibold">
+      {!gaveUp.length && !over.length && !added.length && (
+        <li className="inline-flex items-center gap-1 rounded-full bg-[#e8f4ec] px-2.5 py-1 text-[#1f6b3e]">
+          <Icon name="check" className="size-3.5" strokeWidth={2.5} />
+          Works as you asked
+        </li>
+      )}
+      {gaveUp.length > 0 && (
+        <li className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[#8a5a00]">
+          {names(gaveUp)} would share {gaveUpRooms > 1 ? "rooms" : "a room"}
+        </li>
+      )}
+      {added.length > 0 && (
+        <li className="rounded-full border border-ink px-2.5 py-1">
+          {/* New roommates share alike, give or take a rounding dollar; the higher is what to recruit for. */}
+          +{plural(added.length, "roommate")} at {usd(Math.max(...added.map((p) => p.share)))}
+        </li>
+      )}
+      {over.length > 0 && (
+        <li className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[#8a5a00]">{overText}</li>
+      )}
+    </ul>
+  );
+}
+
 function HomeCard({ s }: { s: Scenario }) {
   const r = s.rental;
-  const gaveUp = s.people.filter((p) => p.gaveUpSingle).map((p) => p.name);
-  // Two who wanted singles may end up in the same room: "Tom and Jack would share a room".
-  const gaveUpRooms = new Set(s.people.flatMap((p, i) => (p.gaveUpSingle ? [Math.min(i, p.partner!)] : []))).size;
-  const over = s.people.filter((p) => p.over > 0);
-  const added = s.people.filter((p) => p.added);
   return (
     <article className="group relative grid grid-cols-[96px_minmax(0,1fr)] gap-4 rounded-2xl bg-white p-3 ring-1 ring-line transition hover:ring-ink sm:grid-cols-[168px_minmax(0,1fr)]">
       <div className="relative aspect-square overflow-hidden rounded-xl bg-wash sm:aspect-auto sm:h-full sm:min-h-[150px]">
@@ -187,31 +231,7 @@ function HomeCard({ s }: { s: Scenario }) {
           <b className="text-[15px] font-bold text-ink">{usd(r.rent)}</b>/mo · {bedsLabel(r.beds)} · {bathsLabel(r.baths)} · Fits {r.legalOccupancy}
         </p>
 
-        <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-semibold">
-          {!s.tradeoffs.length && (
-            <li className="inline-flex items-center gap-1 rounded-full bg-[#e8f4ec] px-2.5 py-1 text-[#1f6b3e]">
-              <Icon name="check" className="size-3.5" strokeWidth={2.5} />
-              Works as you asked
-            </li>
-          )}
-          {gaveUp.length > 0 && (
-            <li className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[#8a5a00]">
-              {names(gaveUp)} would share {gaveUpRooms > 1 ? "rooms" : "a room"}
-            </li>
-          )}
-          {added.length > 0 && (
-            <li className="rounded-full border border-ink px-2.5 py-1">
-              {/* New roommates share alike, give or take a rounding dollar; the higher is what to recruit for. */}
-              +{plural(added.length, "roommate")} at {usd(Math.max(...added.map((p) => p.share)))}
-            </li>
-          )}
-          {over.length > 0 && (
-            <li className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[#8a5a00]">
-              {over.map((p) => `${p.name} +${usd(p.over)}`).join(", ")} over budget
-            </li>
-          )}
-        </ul>
-
+        <Tradeoffs homes={[s]} />
         <Rooms s={s} />
 
         {(s.saveWithOneMore || s.spareRooms > 0) && (
@@ -222,6 +242,54 @@ function HomeCard({ s }: { s: Scenario }) {
           </p>
         )}
       </div>
+    </article>
+  );
+}
+
+/** A big group across two homes close together: each home with its own people, rooms and shares. */
+function SplitCard({ s }: { s: Split }) {
+  const [a, b] = s.homes.map((h) => h.rental);
+  const title = s.sameBuilding ? `${a.address}, ${a.unit} & ${b.unit}` : `${fullAddress(a)} & ${fullAddress(b)}`;
+  return (
+    <article className="rounded-2xl bg-white p-4 ring-1 ring-line">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h3 className="min-w-0 text-[15px] font-semibold sm:text-base">{title}</h3>
+        <span className="inline-flex items-center gap-1 text-[13px] text-muted">
+          <Icon name={s.sameBuilding ? "building" : "walk"} className="size-4" />
+          {s.sameBuilding ? "Same building" : `${s.walk} min walk apart`}
+        </span>
+      </div>
+      <p className="mt-0.5 text-[13px] text-muted">
+        <b className="text-[15px] font-bold text-ink">{usd(a.rent + b.rent)}</b>/mo for both · {plural(a.beds + b.beds, "bedroom")}
+      </p>
+      <Tradeoffs homes={s.homes} />
+
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+        {s.homes.map((h) => {
+          const r = h.rental;
+          return (
+            <div key={r.id} className="group relative rounded-xl p-2.5 ring-1 ring-line transition hover:ring-ink">
+              <div className="flex items-center gap-3">
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-wash">
+                  {r.photos.length ? <Photo src={mediumPhoto(r.photos[0])} alt={fullAddress(r)} className="absolute inset-0" /> : <NoPhoto compact />}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    <Link href={`/rental/${r.id}`} className="after:absolute after:inset-0 group-hover:underline">
+                      {s.sameBuilding ? r.unit : fullAddress(r)}
+                    </Link>
+                  </p>
+                  <p className="text-xs text-muted">
+                    {usd(r.rent)}/mo · {bedsLabel(r.beds)} · {peopleLabel(h.people.length)}
+                  </p>
+                </div>
+              </div>
+              <Rooms s={h} />
+            </div>
+          );
+        })}
+      </div>
+      {s.alike > 0 && <p className="mt-2.5 text-xs text-muted">Other units in this building work out the same.</p>}
     </article>
   );
 }
@@ -245,6 +313,7 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
   // Only people with a budget count, as in matchGroup.
   const alone = members.filter((m) => m.budget).length === 1;
   const allow = useMemo(() => TRADEOFFS.filter((t) => choices[t] ?? allowedByDefault(t, alone)), [choices, alone]);
+  const [allSplits, setAllSplits] = useState(false);
 
   const homes = useMemo(() => applyFilters(rentals, { ...DEFAULT_FILTERS, ...musts }), [rentals, musts]);
   const plan = useMemo(() => matchGroup(homes, members, { shareRate: rate, allow }), [homes, members, rate, allow]);
@@ -252,6 +321,11 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
   const asAsked = plan.scenarios.filter((s) => !s.tradeoffs.length).length;
   const singles = plan.people.filter((p) => p.room === "single").length;
   const mustCount = musts.campus.length + MUSTS.filter((m) => musts[m.key]).length;
+  // Big groups can also split between two homes close together.
+  const big = n >= SPLIT_FROM;
+  const splitOn = choices.split ?? true;
+  const showSplits = big && splitOn && plan.splits.length > 0;
+  const tooBig = n > plan.largest && plan.largest > 0;
 
   const update = (i: number, patch: Partial<Member>) => setMembers((ms) => ms.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   const toggleCampus = (id: CampusId) =>
@@ -420,6 +494,18 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
                     </div>
                   );
                 })}
+                {big && (
+                  <div className="flex items-center gap-3 px-4 py-3">
+                    <Switch on={splitOn} onChange={(v) => setChoices((c) => ({ ...c, split: v }))} label="Split between two homes" />
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block text-sm font-semibold">Split between two homes</span>
+                      <span className="block text-[13px] text-muted">Same building, or within a {SPLIT_WALK_MAX}-minute walk</span>
+                    </span>
+                    <span className={`shrink-0 text-right text-[13px] tabular-nums ${splitOn && plan.splits.length ? "font-semibold text-ink" : "text-muted"}`}>
+                      {splitOn ? plural(plan.splits.length, "pair") : plan.splits.length ? `+${plural(plan.splits.length, "pair")}` : "—"}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6">
@@ -448,17 +534,23 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
               <h2 className="mt-8 text-lg font-semibold">
                 {plan.scenarios.length
                   ? `${plural(plan.scenarios.length, "home")} could work for your group`
-                  : n > plan.largest && plan.largest > 0
+                  : tooBig
                     ? `No home here fits ${n} people`
-                    : "Nothing works yet"}
+                    : showSplits
+                      ? "No single home works yet"
+                      : "Nothing works yet"}
               </h2>
               <p className="mt-1 text-sm text-muted">
                 {plan.scenarios.length
                   ? asAsked && asAsked < plan.scenarios.length
                     ? "Exact fits first, then the ones that ask the least of you."
                     : "Closest to what you asked first."
-                  : n > plan.largest && plan.largest > 0
-                    ? `The biggest fit ${plan.largest}. Two smaller groups could each find a place.`
+                  : showSplits
+                    ? `${tooBig ? `The biggest fit ${plan.largest}, but` : "But"} two homes close together can.`
+                    : tooBig
+                      ? big && !splitOn && plan.splits.length
+                        ? `The biggest fit ${plan.largest}. Turn on "Split between two homes" above.`
+                        : `The biggest fit ${plan.largest}. Two smaller groups could each find a place.`
                     : allow.length < TRADEOFFS.length
                       ? "Try turning on more of the options above."
                       : mustCount
@@ -470,6 +562,29 @@ export default function GroupMatch({ rentals }: { rentals: Rental[] }) {
                   <HomeCard key={s.rental.id} s={s} />
                 ))}
               </div>
+
+              {showSplits && (
+                <>
+                  <h2 className="mt-10 text-lg font-semibold">
+                    {plan.scenarios.length ? "Or split between two homes" : `${plural(plan.splits.length, "way")} to split between two homes`}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">Fewest tradeoffs first, then closest together. Who&apos;s where is a starting point; your group decides.</p>
+                  <div className="mt-4 space-y-3">
+                    {plan.splits.slice(0, allSplits ? undefined : SPLITS_SHOWN).map((s) => (
+                      <SplitCard key={s.homes.map((h) => h.rental.id).join("+")} s={s} />
+                    ))}
+                  </div>
+                  {plan.splits.length > SPLITS_SHOWN && (
+                    <button
+                      type="button"
+                      onClick={() => setAllSplits((v) => !v)}
+                      className="mt-4 h-10 rounded-full px-4 text-sm font-semibold ring-1 ring-line transition hover:ring-ink"
+                    >
+                      {allSplits ? "Show fewer" : `Show ${plan.splits.length - SPLITS_SHOWN} more`}
+                    </button>
+                  )}
+                </>
+              )}
             </>
           )}
         </section>

@@ -1,8 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import snapshot from "../src/data/rentals.json";
-import { MAX_ADDED, OVER_LIMIT, SHARE_RATES, TRADEOFFS, matchGroup, type GroupPlan, type Member, type RoomPref, type ShareRate, type Tradeoff } from "../src/lib/groupMatch";
-import type { Rental } from "../src/lib/rentals";
+import {
+  MAX_ADDED,
+  OVER_LIMIT,
+  SHARE_RATES,
+  SPLIT_FROM,
+  SPLIT_WALK_MAX,
+  TRADEOFFS,
+  matchGroup,
+  type GroupPlan,
+  type Member,
+  type RoomPref,
+  type ShareRate,
+  type Tradeoff,
+} from "../src/lib/groupMatch";
+import { walkTo, type Rental } from "../src/lib/rentals";
 
 // Group match against the real New Brunswick listings (the saved snapshot) and a few awkward homes,
 // for realistic Rutgers groups and thousands of random ones. Every scenario it offers must hold up:
@@ -22,8 +35,8 @@ type Options = { shareRate?: ShareRate; allow?: Tradeoff[] };
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const weightOf = (rate: ShareRate = "less") => SHARE_RATES.find((s) => s.id === rate)!.weight;
 
-/** Every rule a plan has to keep. `label` says which group broke it. */
-function check(plan: GroupPlan, members: Member[], opts: Options, label: string) {
+/** Every rule a plan has to keep. `label` says which group broke it. `whole` is false for one home of a split. */
+function check(plan: GroupPlan, members: Member[], opts: Options, label: string, whole = true) {
   const allow = new Set(opts.allow ?? TRADEOFFS);
   const w = weightOf(opts.shareRate);
   const seen = new Set<string>();
@@ -49,6 +62,8 @@ function check(plan: GroupPlan, members: Member[], opts: Options, label: string)
     assert.equal(sum(people.map((p) => p.share)), r.rent, `${at}: shares don't add up to the rent`);
     assert.ok(people.every((p) => Number.isInteger(p.share) && p.share > 0), `${at}: a share isn't a positive whole dollar`);
     assert.deepEqual(mine.map((p) => [p.name, p.budget]), plan.people.map((p) => [p.name, p.budget]), `${at}: the group changed`);
+    if (whole) assert.deepEqual(mine.map((p) => p.member), plan.people.map((_, i) => i), `${at}: positions in the group`);
+    assert.ok(added.every((p) => p.member === null), `${at}: a new roommate has a place in the group`);
 
     // Rooms
     assert.ok(n <= r.legalOccupancy, `${at}: over legal occupancy`);
@@ -110,8 +125,40 @@ function check(plan: GroupPlan, members: Member[], opts: Options, label: string)
 
     // What the group allowed, and what it costs
     assert.ok(s.tradeoffs.every((t) => allow.has(t)), `${at}: used a tradeoff the group turned off`);
-    assert.ok(Math.abs(s.cost - (gaveUp.length * 3 + added.length * 2 + over / 50)) < 1e-9, `${at}: cost`);
+    const stretched = sum(mine.map((p) => p.over / (p.budget! * OVER_LIMIT)));
+    assert.ok(Math.abs(s.cost - (gaveUp.length * 3 + added.length * 2 + stretched)) < 1e-9, `${at}: cost`);
     if (s.saveWithOneMore !== null) assert.ok(allow.has("add") && s.saveWithOneMore >= 25, `${at}: one-more-roommate hint`);
+  }
+
+  if (!whole) return;
+
+  // Two homes: only for big groups; everyone in exactly one of them; each home a sound scenario on its own.
+  if (plan.people.length < SPLIT_FROM) assert.equal(plan.splits.length, 0, `${label}: split offered to a small group`);
+  let lastRank = -Infinity;
+  for (const sp of plan.splits) {
+    const [a, b] = sp.homes.map((h) => h.rental);
+    const at = `${label} @ ${a.id}+${b.id}`;
+    assert.notEqual(a.id, b.id, `${at}: the same home twice`);
+    assert.deepEqual(
+      sp.homes.flatMap((h) => h.people.map((p) => p.member)).sort((x, y) => x! - y!),
+      plan.people.map((_, i) => i),
+      `${at}: not everyone has exactly one place`,
+    );
+    for (const h of sp.homes) {
+      assert.ok(h.people.length >= 2, `${at}: someone's alone in a split`);
+      assert.ok(h.people.every((p) => !p.added), `${at}: a split added a stranger`);
+      // Each home on its own keeps the single-home rules.
+      check({ ...plan, people: h.people.map((p) => plan.people[p.member!]), scenarios: [h], splits: [] }, members, opts, `${at} (${h.rental.id})`, false);
+    }
+    assert.deepEqual(sp.tradeoffs, TRADEOFFS.filter((t) => sp.homes.some((h) => h.tradeoffs.includes(t))), `${at}: tradeoffs`);
+    assert.ok(!sp.tradeoffs.includes("add") && sp.tradeoffs.every((t) => allow.has(t)), `${at}: tradeoff not allowed`);
+    assert.equal(sp.sameBuilding, a.address === b.address, `${at}: same building`);
+    assert.equal(sp.walk, sp.sameBuilding ? 0 : walkTo(a, { lat: b.lat!, lng: b.lng! })!.minutes, `${at}: walk`);
+    assert.ok(sp.walk <= SPLIT_WALK_MAX, `${at}: too far apart`);
+    assert.ok(Math.abs(sp.cost - sp.homes[0].cost - sp.homes[1].cost) < 1e-9, `${at}: cost`);
+    const rank = sp.cost + sp.walk / 5;
+    assert.ok(rank >= lastRank - 1e-9, `${at}: out of order`);
+    lastRank = rank;
   }
 
   // Exact fits, independently: legal, enough people happy to share for the shared beds, and enough money.

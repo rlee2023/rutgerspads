@@ -214,3 +214,59 @@ test("people who said they'd share, share with each other — a new roommate tak
   assert.equal(sam.with, "Alex");
   assert.equal(s.people.find((p) => p.added)!.room, "single");
 });
+
+// ── two homes for big groups ────────────────────────────────────────────────
+
+const unit = (id: string, address: string, unitName: string | null, rent: number, beds: number, legalOccupancy: number, lat = 40.5, lng = -74.45) =>
+  ({ id, address, unit: unitName, rent, beds, legalOccupancy, occupancyListed: true, lat, lng, photos: [] }) as unknown as Rental;
+
+const crowd = (n: number, budget: number, room: RoomPref = "single") => group(...Array.from({ length: n }, (_, i) => [`P${i + 1}`, budget, room] as [string, number, RoomPref]));
+
+test("a group too big for any one home splits between two units in the same building", () => {
+  const homes = [unit("a1", "200 Hamilton St", "Apt 1", 3600, 4, 6), unit("a2", "200 Hamilton St", "Apt 2", 3600, 4, 6)];
+  const plan = matchGroup(homes, crowd(8, 1000));
+  assert.equal(plan.scenarios.length, 0);
+  const [s] = plan.splits;
+  assert.ok(s.sameBuilding);
+  assert.equal(s.walk, 0);
+  assert.deepEqual(s.tradeoffs, []);
+  assert.deepEqual(s.homes.map((h) => h.people.length), [4, 4]);
+  assert.ok(s.homes.every((h) => h.people.every((p) => p.share === 900 && p.room === "single")));
+});
+
+test("two homes more than a 10-minute walk apart aren't offered together", () => {
+  const homes = [unit("near", "1 Near St", null, 3600, 4, 4), unit("far", "9 Far St", null, 3600, 4, 4, 40.53, -74.45)];
+  assert.equal(matchGroup(homes, crowd(8, 1000)).splits.length, 0);
+});
+
+test("groups under six don't get two-home options", () => {
+  const homes = [unit("a1", "200 Hamilton St", "Apt 1", 2000, 3, 3), unit("a2", "200 Hamilton St", "Apt 2", 2000, 3, 3)];
+  assert.equal(matchGroup(homes, crowd(5, 1000)).splits.length, 0);
+});
+
+test("in a split, the pricier home goes to the bigger budgets", () => {
+  const homes = [unit("big", "5 Elm St", "Apt 1", 3600, 3, 3), unit("small", "5 Elm St", "Apt 2", 2250, 3, 3)];
+  const people = group(["Hi1", 1300], ["Lo1", 800], ["Hi2", 1300], ["Lo2", 800], ["Hi3", 1300], ["Lo3", 800]);
+  const [s] = matchGroup(homes, people).splits;
+  assert.deepEqual(s.tradeoffs, []);
+  const pricier = s.homes.find((h) => h.rental.id === "big")!;
+  assert.deepEqual(pricier.people.map((p) => p.name), ["Hi1", "Hi2", "Hi3"]);
+});
+
+test("identical units in one building show once, with how many others work the same", () => {
+  const ray = ["A", "B", "C", "D"].map((u) => unit(`ray-${u}`, "47 Ray St", `Unit ${u}`, 6375, 5, 5));
+  const splits = matchGroup(ray, crowd(10, 1300)).splits;
+  assert.equal(splits.length, 1);
+  assert.equal(splits[0].alike, 5);
+});
+
+test("a split never adds strangers, and staying in one building beats a short walk when it asks the same", () => {
+  const homes = [
+    unit("s1", "10 Same St", "Apt 1", 3600, 4, 4),
+    unit("s2", "10 Same St", "Apt 2", 3600, 4, 4),
+    unit("n1", "12 Next St", null, 3600, 4, 4, 40.5015, -74.45),
+  ];
+  const splits = matchGroup(homes, crowd(8, 1000)).splits;
+  assert.ok(splits.every((s) => s.homes.every((h) => h.people.every((p) => !p.added))));
+  assert.ok(splits[0].sameBuilding);
+});
