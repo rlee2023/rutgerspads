@@ -1,4 +1,4 @@
-// Syncs RUEasy's listings from tvdhousing.com (fed by Tverdov's AppFolio portal).
+// Syncs RutgersPads's listings from tvdhousing.com (fed by Tverdov's AppFolio portal).
 //
 // What shows:
 // - A unit shows only while it's posted on tvdhousing.com: taken down (rented) means gone, and a
@@ -28,22 +28,22 @@ const SITE = "https://tvdhousing.com/central-jersey-homes-for-rent/";
 const PORTAL = "https://tverdov.appfolio.com/listings";
 const IN_SCOPE = /new\s+brunswick/i;
 // tvdhousing.com's server rejects bot-looking agents (e.g. "compatible"); keep this one plain.
-const HEADERS = { "User-Agent": "Mozilla/5.0 (RUEasy)" };
+const HEADERS = { "User-Agent": "Mozilla/5.0 (RutgersPads)" };
 const OLD_PHONE = /\(?732\)?[ .-]?344[ .-]?0701/g;
 const OLD_EMAIL = /lease@tvdhousing\.com/gi;
 
 export interface SyncReport {
   /** Units from units.tsv that have a listing on tvdhousing.com. */
   posted: number;
-  /** Units from units.tsv with no tvdhousing.com listing — left off RUEasy until one is posted. */
+  /** Units from units.tsv with no tvdhousing.com listing — left off RutgersPads until one is posted. */
   notPosted: string[];
   /** Units listed directly from data/direct.json because tvdhousing.com doesn't have them. */
   direct: string[];
-  /** Units known to have been listed that are no longer on tvdhousing.com — removed from RUEasy. */
+  /** Units known to have been listed that are no longer on tvdhousing.com — removed from RutgersPads. */
   takenDown: string[];
-  /** New Brunswick listings with a June 1 move-in that aren't in units.tsv — added to RUEasy. */
+  /** New Brunswick listings with a June 1 move-in that aren't in units.tsv — added to RutgersPads. */
   added: string[];
-  /** Other New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RUEasy. */
+  /** Other New Brunswick listings on tvdhousing.com that aren't in units.tsv — left off RutgersPads. */
   notOnList: string[];
   /** Places tvdhousing.com overrode a different value in units.tsv. */
   overridden: string[];
@@ -285,7 +285,7 @@ interface DirectListing {
   photos?: string[];
   videoId?: string;
   tours?: Tour[];
-  /** `{phone}` and `{email}` become RUEasy's contact details. */
+  /** `{phone}` and `{email}` become RutgersPads's contact details. */
   description?: string;
   units?: Record<string, Omit<DirectListing, "units">>;
 }
@@ -471,7 +471,7 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
     ids.add(id);
 
     const prev = prevById.get(id);
-    // Not on tvdhousing.com: not available, so not on RUEasy — unless it's listed directly and has
+    // Not on tvdhousing.com: not available, so not on RutgersPads — unless it's listed directly and has
     // never been posted. (Listed before means pinned in the table or live at the last saved sync.)
     const direct = directFor(directs, row);
     const wasListed = (Boolean(row.appfolio_id) && row.appfolio_id !== "-") || Boolean(prev?.appfolioId);
@@ -512,7 +512,7 @@ export async function syncFromTvd({ contact, previous = [], detail: getDetail = 
       markers.find((m) => m.street === street);
 
     const synced = detail?.description ?? stale?.description ?? null;
-    // RUEasy routes inquiries to its own contact, not the office line in the AppFolio copy.
+    // RutgersPads routes inquiries to its own contact, not the office line in the AppFolio copy.
     const description = synced
       ? synced.replace(OLD_PHONE, phone).replace(OLD_EMAIL, contact.email)
       : (direct?.description?.replaceAll("{phone}", phone).replaceAll("{email}", contact.email) ?? null);

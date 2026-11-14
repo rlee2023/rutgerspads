@@ -47,7 +47,7 @@ export interface Rental {
   description: string | null;
   deposit: number | null;
   appfolioId: string | null;
-  /** Listed on RUEasy directly from data/direct.json, not synced from tvdhousing.com. */
+  /** Listed on RutgersPads directly from data/direct.json, not synced from tvdhousing.com. */
   direct: boolean;
   /** Furniture included (set in data/direct.json). */
   furnished: boolean;

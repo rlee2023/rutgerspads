@@ -103,7 +103,7 @@ function calmBasemap(lib: LibreMap) {
   if (lib.getLayer("water")) lib.setPaintProperty("water", "fill-color", "#cddfee");
   for (const id of ["landuse_hospital", "landuse_school"])
     if (lib.getLayer(id)) lib.setPaintProperty(id, "fill-color", "hsl(35, 12%, 92%)");
-  // RUEasy draws the Rutgers bus stops itself; the style's own bus icons would show each one twice.
+  // RutgersPads draws the Rutgers bus stops itself; the style's own bus icons would show each one twice.
   if (lib.getLayer("poi_transit")) lib.setFilter("poi_transit", ["match", ["get", "class"], ["airport", "rail"], true, false]);
 }
 

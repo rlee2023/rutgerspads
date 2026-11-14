@@ -7,8 +7,8 @@ import { LANDLORD } from "@/lib/rentals";
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-[1100] border-b border-line bg-white/95 shadow-[inset_0_3px_0_var(--color-scarlet)] backdrop-blur">
-      <div className="flex h-16 items-center gap-5 px-4 sm:gap-8 sm:px-6">
-        <Logo />
+      <div className="flex h-16 items-center gap-4 px-4 sm:gap-8 sm:px-6">
+        <Logo className="text-[20px] sm:text-[22px]" />
         <nav className="flex items-center gap-4 whitespace-nowrap sm:gap-6">
           <Link href="/rentals" className="text-sm font-medium text-body hover:text-ink">
             Rentals

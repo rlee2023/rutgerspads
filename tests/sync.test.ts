@@ -92,7 +92,7 @@ test("a live unit takes tvdhousing.com's rent and keeps the table's amenities an
   assert.equal(r.luxury, true);
   assert.equal(r.available, "2027-06-07", "the site-wide move-in date wins");
   assert.deepEqual([r.lat, r.lng], [40.5, -74.45]);
-  assert.match(r.description ?? "", /732-832-3028/, "inquiries go to RUEasy's number");
+  assert.match(r.description ?? "", /732-832-3028/, "inquiries go to RutgersPads's number");
   assert.match(r.description ?? "", /roy@tvdhousing\.com/);
 });
 

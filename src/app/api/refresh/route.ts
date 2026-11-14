@@ -9,7 +9,7 @@ const MIN_INTERVAL_MS = 15 * 60 * 1000;
 /**
  * Vercel Cron calls this every hour (24 daily jobs in vercel.json, since the Hobby plan allows
  * each job to run once a day), so takedowns, new photos and price changes on tvdhousing.com
- * reach RUEasy even when nobody is browsing. Safe to leave public: it only re-syncs when the
+ * reach RutgersPads even when nobody is browsing. Safe to leave public: it only re-syncs when the
  * cached listings are over 15 minutes old, so repeated calls can't hammer tvdhousing.com.
  */
 export async function GET(request: Request) {

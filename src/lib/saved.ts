@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
+// The site's old name (RUEasy) stays in these keys, so rentals people already saved survive the rename.
 const KEY = "rueasy:saved";
 const EVENT = "rueasy:saved-change";
 const EMPTY: string[] = [];

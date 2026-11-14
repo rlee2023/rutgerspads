@@ -20,7 +20,7 @@ export interface Review {
 }
 
 /**
- * Reviews Roy chose not to display on RUEasy (2026-10-02), by author name exactly as Google shows
+ * Reviews Roy chose not to display on RutgersPads (2026-10-02), by author name exactly as Google shows
  * it. They still count in REVIEW_COUNT and REVIEW_AVERAGE. Filtered here rather than deleted from
  * reviews.json, so a refresh can't bring them back onto the page.
  */

@@ -3,7 +3,7 @@
  * Brings in the Tverdov Housing reviews that mention Roy from Roy's personal site.
  *
  * The personal site fetches them from Google every 4 hours (its GitHub workflow). That schedule
- * uses almost all of SerpAPI's free tier, so RUEasy deliberately never searches on its own: it
+ * uses almost all of SerpAPI's free tier, so RutgersPads deliberately never searches on its own: it
  * copies the personal site's committed file from a local checkout instead. No API key, no quota.
  *
  *   npm run fetch:reviews                                  # from ~/Roy Website/roy-lee-website-main
@@ -28,7 +28,7 @@ if (!existsSync(source)) {
 }
 const next = JSON.parse(readFileSync(source, "utf8"));
 if (!Array.isArray(next.reviews) || next.reviews.length === 0) {
-  console.error("[reviews] The personal site's file has no reviews; keeping RUEasy's current set.");
+  console.error("[reviews] The personal site's file has no reviews; keeping RutgersPads's current set.");
   process.exit(1);
 }
 const prev = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : { reviews: [] };

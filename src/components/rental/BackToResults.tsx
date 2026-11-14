@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import Icon from "@/components/Icon";
 
+// Keeps the old name (RUEasy), like the saved-rentals key.
 export const LAST_SEARCH_KEY = "rueasy:lastSearch";
 
 const noopSubscribe = () => () => {};
