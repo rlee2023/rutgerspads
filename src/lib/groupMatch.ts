@@ -293,7 +293,7 @@ function splitsFor(rentals: Rental[], group: Person[], shareWeight: number, allo
     }
   }
 
-  // Identical units in one building (47 Ray's four) make several pairs that work out the same: show one.
+  // Identical units in one building make several pairs that work out the same: show one.
   const seen = new Map<string, Split>();
   const splits: Split[] = [];
   for (const s of found) {
