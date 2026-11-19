@@ -1386,9 +1386,9 @@
       "furnished": false
     },
     {
-      "id": "47-ray-st-unit-a",
+      "id": "47-ray-st-unit-b",
       "address": "47 Ray St",
-      "unit": "Unit A",
+      "unit": "Unit B",
       "propertyType": "apartment",
       "luxury": true,
       "town": "New Brunswick",
@@ -1422,7 +1422,7 @@
       "videoId": null,
       "tours": [
         {
-          "label": "360° tour of Unit A",
+          "label": "360° tour of Unit A (Unit B's mirror image)",
           "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
         }
       ],
