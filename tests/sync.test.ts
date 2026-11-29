@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { syncFromTvd, type SyncResult } from "../src/lib/sync/tvd";
 
 // One sync against a fake tvdhousing.com and a test table, covering every listing rule:
-// live units, takedowns, never-posted units, the direct-listing exception (47 Ray), June 1
+// live units, takedowns, never-posted units, the direct-listing exception, June 1
 // listings added on their own, other listings left off, and a listing posted without a street.
 
 const SITE = "https://tvdhousing.com/central-jersey-homes-for-rent/";
@@ -103,7 +103,7 @@ test("a unit taken down on tvdhousing.com comes off, and one never posted stays 
   assert.ok(result.report.notPosted.includes("30 Soon St"));
 });
 
-test("a direct listing (the 47 Ray exception) shows without a tvdhousing.com listing", () => {
+test("a direct listing shows without a tvdhousing.com listing", () => {
   const r = byId("47-direct-st-unit-a")!;
   assert.ok(r, "listed");
   assert.equal(r.direct, true);

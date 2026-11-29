@@ -6,7 +6,7 @@
 // - New Brunswick listings with a June 1 move-in (next year's new listings) show even before they
 //   have a table row, with only what the site publishes — no heat, cooling, laundry, parking or
 //   utilities until a row adds them.
-// - The one exception (Roy's call): units listed directly in data/direct.json — 47 Ray St — show
+// - The one exception (Roy's call): units listed directly in data/direct.json (none right now) show
 //   without a tvdhousing.com listing. If tvdhousing.com posts one, that listing takes over (the
 //   tours, furnished flag and move-in date carry on), and a later takedown removes it like any other.
 //

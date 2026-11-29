@@ -39,7 +39,6 @@ address	type	town	beds	baths	legal_occ	rent	heat	cooling	laundry	driveway	street
 84 Central Ave	Apt 1	New Brunswick	3	1	3	2428	Steam Radiators	Window AC	Yes	Yes	3 passes	No	Cats			
 84 Central Ave	Apt 2	New Brunswick	4	1	5	3801	Steam Radiators	Window AC	Yes	Yes	3 passes	No	Cats		SD	8685680c-0dfe-4c5b-bf80-72df2a4b9237
 84 Guilden St	Unit 1	New Brunswick	3	1	3	3546	Baseboard Heat	Window AC	Yes	Yes	3 passes	No	Cats		DMF	9cbd9290-af96-4045-a650-1af4ad6cf188
-47 Ray St	Unit B	New Brunswick	5	2	5	6375			Yes	Yes		No		Yes		
 74 Sicard St	Apt 1	New Brunswick	5	2	6	7762								Yes		de648990-0c16-459c-a01e-44fb17f49530
 168 Hamilton St	Apt 3	New Brunswick	4	2	4	3457	Baseboard Heat	Window AC	No	No	3 passes	No	Cats			d51a3720-56fa-4e11-aee8-9ba3e6c2aaa5
 226 Hamilton St	Apt 1	New Brunswick	2	1	3	2228	Forced Heat	Central Air	Yes	No	3 passes	No	Cats			5f664b54-e8aa-4401-aceb-da59cd156f0e

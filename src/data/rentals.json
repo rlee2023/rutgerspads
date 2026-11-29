@@ -1386,53 +1386,6 @@
       "furnished": false
     },
     {
-      "id": "47-ray-st-unit-b",
-      "address": "47 Ray St",
-      "unit": "Unit B",
-      "propertyType": "apartment",
-      "luxury": true,
-      "town": "New Brunswick",
-      "state": "NJ",
-      "zip": "08901",
-      "beds": 5,
-      "baths": 2,
-      "legalOccupancy": 5,
-      "occupancyListed": true,
-      "rent": 6375,
-      "perPerson": 1275,
-      "amenities": {
-        "heat": null,
-        "cooling": null,
-        "laundry": true,
-        "hasDriveway": true,
-        "drivewaySpots": null,
-        "streetParking": null,
-        "utilitiesIncluded": false
-      },
-      "pets": null,
-      "available": "2027-06-15",
-      "lat": 40.5019858,
-      "lng": -74.4547562,
-      "photos": [
-        "/images/listings/47-ray-st/rendering.jpg",
-        "/images/listings/47-ray-st/floor-plan-1.jpg",
-        "/images/listings/47-ray-st/floor-plan-2.jpg",
-        "/images/listings/47-ray-st/floor-plan-3.jpg"
-      ],
-      "videoId": null,
-      "tours": [
-        {
-          "label": "360° tour of Unit A (Unit B's mirror image)",
-          "url": "https://kuula.co/share/collection/7TzdK?logo=0&info=0&fs=1&vr=1&sd=1&initload=0&thumbs=1"
-        }
-      ],
-      "description": "BRAND NEW CONSTRUCTION. LEASE BEGINS JUNE 15, 2027.\n\nEnjoy living at The Manor on Ray Street! A four unit apartment building steps away from the Rutgers Student Union, gym and College Avenue.\n\nEach of the 4 units has:\n• 5 single bedrooms\n• 2 full bathrooms\n• Open concept kitchen and living room\n• Stainless steel appliances\n• Quartz countertops\n• Washer/dryer in each unit\n• Its own dedicated tankless hot water system\n• Onsite parking available (EV charger)\n• Fully sprinklered building and exterior security cameras\n• Package room (exterior access)\n\nBe the first to live in this brand new building! Tenants pay all utilities.\n\nFurniture is included.\n\nFor more information call or text 732-832-3028 or email roy@tvdhousing.com.",
-      "deposit": null,
-      "appfolioId": null,
-      "direct": true,
-      "furnished": true
-    },
-    {
       "id": "226-hamilton-st-apt-1",
       "address": "226 Hamilton St",
       "unit": "Apt 1",
